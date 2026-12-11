@@ -28,7 +28,9 @@ const page = (name: string) =>
 
 const app = {
   _layout: Routes,
-  index: page('Home screen'),
+  '(tabs)/index': page('Home screen'),
+  team: page('Team screen'),
+  'add-location': page('Add location screen'),
   'dev-tools': page('Dev tools screen'),
   'sign-in': page('Log in screen'),
   join: page('Join screen'),

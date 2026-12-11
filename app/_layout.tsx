@@ -13,6 +13,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Routes } from '@/session/Routes';
 import { SessionProvider } from '@/session/SessionProvider';
+import { LocationScopeProvider } from '@/state/LocationScope';
+import { ToastProvider } from '@/state/ToastProvider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -39,7 +41,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <SessionProvider>
-          <Routes />
+          <LocationScopeProvider>
+            <ToastProvider>
+              <Routes />
+            </ToastProvider>
+          </LocationScopeProvider>
         </SessionProvider>
       </SafeAreaProvider>
     </QueryClientProvider>

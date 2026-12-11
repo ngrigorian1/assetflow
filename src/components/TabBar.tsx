@@ -1,5 +1,6 @@
 import { Calendar, House, Package, Wrench } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, space, type } from '@/theme/tokens';
 
@@ -17,10 +18,11 @@ type Props = {
   onSelect: (tab: TabKey) => void;
 };
 
-/** Bottom tab bar. M3 connects it to the navigator. */
+/** Bottom tab bar. */
 export function TabBar({ active, onSelect }: Props) {
+  const { bottom } = useSafeAreaInsets();
   return (
-    <View style={styles.bar} accessibilityRole="tablist">
+    <View style={[styles.bar, { paddingBottom: bottom }]} accessibilityRole="tablist">
       {TABS.map(({ key, label, Icon }) => {
         const selected = key === active;
         return (
