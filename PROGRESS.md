@@ -16,7 +16,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M5 Add equipment (capture, stub read, confirm, upkeep) | done (2026-12-11), except the camera test on a real phone |
 | M6 Report a problem, things to try, handoff | done (2026-12-11) |
 | M7 Request service, providers, dispatch (email stub) | done (2026-12-11), except the first-time admin E2E (needs a brand-new organization) |
-| M8 Job, offers, thread, approve, brief | built (2026-12-11), except uploading `ingest-email` and the Schedule and logger E2Es |
+| M8 Job, offers, thread, approve, brief | built (2026-12-11), except uploading `ingest-email` and the logger E2E |
 | M9 Invoices, price check, repair history, reviews | not started |
 | M10 Upkeep engine, Schedule, technician flow | done (2026-12-11), except walking "booked" after approval |
 | M11 Home, notifications | not started |
@@ -61,6 +61,7 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". Known gap, SPEC silent: after leaving `Job`, there is no way back to an upkeep request. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 With M10 merged, the Schedule shows the approved freezer visit ("Brightline visit", Booked, Fri, Dec 11), checked as dana. M8's first E2E is ticked.
 - 2026-12-11 M10 rebased on M8. A repair visit approved with M8 shows on the Schedule for dana and for maria.
 - 2026-12-11 M10 walked as maria too (own jobs only, no technician card or menu, Mark done works) and merged. The walk left the door gasket and condenser coils marked done and a request out for the gas check in the shared database; `npm run seed` restores them (ask first, it wipes added data).
 - 2026-12-11 M10 walked as dana (the human signed in): gas check card, Request service with "Job" and no steps row, upkeep email to 3 companies, then the job reads "Finding a technician"; Upkeep by month and Back; Mark done on the gasket shows "Marked done". A repair visit booked from the M8 branch showed up too. It turns "booked" once M8 approval exists.
@@ -275,11 +276,11 @@ Tests:
 - [x] UNIT: `sortOffers(offers, 'lowest' | 'soonest')`
 - [x] UNIT: `lowestPrice(offers)` and the "N prices in. Lowest is $X." sentence for 0, 1, many
 - [x] DB: maria cannot read quotes or approve; dana can
-- [ ] E2E: after Send, simulate 2 replies; Offers shows both, Lowest picks the cheaper; approve one; Approved shows "{Company} is booked for {when}" and the estimate; Schedule contains the booking
+- [x] E2E: after Send, simulate 2 replies; Offers shows both, Lowest picks the cheaper; approve one; Approved shows "{Company} is booked for {when}" and the estimate; Schedule contains the booking
 - [ ] E2E: logger sees waiting copy and no approve control
 - [x] E2E: "Read the emails" opens the thread with the reply text
 Done when: the freezer repair can be taken from reported to booked in under 2 minutes by hand.
-Still open: `ingest-email` is written and unit tested but not uploaded (the Supabase tool asks the human to confirm: run `npm run deploy:functions`). The first E2E needs the Schedule screen from M10 to show the booking (the booking row itself was checked in the database). The logger E2E is covered by screen tests but was not walked on a phone.
+Still open: `ingest-email` is written and unit tested but not uploaded (the Supabase tool asks the human to confirm: run `npm run deploy:functions`). The logger E2E is covered by screen tests but was not walked on a phone.
 
 ## M9 Invoices, price check, repair history, reviews
 Goal: close the loop.
