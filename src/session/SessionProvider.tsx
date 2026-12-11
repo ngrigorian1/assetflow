@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { AppState } from 'react-native';
 
 import * as auth from '@/data/auth';
 import { getSupabase } from '@/data/supabase';
@@ -69,6 +70,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     return () => subscription?.unsubscribe();
   }, [queryClient]);
+
+  // When the app comes back to the front, make sure the person still has access
+  // and pick up changes the admin made (for example "can add equipment").
+  const userId = state.status === 'signedIn' ? state.profile.id : null;
+  useEffect(() => {
+    if (!userId) return;
+    const watcher = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') return;
+      auth
+        .loadProfile(userId)
+        .then(async (profile) => {
+          if (profile) setState({ status: 'signedIn', profile });
+          else await auth.signOut();
+        })
+        // No connection: leave things as they are.
+        .catch(() => {});
+    });
+    return () => watcher.remove();
+  }, [userId]);
 
   const signIn = useCallback(async (username: string, password: string) => {
     const profile = await auth.signInWithUsername(username, password);

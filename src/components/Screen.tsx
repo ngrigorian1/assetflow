@@ -8,12 +8,14 @@ type Props = {
   header?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
+  /** Inside the tabs, the tab bar already handles the space at the bottom. */
+  inTabs?: boolean;
 };
 
 /** Page frame: fixed header, scrolling content, fixed footer. */
-export function Screen({ header, footer, children }: Props) {
+export function Screen({ header, footer, children, inTabs }: Props) {
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={inTabs ? ['top', 'left', 'right'] : undefined}>
       {header}
       <ScrollView
         contentContainerStyle={styles.content}

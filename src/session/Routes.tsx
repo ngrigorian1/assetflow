@@ -27,7 +27,9 @@ export function Routes() {
     >
       {/* Without redirectTo, signing out lands on Join (first alphabetically). */}
       <Stack.Protected guard={status === 'signedIn'} redirectTo="/sign-in">
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="team" />
+        <Stack.Screen name="add-location" />
         <Stack.Screen name="dev-tools" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'} redirectTo="/">
