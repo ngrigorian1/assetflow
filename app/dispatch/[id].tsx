@@ -260,7 +260,6 @@ export default function Dispatch() {
             setStep('drafting');
           }}
         />
-        <Button label="Back" variant="secondary" onPress={back} />
       </>
     );
   } else if (job && step === 'review' && editing === null) {
