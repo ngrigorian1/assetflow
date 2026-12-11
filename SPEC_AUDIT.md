@@ -25,7 +25,6 @@ Until answered, the spec is followed.
 
 | # | Needed by | Question |
 |---|---|---|
-| B3 | M1 | Past companies gives Brightline a Mar 18, 2026 job on the Prep refrigerator, but DEMO_DATA says it has no repairs. Coolpoint's Nov 5 ice machine job has no issue or cost anywhere. |
 | B5 | M2 | The Sign In logo image is not in the repo. Is there a file? |
 | B6 | M2 | No copy exists for a wrong password, or a wrong, used or expired access code. |
 | B7 | M5 | SPEC 15.2 has "Add another photo (N left)" and "Cancel" on capture step 2. The canvas shows neither (only the four slots and "Read and continue"). |
@@ -37,6 +36,7 @@ Decided on Dec 10, 2026 (docs updated):
 
 - B1 Visit times: ProChill "Today, 4 to 6 pm", Brightline "Tomorrow, morning", Coolpoint "Sat, afternoon".
 - B2 Arctic shows "2 past jobs", computed from repair records.
+- B3 Made-up demo details added for the Brightline (Mar 18) and Coolpoint (Nov 5) jobs; see DEMO_DATA "Other repair history".
 - B4 Remove access says "They'll be signed out and their sign-up code stops working."
 
 ## C. Stale text, no change needed (SPEC already wins)

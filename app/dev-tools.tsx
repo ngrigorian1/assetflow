@@ -10,7 +10,7 @@ import { canUseDevTools } from '@/logic/devTools';
 const ACTIONS = [
   { label: 'Simulate reply', arrives: 'Arrives in M8.' },
   { label: 'Simulate invoice email', arrives: 'Arrives in M9.' },
-  { label: 'Reset demo data', arrives: 'Arrives in M1.' },
+  { label: 'Reset demo data', arrives: 'Arrives in M14.' },
 ];
 
 export default function DevTools() {

@@ -9,7 +9,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | Milestone | Status |
 |---|---|
 | M0 Project setup | done (2026-12-10) |
-| M1 Database, security, seed | not started |
+| M1 Database, security, seed | done (2026-12-10) |
 | M2 Accounts, roles, sign-in, join code | not started |
 | M3 App shell, locations, team | not started |
 | M4 Equipment list, detail, documents, coverage | not started |
@@ -33,10 +33,17 @@ Decisions (add as made):
 - (2026-12-10) Visit times are relative to the demo date: ProChill "Today, 4 to 6 pm", Brightline "Tomorrow, morning", Coolpoint "Sat, afternoon"
 - (2026-12-10) Company job counts are computed from repair records (Arctic shows 2 past jobs)
 - (2026-12-10) Remove access copy uses "They'll ... their"
+- (2026-12-10) Sign-in uses a hidden address `{username}@login.assetflow.example`; usernames are unique across all organizations
+- (2026-12-10) `redeem_access_code` can only be run by the server; M2 reaches it through an Edge Function, so signed-out users are granted nothing
+- (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
+- (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
 Blockers: none yet
 
 Log (newest first):
+- 2026-12-10 M1 done: 21 tables with row-level security, private file bucket, join-code function, demo seed, 195 database tests, applied to the hosted Supabase project.
+- Surprising: Postgres lets anyone run new functions unless revoked (caught by a test). Seeded documents are rows only; no files are uploaded yet. "Reset demo data" button waits for M14 (`npm run seed` works now).
+- Next: M2 accounts, roles, sign-in, join. Needs a way to deploy one Edge Function for the join code.
 - 2026-12-10 M0 done: Expo SDK 58 app, theme, components, integration stubs, 26 tests, runs on the iPhone 16 simulator in Expo Go. Spec audit in `SPEC_AUDIT.md`; open questions in its section B.
 - Surprising: the canvas needs a `support.js` that is not in the repo; Expo 58 needs Node 22 (CI updated). `test:db` and `seed` only print a message until M1; `e2e` needs Maestro, which is not installed.
 - Next: M1 database, security and seed. Needs the Supabase project URL and anon key in `.env`, and answers to B3.
@@ -75,22 +82,22 @@ Before any milestone, read SPEC sections 15 to 17; they hold exact copy, sequenc
 ## M1 Database, security, seed
 Goal: every table in SPEC section 12 exists with row-level security and demo data.
 Build:
-- [ ] Migrations for all tables, enums, indexes, foreign keys; `org_id` on every table; storage buckets `equipment-files` (private) with policies
-- [ ] Helper SQL functions `current_org()`, `current_role()`, `current_location()` used by policies
-- [ ] `redeem_access_code(code, name, username, password)` database or Edge Function that creates a logger profile atomically and marks the code used (single use)
-- [ ] `seed.sql` implements `DEMO_DATA.md` exactly: organization Maple Grill; locations Burbank, Glendale, Pasadena (empty); users dana (admin), maria (logger, Burbank), james (James T., logger, Glendale, cannot add equipment); all machines (incl. Water heater, Kitchen exhaust fan, Kitchen hood, Dish machine, mixer) with categories and statuses per DEMO_DATA, repairs (freezer exactly 3), documents, providers (6), upkeep tasks (8), notifications; the unused access code `KQ7-4F2`; two open repairs (freezer running warm reported by Maria with 2 steps done; ice machine with the $70-over invoice)
-- [ ] `npm run seed` truncates and reseeds (used by "Reset demo data")
+- [x] Migrations for all tables, enums, indexes, foreign keys; `org_id` on every table; storage buckets `equipment-files` (private) with policies
+- [x] Helper SQL functions `current_org()`, `current_role()`, `current_location()` used by policies
+- [x] `redeem_access_code(code, name, username, password)` database or Edge Function that creates a logger profile atomically and marks the code used (single use)
+- [x] `seed.sql` implements `DEMO_DATA.md` exactly: organization Maple Grill; locations Burbank, Glendale, Pasadena (empty); users dana (admin), maria (logger, Burbank), james (James T., logger, Glendale, cannot add equipment); all machines (incl. Water heater, Kitchen exhaust fan, Kitchen hood, Dish machine, mixer) with categories and statuses per DEMO_DATA, repairs (freezer exactly 3), documents, providers (6), upkeep tasks (8), notifications; the unused access code `KQ7-4F2`; two open repairs (freezer running warm reported by Maria with 2 steps done; ice machine with the $70-over invoice)
+- [x] `npm run seed` truncates and reseeds (used by "Reset demo data")
 Tests (DB):
-- [ ] signed-out cannot read any table
-- [ ] dana reads all rows in her org, both locations
-- [ ] maria reads Burbank equipment (freezer, mixer) and NOT Glendale equipment
-- [ ] james reads Glendale and NOT Burbank
-- [ ] maria cannot read `access_codes`, `service_agreements`, `quotes`, `providers` write operations, or other users' profiles
-- [ ] maria can insert a `problem_reports` row for Burbank; cannot insert one for Glendale
-- [ ] maria cannot update `profiles.role`, `org_id`, `location_id` of herself
-- [ ] a user in another organization (create a second org in the test) reads nothing from Maple Grill
-- [ ] `redeem_access_code`: valid code creates a logger in the right org and location; reusing it fails; a wrong code fails; a revoked code fails; a password under 8 characters fails; a username already taken fails
-- [ ] a disabled profile cannot read anything
+- [x] signed-out cannot read any table
+- [x] dana reads all rows in her org, both locations
+- [x] maria reads Burbank equipment (freezer, mixer) and NOT Glendale equipment
+- [x] james reads Glendale and NOT Burbank
+- [x] maria cannot read `access_codes`, `service_agreements`, `quotes`, `providers` write operations, or other users' profiles
+- [x] maria can insert a `problem_reports` row for Burbank; cannot insert one for Glendale
+- [x] maria cannot update `profiles.role`, `org_id`, `location_id` of herself
+- [x] a user in another organization (create a second org in the test) reads nothing from Maple Grill
+- [x] `redeem_access_code`: valid code creates a logger in the right org and location; reusing it fails; a wrong code fails; a revoked code fails; a password under 8 characters fails; a username already taken fails
+- [x] a disabled profile cannot read anything
 Done when: all DB tests pass, and `npm run seed` can be run twice in a row with the same result.
 
 ## M2 Accounts, roles, sign-in, join
