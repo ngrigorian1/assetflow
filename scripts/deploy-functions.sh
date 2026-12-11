@@ -10,6 +10,6 @@ ref=$({ grep -E '^EXPO_PUBLIC_SUPABASE_URL=' .env || true; } |
 
 # --no-verify-jwt: join is for people without an account yet, and the others let the
 # database decide what the caller may do.
-for name in join ingest-email read-photo; do
+for name in join ingest-email read-photo send-email; do
   npx --yes supabase@3 functions deploy "$name" --project-ref "$ref" --no-verify-jwt --use-api
 done

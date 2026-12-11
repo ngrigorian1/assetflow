@@ -1,8 +1,10 @@
 // Supabase Edge Function (runs on Deno). Deploy with: npm run deploy:functions
-// POST { requestId, from, text }, signed in as an admin.
+// Real emails: Resend's webhook, checked by its signature.
+// By hand: POST { requestId, from, text }, signed in as an admin.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { handleIngest, type ReplyStore } from './handler.ts';
+import { handleWebhook } from './webhook.ts';
 
 const publishable = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS');
 const publicKey =
@@ -10,6 +12,7 @@ const publicKey =
 
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return new Response(null, { status: 405 });
+  if (request.headers.has('svix-signature')) return handleWebhook(request);
   const authorization = request.headers.get('Authorization');
   if (!authorization) return Response.json({ ok: false, error: 'signed_out' }, { status: 401 });
   // Acts as the caller, so the database decides what they may do.
