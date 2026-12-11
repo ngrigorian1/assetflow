@@ -10,7 +10,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 |---|---|
 | M0 Project setup | done (2026-12-10) |
 | M1 Database, security, seed | done (2026-12-10) |
-| M2 Accounts, roles, sign-in, join code | not started |
+| M2 Accounts, roles, sign-in, join code | built, waiting for hand testing |
 | M3 App shell, locations, team | not started |
 | M4 Equipment list, detail, documents, coverage | not started |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
@@ -41,6 +41,9 @@ Decisions (add as made):
 Blockers: none yet
 
 Log (newest first):
+- 2026-12-10 M2 built: Sign In, Join, session, route guard, `join` Edge Function; 70 unit and screen tests. Sign In and Join looked at on the simulator.
+- Not done: `join` function not deployed yet (`npm run deploy:functions`); the E2E boxes need a person to sign in on the simulator.
+- Next: finish M2 hand testing, then M3.
 - 2026-12-10 M1 done: 21 tables with row-level security, private file bucket, join-code function, demo seed, 195 database tests, applied to the hosted Supabase project.
 - Surprising: Postgres lets anyone run new functions unless revoked (caught by a test). Seeded documents are rows only; no files are uploaded yet. "Reset demo data" button waits for M14 (`npm run seed` works now).
 - Next: M2 accounts, roles, sign-in, join. Needs a way to deploy one Edge Function for the join code.
@@ -103,13 +106,13 @@ Done when: all DB tests pass, and `npm run seed` can be run twice in a row with 
 ## M2 Accounts, roles, sign-in, join
 Goal: people can sign in and see only what their role allows.
 Build:
-- [ ] Sign In screen exactly as SPEC 2.1 (username and password, "I have an access code")
+- [x] Sign In screen exactly as SPEC 2.1 (username and password, "I have an access code")
 - [ ] Join screen with code validation and the "Burbank · Logger / Added by Dana R." confirmation line
 - [ ] Session persistence, sign out, route guard (signed-out goes to Sign In), profile loaded into a `useSession()` hook (role, orgId, locationId, name)
-- [ ] Demo hint line only when `EXPO_PUBLIC_DEMO=1`
+- [x] Demo hint line only when `EXPO_PUBLIC_DEMO=1`
 Tests:
-- [ ] UNIT: username to synthetic email mapping is deterministic and lowercases
-- [ ] UNIT: password rule (min 8) and username rule (letters, numbers, dot, underscore, min 3)
+- [x] UNIT: username to synthetic email mapping is deterministic and lowercases
+- [x] UNIT: password rule (min 8) and username rule (letters, numbers, dot, underscore, min 3)
 - [ ] E2E: log in as dana, see Home; sign out returns to Sign In
 - [ ] E2E: log in as maria, then check the profile in the session has role logger and location Burbank
 - [ ] E2E: wrong password shows a clear error and stays on Sign In
