@@ -53,11 +53,19 @@ export function nameplateHint(draft: {
 export const readingTitle = (count: number) =>
   count > 1 ? 'Reading your photos' : 'Reading your photo';
 
+/** The bar creeps towards this and waits there, however long the read takes. */
+export const BAR_WAIT_AT = 92;
+const BAR_SPEED_MS = 7000;
+
 /**
- * The reader only reports a few steps. Between them the bar keeps gliding towards the next
- * one (never quite finishing on its own), and closes the gap quickly once the read is done.
+ * How full the loading bar is after this long. It rises smoothly, quickly at first and ever more
+ * slowly, so it never jumps and never reaches the end until the read is done.
  */
-export function barGlide(percent: number): { to: number; ms: number } {
-  if (percent >= 100) return { to: 100, ms: 250 };
-  return { to: Math.min(percent + 35, 95), ms: 1100 };
+export function barPercent(elapsedMs: number): number {
+  return BAR_WAIT_AT * (1 - Math.exp(-Math.max(0, elapsedMs) / BAR_SPEED_MS));
+}
+
+/** Which of the three staged texts to highlight for a bar this full. */
+export function barStage(percent: number): number {
+  return percent < 30 ? 0 : percent < 65 ? 1 : 2;
 }
