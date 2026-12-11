@@ -14,8 +14,8 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M3 App shell, locations, team | done (2026-12-11) |
 | M4 Equipment list, detail, documents, coverage | done (2026-12-11), except one E2E that needs M9 |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | done (2026-12-11), except the camera test on a real phone |
-| M6 Report a problem, things to try, handoff | done (2026-12-11), except the email preview part of one E2E, which needs M7 |
-| M7 Request service, providers, dispatch (email stub) | not started |
+| M6 Report a problem, things to try, handoff | done (2026-12-11) |
+| M7 Request service, providers, dispatch (email stub) | done (2026-12-11), except the first-time admin E2E (needs a brand-new organization) |
 | M8 Job, offers, thread, approve, brief | not started |
 | M9 Invoices, price check, repair history, reviews | not started |
 | M10 Upkeep engine, Schedule, technician flow | not started |
@@ -27,6 +27,10 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) M7: the email mentions repair history for any machine that has past repairs (SPEC 6.5 "if known"), not only the freezer as the design does
+- (2026-12-11) M7: after Send the app goes to the Repairs tab, where the row reads "Waiting for replies". M8 must send it to `Job` instead, and open `Job` when a sent repair is tapped (today it says "Arrives in M8.")
+- (2026-12-11) M7: "Pick a day" is a list of days, so no extra date-picker library is needed
+- (2026-12-11) M7: Request service accepts an upkeep job (`/request-service/{taskId}?upkeep=1`); M10 adds the button that opens it
 - Home layout: Option A "N things need you" (pending the human's confirmation, see SPEC section 8)
 - Platform target for the demo: iOS simulator and the human's phone through Expo Go (Mac available)
 - (2026-12-10) GitHub repo: ngrigorian1/assetflow (public)
@@ -50,9 +54,11 @@ Decisions (add as made):
 - (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
 - (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
-Blockers: none. (M6 handoff E2E "the email preview lists exactly those 2 steps" waits for the email builder in M7. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
+Blockers: none. (M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 Surprising: GitHub's check had been timing out now and then (also on `main` after PRs 8 and 9) because the first screen test in a file is slow on its server. Raised Jest's per-test limit from 5 to 20 seconds.
+- 2026-12-11 M7 done: Request service, Dispatch, Repair companies and the email builder. Walked on the simulator as dana: 2 saved companies with an edited email, then 3 nearby ones on a chosen day; the database has one identical email per company. New migration `one_open_request` is applied. Next is M8.
 - 2026-12-11 Things to try now sends the typed description and the machine's repair history to `proposeThingsToTry` (the human asked), ready for the real model in M13. The stub still returns the fixed lists, so nothing looks different.
 - 2026-12-11 M6 walked as dana (the human signed in): Maria's report opens straight on Request service with "Completed by Maria S." and "2 steps"; Back goes Home; dana's own report says "Completed by you". The one unticked box is the email preview, to close in M7. Next is M7.
 - 2026-12-11 M6 built: Report a problem, Things to try, "Your manager has been told", open reports on Home and Repairs, and the first part of Request service ("What we send"; Continue arrives in M7). New migration `report_problem` is applied. `npm run check` and `npm run test:db` pass.
@@ -220,7 +226,7 @@ Tests:
 - [x] UNIT: `stepsLabel(names, count)` gives "Completed by Maria S." / "Completed by you", "1 step" / "2 steps" / "None"
 - [x] UNIT: "Something else" with empty text is rejected
 - [x] DB: maria can only report on Burbank machines
-- [ ] E2E (regression for the fixed bug): as maria report the freezer "Running warm", tick 2 items, "Tell my manager"; as dana open that repair: you land on Request service, NOT Things to try, the row says "Completed by Maria S." and "2 steps", and the email preview lists exactly those 2 steps
+- [x] E2E (regression for the fixed bug): as maria report the freezer "Running warm", tick 2 items, "Tell my manager"; as dana open that repair: you land on Request service, NOT Things to try, the row says "Completed by Maria S." and "2 steps", and the email preview lists exactly those 2 steps
 - [x] E2E: dana reports a problem herself and sees "Completed by you"
 - [x] E2E: back from Request service (taken over) goes to Home
 - [x] E2E: maria's Home shows her open report as "Your manager has been told."
@@ -229,20 +235,20 @@ Done when: the handoff regression test passes and nothing in the app says "check
 ## M7 Request service, providers, dispatch
 Goal: build and send the email request (send is a stub).
 Build:
-- [ ] `Request_Service` per SPEC 6.4 (ASAP / Pick a day, company checklist, nearby toggle; steps row hidden for upkeep). M6 already built the header and "What we send" rows
-- [ ] Close the M6 handoff E2E: the email preview lists exactly the 2 steps the logger completed
-- [ ] `Providers` screen: usual toggle, add company with email
-- [ ] `Dispatch`: preview with From/To/Subject/body from the email builder, edit email, "Change who gets it", Send
-- [ ] `src/logic/email.ts` `buildRequestEmail(...)` for repair and for upkeep
-- [ ] Send creates `repair_requests`, `request_recipients`, `messages` (out), calls `sendEmail` stub; status moves to sent
+- [x] `Request_Service` per SPEC 6.4 (ASAP / Pick a day, company checklist, nearby toggle; steps row hidden for upkeep). M6 already built the header and "What we send" rows
+- [x] Close the M6 handoff E2E: the email preview lists exactly the 2 steps the logger completed
+- [x] `Providers` screen: usual toggle, add company with email
+- [x] `Dispatch`: preview with From/To/Subject/body from the email builder, edit email, "Change who gets it", Send
+- [x] `src/logic/email.ts` `buildRequestEmail(...)` for repair and for upkeep
+- [x] Send creates `repair_requests`, `request_recipients`, `messages` (out), calls `sendEmail` stub; status moves to sent
 Tests:
-- [ ] UNIT: repair email contains the machine, location, symptom, due line, priority line, "We already completed these steps:" list or the "No troubleshooting steps have been completed yet." line, repair history line only for the freezer, and the reply request sentence
-- [ ] UNIT: upkeep email contains "scheduled upkeep", the job, "The manufacturer recommends a technician for it.", and NO steps text
-- [ ] UNIT: subject lines ("Walk-in freezer repair, Burbank: quote request"; "Fryer gas line safety check, Glendale: quote request")
-- [ ] UNIT: "ASAP" never appears as "ASAP, today"
-- [ ] E2E: choose 2 companies, send; DB has 2 recipients and 2 outgoing messages, one per company, bodies identical in content, recipients not shown to each other
-- [ ] E2E: editing the email text persists into the sent message
-- [ ] E2E: adding a company in Providers makes it selectable next time
+- [x] UNIT: repair email contains the machine, location, symptom, due line, priority line, "We already completed these steps:" list or the "No troubleshooting steps have been completed yet." line, repair history line only when the machine has past repairs, and the reply request sentence
+- [x] UNIT: upkeep email contains "scheduled upkeep", the job, "The manufacturer recommends a technician for it.", and NO steps text
+- [x] UNIT: subject lines ("Walk-in freezer repair, Burbank: quote request"; "Fryer gas line safety check, Glendale: quote request")
+- [x] UNIT: "ASAP" never appears as "ASAP, today"
+- [x] E2E: choose 2 companies, send; DB has 2 recipients and 2 outgoing messages, one per company, bodies identical in content, recipients not shown to each other
+- [x] E2E: editing the email text persists into the sent message
+- [x] E2E: adding a company in Providers makes it selectable next time
 - [ ] E2E: first-time admin with no provider history sees nearby search on (see SPEC 14.2) and can still send
 Done when: a request sent from the app produces the right rows and the stub logs the right emails.
 
@@ -254,6 +260,7 @@ Build:
 - [ ] Approve a company and a time: `Approved` sequence screen, creates a booking row and a Schedule entry, notifies, moves request to approved
 - [ ] `Visit_Brief` with tickable questions, content from the stub generator
 - [ ] Logger copy on `Job` and `Offers` as in SPEC
+- [ ] After Send, and when a sent repair is tapped, open `Job` (M7 leaves it on the Repairs tab)
 Tests:
 - [ ] UNIT: `sortOffers(offers, 'lowest' | 'soonest')`
 - [ ] UNIT: `lowestPrice(offers)` and the "N prices in. Lowest is $X." sentence for 0, 1, many

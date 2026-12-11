@@ -74,7 +74,7 @@ Type the invoice | Walk-in freezer | For handwritten invoices. We keep the photo
 Notifications | Nothing new | Replies from repair companies and invoices we find will show up here. | Home | Equipment | Repairs | Schedule
 
 ## Dispatch
-Pick who to email | Each company gets its own email. They cannot see each other or each other’s replies. | Companies you have used | Near _ | From | To | Subject | Start over | Save changes | Edit email | Each company gets its own copy, sent separately. Nothing goes out until you tap Send. | Back | Change who gets it
+Pick who to email | Each company gets its own email. They cannot see each other or each other’s replies. | Companies you have used | Near _ | From | To | Subject | Start over | Save changes | Edit email | Each company gets its own copy, sent separately. Nothing goes out until you tap Send. | Back | Change who gets it | Couldn't send. Nothing was sent. Try again. | Couldn't send to _. Try again. | Try again
 
 ## Job
 Repair request | Companies | Email sent · waiting | Demo: replies arrive over the next few seconds. Replies you get by email are read for you. | Your manager is waiting for prices and will pick a repair person.

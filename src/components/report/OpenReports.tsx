@@ -1,5 +1,5 @@
-// Open problem reports, as shown on Home and on the Repairs tab. Every one here is at the
-// first stage (reported); the later stages arrive with M7 and M8.
+// Open problem reports, as shown on Home and on the Repairs tab. A report is either just
+// reported or waiting for replies; the later stages arrive with M8.
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
@@ -33,7 +33,7 @@ export function OpenReports({ place }: Props) {
 
   function open(report: OpenReport) {
     // The steps are already done, so the admin goes straight to asking for service.
-    if (isAdmin) router.push(`/request-service/${report.id}`);
+    if (isAdmin && !report.requested) router.push(`/request-service/${report.id}`);
     else toast({ title: 'Not connected yet', sub: 'Arrives in M8.' });
   }
 
@@ -63,13 +63,7 @@ export function OpenReports({ place }: Props) {
                     {`${report.locationName} · ${symptomText(report.symptom, report.detail)}`}
                   </Text>
                 )}
-                <Text style={styles.stage}>
-                  {loggerHome
-                    ? 'Your manager has been told.'
-                    : isAdmin
-                      ? 'Ready for quotes'
-                      : 'Your manager has been told'}
-                </Text>
+                <Text style={styles.stage}>{stageLine(report.requested, loggerHome, isAdmin)}</Text>
               </View>
               <ChevronRight size={20} color={colors.slate400} />
             </Pressable>
@@ -78,6 +72,14 @@ export function OpenReports({ place }: Props) {
       }}
     </QueryState>
   );
+}
+
+function stageLine(requested: boolean, loggerHome: boolean, isAdmin: boolean) {
+  if (loggerHome) {
+    return requested ? 'Your manager is comparing prices.' : 'Your manager has been told.';
+  }
+  if (requested) return 'Waiting for replies';
+  return isAdmin ? 'Ready for quotes' : 'Your manager has been told';
 }
 
 const styles = StyleSheet.create({

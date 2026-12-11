@@ -37,6 +37,9 @@ export function Routes() {
         <Stack.Screen name="things-to-try/[id]" />
         {/* No swipe back: the Back button decides where to go (Home for a taken-over report). */}
         <Stack.Screen name="request-service/[id]" options={{ gestureEnabled: false }} />
+        {/* No swipe back: leaving while the emails are going out is not allowed. */}
+        <Stack.Screen name="dispatch/[id]" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="providers" />
         <Stack.Screen name="dev-tools" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'} redirectTo="/">
