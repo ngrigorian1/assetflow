@@ -170,7 +170,9 @@ Each upkeep task: equipment, title, frequency (Weekly, Every 2 weeks, Monthly, E
 Prototype task set (use as seed): Clean condenser coils (every 3 months, Maria S.); Check door gasket (monthly, Maria S., next Dec 8, so it is overdue); Defrost and clean interior (every 6 months, technician); Gas line safety check (Fryer, Glendale, technician, Dec 13); Replace ice machine filter (Glendale, manager); Ice machine service visit (technician, covered by the Coolpoint agreement, Jan 14 2027); Hood cleaning visit (technician, booked, Dec 29); Dish machine descale (manager); plus mixer tasks when the mixer was added.
 
 ### 7.2 Coming up
-- Generated from the recurring tasks into dated occurrences for the next 12 months.
+- Generated from the recurring tasks into dated occurrences for the next 12 months. Repeats count from the first due date (Weekly 7 days, Every 2 weeks 14, the rest by calendar month, so a job due on the 8th stays on the 8th).
+- Dates: within 14 days (or past) with the weekday ("Sun, Dec 13"), otherwise "Jan 14", with the year only when it is not the current year.
+- A booked repair visit (a `bookings` row with no upkeep job) also shows here: title "{Company short name} visit" (or "Repair visit"), sub "{Machine} · {Location} · Booked". It disappears after its date. A logger sees the visits at their location.
 - The Schedule tab shows the first 3 occurrences and a plain "See all" link (no count). "See all" opens `Upkeep_All` titled "Upkeep" with subtitle "Next 12 months", grouped under month headers. When one location is selected the subtitle is the location name instead.
 - Row layout: left tile; middle title and a short grey sub (equipment · location, who); right date plus a status line, and a ⋮ "More options" button.
   - Left tile: an amber "!" tile for the SOONEST unbooked, uncovered technician occurrence of a task; an empty circle (aria-label "Mark done") for jobs the user can complete; a calendar icon otherwise.
@@ -179,10 +181,12 @@ Prototype task set (use as seed): Clean condenser coils (every 3 months, Maria S
   - ⋮ opens a single line: "Find a technician" and "Skip this time" (flagged rows), "Remove task" (admin only).
 - Mark done: allowed for non-technician jobs that are due within 30 days (or overdue). Admin can mark any such job; a logger only their own. A toast says "Marked done" and the next repeat takes its place. Jobs further out cannot be marked done.
 - Covered jobs (e.g. Coolpoint agreement) are tagged "Covered by Coolpoint agreement" and are never flagged. Do not create a separate card for the agreement.
-- Booked jobs show as booked and are not flagged.
+- Booked jobs show as booked, on the visit date, and are not flagged. Once the visit date has passed that occurrence disappears and the next repeat is the soonest.
+- The sub line ends with the first that applies: "Covered by {Company} agreement", "Booked", "Finding a technician" (the request is sent and nobody is approved yet), "Needs a technician" (flagged), "Technician", or the assigned person ("Not assigned" if nobody).
+- The ⋮ button is only there for the admin; a logger has nothing behind it.
 
 ### 7.3 Technician reminder card
-When the flagged technician occurrence is within 3 days, an amber card appears at the top of Schedule (admin only): kicker "Upkeep due in N days", title the job, sub "{Equipment} · {Location}. This is a job for a professional.", buttons "Find a technician" and "Skip this time". If there is no technician job within 3 days, show NO card and nothing that implies the user must act.
+When the flagged technician occurrence is within 3 days, an amber card appears at the top of Schedule (admin only): kicker "Upkeep due in N days", title the job, sub "{Equipment} · {Location}. This is a job for a professional.", buttons "Find a technician" and "Skip this time". If there is no technician job within 3 days, show NO card and nothing that implies the user must act. On the day the kicker reads "Upkeep due today", and once it has passed "Upkeep {N} days late".
 - "Find a technician" opens Request service with the machine and the job ("{job} (scheduled upkeep)"), which hides the steps row, labels the row "Job", and uses the upkeep email text, then follows the normal dispatch, replies, approval flow.
 - "Skip this time" drops only that occurrence; the next repeat becomes the soonest.
 - The old "Review the upkeep schedule" card is removed. Non-technician tasks never need a review step; the user can remove them from the ⋮ menu.
