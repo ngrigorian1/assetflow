@@ -18,7 +18,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M7 Request service, providers, dispatch (email stub) | done (2026-12-11), except the first-time admin E2E (needs a brand-new organization) |
 | M8 Job, offers, thread, approve, brief | built (2026-12-11), except uploading `ingest-email` and the Schedule and logger E2Es |
 | M9 Invoices, price check, repair history, reviews | not started |
-| M10 Upkeep engine, Schedule, technician flow | not started |
+| M10 Upkeep engine, Schedule, technician flow | done (2026-12-11), except walking "booked" after approval |
 | M11 Home, notifications | not started |
 | M12 Repair vs replace | not started |
 | M13 Real integrations (photo reader, Resend) | not started |
@@ -27,6 +27,8 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) M10: no new database migration; the M1 rules already cover Mark done, Skip and Remove task
+- (2026-12-11) M10: filled gaps in SPEC 7, written by the agent for the human to confirm: repair visits show as "{Company} visit · Booked"; a booked job disappears after its visit date; the card reads "Upkeep due today" / "Upkeep 2 days late"; Remove task acts at once, with no confirm (as in the design)
 - (2026-12-11) M7: the email mentions repair history for any machine that has past repairs (SPEC 6.5 "if known"), not only the freezer as the design does
 - (2026-12-11) M8: after Send the app opens `Job`, with the Repairs tab underneath
 - (2026-12-11) M8: the admin alone sees prices, emails, the booking screen and the service brief. Loggers see who was asked and who replied (agent's reading of SPEC 6.6, which gives loggers no prices)
@@ -56,9 +58,13 @@ Decisions (add as made):
 - (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
 - (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
-Blockers: none. (M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
+Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". Known gap, SPEC silent: after leaving `Job`, there is no way back to an upkeep request. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M10 rebased on M8. A repair visit approved with M8 shows on the Schedule for dana and for maria.
+- 2026-12-11 M10 walked as maria too (own jobs only, no technician card or menu, Mark done works) and merged. The walk left the door gasket and condenser coils marked done and a request out for the gas check in the shared database; `npm run seed` restores them (ask first, it wipes added data).
+- 2026-12-11 M10 walked as dana (the human signed in): gas check card, Request service with "Job" and no steps row, upkeep email to 3 companies, then the job reads "Finding a technician"; Upkeep by month and Back; Mark done on the gasket shows "Marked done". A repair visit booked from the M8 branch showed up too. It turns "booked" once M8 approval exists.
+- 2026-12-11 M10 built on branch `m10-schedule`: upkeep engine, Schedule, Upkeep, Mark done, Skip, Remove task, Find a technician. Equipment statuses now move on when a job is marked done. `npm run check` and `npm run test:db` pass; E2E walk still to do. For M8/M9: an approved upkeep request must move to fixed or closed, or the next repeat cannot be sent.
 - 2026-12-11 M8 built: Job, Compare prices, emails, Approve, service brief, automatic demo replies and "Simulate reply". New migration `replies_and_approval` is applied. Walked on the simulator as dana: send to 6, three replies, read the emails, approve Brightline, brief, Home shows the booking.
 - Left: upload `ingest-email` (`npm run deploy:functions`, asks to confirm), and see the booking on Schedule once M10 (being built in a second session) is merged. Next is M9.
 - 2026-12-11 Surprising: GitHub's check had been timing out now and then (also on `main` after PRs 8 and 9) because the first screen test in a file is slow on its server. Raised Jest's per-test limit from 5 to 20 seconds.
@@ -297,30 +303,30 @@ Done when: an invoice over the estimate is flagged everywhere (Home and Repairs 
 ## M10 Upkeep engine, Schedule, technician flow
 Goal: the Schedule behaviors from SPEC 7. This milestone is logic-heavy: write the pure functions and their unit tests FIRST.
 Build:
-- [ ] `src/logic/upkeep.ts`: `occurrences(tasks, exceptions, today, months=12)`, `flagSoonest(occurrences)`, `canMarkDone(occurrence, user, today)`, `visibleFor(user, occurrences)`, `groupByMonth`, `statusText(occurrence, today)`
-- [ ] Schedule tab: technician card (admin, within 3 days), "Coming up" first 3 rows, plain "See all" link, `Upkeep_All` grouped by month
-- [ ] Row UI per SPEC 7.2 (tile, date, status text, ⋮ menu, Mark done circle)
-- [ ] Mark done writes an exception; "Skip this time" and "Remove task"; toast "Marked done"
-- [ ] "Find a technician" opens Request service in upkeep mode; booking marks the occurrence booked
+- [x] `src/logic/upkeep.ts`: `occurrences(tasks, exceptions, today, months=12)`, `flagSoonest(occurrences)`, `canMarkDone(occurrence, user, today)`, `visibleFor(user, occurrences)`, `groupByMonth`, `statusText(occurrence, today)`
+- [x] Schedule tab: technician card (admin, within 3 days), "Coming up" first 3 rows, plain "See all" link, `Upkeep_All` grouped by month
+- [x] Row UI per SPEC 7.2 (tile, date, status text, ⋮ menu, Mark done circle)
+- [x] Mark done writes an exception; "Skip this time" and "Remove task"; toast "Marked done"
+- [x] "Find a technician" opens Request service in upkeep mode; booking marks the occurrence booked
 Tests (UNIT, today = 2026-12-10 unless noted):
-- [ ] gasket (monthly, anchor Dec 8) shows "2 days late" and is completable by maria and by dana
-- [ ] a monthly task generates 12 occurrences across 12 months; a weekly task generates about 52; yearly generates 1; every 3 months generates 4
-- [ ] soonest unbooked, uncovered technician occurrence is the only one flagged; the next repeat of the same task is NOT flagged until the first is done, skipped, or booked
-- [ ] Gas line safety check Dec 13 is flagged and the card appears (3 days); on Dec 9 it is 4 days away so no card appears
-- [ ] ice machine service visit is covered by the Coolpoint agreement: tagged, never flagged, no card
-- [ ] hood cleaning is booked: not flagged
-- [ ] `canMarkDone`: false for technician jobs; false when more than 30 days away; true for 30 days or less; logger true only for own tasks; admin true for any manager task
-- [ ] skip removes only that occurrence and the next repeat becomes the soonest flagged
-- [ ] logger's `visibleFor` returns only tasks assigned to them
-- [ ] `Remove task` hidden for logger (component test)
-- [ ] when no technician job is within 3 days there is NO amber card (component test)
-- [ ] "See all" has no count in its text (component test)
+- [x] gasket (monthly, anchor Dec 8) shows "2 days late" and is completable by maria and by dana
+- [x] a monthly task generates 12 occurrences across 12 months; a weekly task generates about 52; yearly generates 1; every 3 months generates 4
+- [x] soonest unbooked, uncovered technician occurrence is the only one flagged; the next repeat of the same task is NOT flagged until the first is done, skipped, or booked
+- [x] Gas line safety check Dec 13 is flagged and the card appears (3 days); on Dec 9 it is 4 days away so no card appears
+- [x] ice machine service visit is covered by the Coolpoint agreement: tagged, never flagged, no card
+- [x] hood cleaning is booked: not flagged
+- [x] `canMarkDone`: false for technician jobs; false when more than 30 days away; true for 30 days or less; logger true only for own tasks; admin true for any manager task
+- [x] skip removes only that occurrence and the next repeat becomes the soonest flagged
+- [x] logger's `visibleFor` returns only tasks assigned to them
+- [x] `Remove task` hidden for logger (component test)
+- [x] when no technician job is within 3 days there is NO amber card (component test)
+- [x] "See all" has no count in its text (component test)
 DB:
-- [ ] logger can write a `done` exception for own task, cannot for others' task or a technician task
+- [x] logger can write a `done` exception for own task, cannot for others' task or a technician task
 E2E:
 - [ ] admin Schedule shows the card for the Dec 13 gas check; "Find a technician" opens Request service with Fryer · Glendale, row label "Job", no steps row, upkeep email; completing dispatch leaves the occurrence booked
-- [ ] maria's Schedule shows only her jobs; Mark done removes the job and shows "Marked done"
-- [ ] "See all" opens Upkeep with month headers; back returns
+- [x] maria's Schedule shows only her jobs; Mark done removes the job and shows "Marked done"
+- [x] "See all" opens Upkeep with month headers; back returns
 Done when: every unit test above passes with fixed dates and the Schedule matches SPEC 7 on a phone.
 
 ## M11 Home and notifications

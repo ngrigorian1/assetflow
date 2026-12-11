@@ -24,3 +24,30 @@ export function monthYear(iso: string): string {
 export function daysUntil(iso: string, from: Date): number {
   return Math.round((parseDay(iso).getTime() - from.getTime()) / 86_400_000);
 }
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const FULL_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** "Sun" */
+export function weekday(iso: string): string {
+  return WEEKDAYS[parseDay(iso).getUTCDay()]!;
+}
+
+/** "December 2026" */
+export function monthName(iso: string): string {
+  const day = parseDay(iso);
+  return `${FULL_MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
+}

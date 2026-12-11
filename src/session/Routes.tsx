@@ -46,6 +46,7 @@ export function Routes() {
         {/* No swipe back to the offers: the choice has been made. */}
         <Stack.Screen name="approved/[id]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="brief/[id]" />
+        <Stack.Screen name="upkeep" />
         <Stack.Screen name="dev-tools" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'} redirectTo="/">

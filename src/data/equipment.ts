@@ -1,5 +1,7 @@
 import { integrations } from '@/integrations';
+import type { Frequency } from '@/integrations/types';
 import type { Category, Coverage, Doc, Repair, StatusInput } from '@/logic/equipment';
+import { nextOpenDue } from '@/logic/upkeep';
 
 import { getSupabase } from './supabase';
 
@@ -24,8 +26,10 @@ type ListRecord = {
   upkeep_tasks: {
     title: string;
     first_due: string;
+    frequency: Frequency;
     needs_technician: boolean;
     removed_at: string | null;
+    upkeep_exceptions: { due_on: string }[];
   }[];
 };
 
@@ -36,7 +40,8 @@ export async function listMachines(scope: string[] | null): Promise<MachineRow[]
     .select(
       `id, name, category, warranty_ends_on, next_service_on, under_contract, ${LOCATION},
        problem_reports!problem_reports_equipment_id_org_id_fkey(status),
-       upkeep_tasks!upkeep_tasks_equipment_id_org_id_fkey(title, first_due, needs_technician, removed_at)`,
+       upkeep_tasks!upkeep_tasks_equipment_id_org_id_fkey(title, first_due, frequency, needs_technician,
+         removed_at, upkeep_exceptions!upkeep_exceptions_task_id_org_id_fkey(due_on))`,
     )
     .order('created_at');
   if (scope) query = query.in('location_id', scope);
@@ -50,7 +55,15 @@ export async function listMachines(scope: string[] | null): Promise<MachineRow[]
     hasOpenRepair: row.problem_reports.some((report) => report.status === 'open'),
     upkeep: row.upkeep_tasks
       .filter((task) => !task.needs_technician && !task.removed_at)
-      .map((task) => ({ title: task.title, due: task.first_due })),
+      .map((task) => ({
+        title: task.title,
+        // Moves on once a repeat is marked done or skipped.
+        due: nextOpenDue(
+          task.first_due,
+          task.frequency,
+          task.upkeep_exceptions.map((e) => e.due_on),
+        ),
+      })),
     nextServiceOn: row.next_service_on,
     underContract: row.under_contract,
     warrantyEndsOn: row.warranty_ends_on,
