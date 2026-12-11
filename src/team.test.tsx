@@ -66,7 +66,6 @@ jest.mock('@/data/team', () => ({
   setRemoved: jest.fn(async () => {}),
   setCanAddEquipment: jest.fn(async () => {}),
   createAccessCode: jest.fn(async () => 'ABC-234'),
-  getAssetFlowEmail: jest.fn(async () => 'maplegrill@jobs.assetflow.example'),
 }));
 
 const metrics = {

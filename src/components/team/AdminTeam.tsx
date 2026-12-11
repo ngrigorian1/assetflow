@@ -8,7 +8,6 @@ import { useLocationScope } from '@/state/LocationScope';
 import { useToast } from '@/state/ToastProvider';
 import { colors, space, target, type } from '@/theme/tokens';
 
-import { AssetFlowEmail } from './AssetFlowEmail';
 import { InviteCard } from './InviteCard';
 import { MemberList } from './MemberList';
 import { NotifySettings } from './NotifySettings';
@@ -30,7 +29,6 @@ export function AdminTeam() {
           onPress={() => router.push('/add-location')}
         />
       </Card>
-      <AssetFlowEmail />
       <Card>
         <Row
           title="Repair companies"
