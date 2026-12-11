@@ -65,9 +65,7 @@ it('returns equipment in the shape the app expects, dropping bad values', async 
 
 it('may search the web to work out a model that is not printed in the photos', async () => {
   const fake = model({
-    machines: [
-      { ...blank, name: 'Manitowoc Indigo NXT ice machine', model: 'Likely Indigo NXT series' },
-    ],
+    machines: [{ ...blank, name: 'Hoshizaki ice machine', model: 'Likely KM series' }],
   });
   const result = await handleRead(requests.equipment, fake);
   expect(fake.ask.mock.calls[0]![0].tools).toEqual([{ type: 'web_search' }]);

@@ -73,7 +73,7 @@ it('highlights the staged texts as the bar fills', () => {
 describe('nameplateHint', () => {
   it('asks for a close-up of the nameplate when nothing exact was read', () => {
     expect(nameplateHint({ model: null, serial: null })).toMatch(/close-up of the nameplate/);
-    expect(nameplateHint({ model: 'Likely Indigo NXT series', serial: null })).toMatch(/nameplate/);
+    expect(nameplateHint({ model: 'Likely KM series', serial: null })).toMatch(/nameplate/);
     expect(nameplateHint({ model: 'KM-515MAJ', serial: null })).toMatch(/nameplate/);
   });
   it('says nothing when an exact model and a serial were read', () => {
