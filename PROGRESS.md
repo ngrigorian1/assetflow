@@ -37,6 +37,7 @@ Decisions (add as made):
 - (2026-12-11) Company flow (pick screen): removed the big bottom "Back" button; the top-left arrow is the only back control.
 - (2026-12-11) "Reading your photos" bar now fills by a smooth slowing curve (waits near 92% until the read ends, then closes the gap), instead of stepping to fixed points; the stage texts follow the bar.
 - (2026-12-11) The "AssetFlow email" card is removed from the Team screen (the human does not want the address shown there). Emails still go out from, and replies still arrive at, that address; it still appears as the From line on the email preview.
+- (2026-12-11) Demo seed: the walk-in cooler no longer has an open "running warm" report (the human will report a repair live). Home for Dana shows 2 "Needs you" items. The cooler itself, its past repairs and the replacement price stay.
 - (2026-12-11) M12: "Repair or replace?" only shows on machines with a stored replacement price (the demo freezer). Replacement prices are asked of the companies that have worked on the machine
 - (2026-12-11) The human removed the "Lowest price" / "Soonest visit" sort buttons on Compare prices. Finished repairs no longer show under "Open" in Repairs
 - (2026-12-11) Home redesigned with the human from mockups (SPEC 8, replaces the plain Option A list): dark greeting top, white sheet, "Needs you" cards with a soft shadow, then "Recently fixed" and "Coming up" as plain lines. No prices on Home. Marking a job done now happens on Schedule, not Home

@@ -128,19 +128,7 @@ values
    'Replacement fan motor (parts)', true, '2027-09-15', 'Covered until Sep 15, 2027',
    'f1000000-0000-4000-8000-000000000004', 1);
 
--- 1. Open: the walk-in cooler is running warm. Waiting for the manager to get quotes.
-insert into public.problem_reports
-  (id, org_id, location_id, equipment_id, symptom, reported_by, steps_done, status, created_at) values
-  ('f3000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001',
-   'b0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000002', 0,
-   'c0000000-0000-4000-8000-000000000002',
-   '[{"title":"Shut the door all the way","tried":"Made sure the door shuts all the way","done":true},
-     {"title":"Move anything blocking the vents","tried":"Moved everything away from the vents","done":true},
-     {"title":"Wipe the dust off the air vents","done":false},
-     {"title":"Keep the door shut for 30 minutes","done":false}]',
-   'open', now() - interval '2 hours');
-
--- 2. Booked: Brightline comes tomorrow for the fryer. The service brief is ready.
+-- 1. Booked: Brightline comes tomorrow for the fryer. The service brief is ready.
 insert into public.problem_reports
   (id, org_id, location_id, equipment_id, symptom, detail, reported_by, steps_done, status,
    created_at) values
@@ -157,7 +145,7 @@ insert into public.repair_requests
    now() - interval '22 hours', 'approved', now() - interval '3 hours',
    now() - interval '22 hours');
 
--- 3. Finished: Arctic fixed the dishwasher on Monday. Nobody has rated the visit yet.
+-- 2. Finished: Arctic fixed the dishwasher on Monday. Nobody has rated the visit yet.
 insert into public.problem_reports
   (id, org_id, location_id, equipment_id, symptom, reported_by, status, created_at) values
   ('f3000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000001',
@@ -254,9 +242,6 @@ from (values
 
 insert into public.notifications
   (org_id, location_id, user_id, kind, title, body, ref_type, ref_id, read_at, created_at) values
-  ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', null,
-   'problem', 'Maria S. reported a problem', 'Walk-in cooler is running warm',
-   'problem_report', 'f3000000-0000-4000-8000-000000000001', null, now() - interval '2 hours'),
   ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002', null,
    'booking', 'Your service brief is ready', 'One minute to read before Brightline arrives',
    'service_brief', 'f4000000-0000-4000-8000-000000000001', null, now() - interval '3 hours');
