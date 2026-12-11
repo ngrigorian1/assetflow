@@ -32,7 +32,7 @@ Replace the old statement instead of adding a second one that contradicts it. Th
 - Colors, fonts, spacing come from `src/theme/tokens.ts`. No hard-coded hex values in screens. Text at least 14, touch targets at least 44, accessibility labels on icon buttons.
 - Role safety lives in the database (row-level security), not only in the UI. Every new table gets RLS and a test for admin, logger at the right location, logger at another location, and signed-out.
 - Secrets never go in the app or in git. API keys live in Supabase Edge Function secrets or local `.env` files that are git-ignored. Commit a `.env.example` only.
-- The AI photo reader and Resend email are STUBS behind interfaces in `src/integrations/`. Do not call real services until milestone M13, and only after the human confirms the accounts and keys exist.
+- The AI and Resend email sit behind interfaces in `src/integrations/`, chosen by `EXPO_PUBLIC_INTEGRATIONS` (`stub`, `ai`, `live`). The only AI model is `gpt-6-luna`. This repository is public: never write the real email domain or a key in it.
 - Do not change the database by hand. All changes are migration files in `supabase/migrations/`, applied in order, with a matching update to `supabase/seed.sql` so the demo data can be reset.
 - Keep a clean separation: pure logic in `src/logic/` (no React, fully unit tested), data access in `src/data/`, screens in `app/` (Expo Router), reusable parts in `src/components/`.
 - If the human is about to run out of usage, commit what works, make sure `PROGRESS.md` says exactly where you stopped and what the next command to run is.
