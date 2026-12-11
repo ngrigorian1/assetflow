@@ -53,11 +53,12 @@ it('keeps the loading bar moving between steps without finishing early', () => {
 });
 
 describe('nameplateHint', () => {
-  it('asks for a close-up of the nameplate when no model or serial was read', () => {
+  it('asks for a close-up of the nameplate when nothing exact was read', () => {
     expect(nameplateHint({ model: null, serial: null })).toMatch(/close-up of the nameplate/);
+    expect(nameplateHint({ model: 'Likely Indigo NXT series', serial: null })).toMatch(/nameplate/);
+    expect(nameplateHint({ model: 'KM-515MAJ', serial: null })).toMatch(/nameplate/);
   });
-  it('says nothing when a model or serial was read', () => {
-    expect(nameplateHint({ model: 'KM-515MAJ', serial: null })).toBeNull();
-    expect(nameplateHint({ model: null, serial: 'W31822094' })).toBeNull();
+  it('says nothing when an exact model and a serial were read', () => {
+    expect(nameplateHint({ model: 'KM-515MAJ', serial: 'M21984-07K' })).toBeNull();
   });
 });

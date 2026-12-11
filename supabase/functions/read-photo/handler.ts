@@ -124,11 +124,14 @@ function equipment(input: Record<string, unknown>): Job | null {
   return {
     instructions: `You read photos and documents about restaurant equipment (labels, receipts, manuals). ${RULES}
 Return one entry per machine. Usually there is exactly one.
-Use null for anything you cannot read. Never guess a serial number or model number.
-If no label or logo is readable but the machine's design makes you reasonably sure of the brand, you may put it in "name" as "Looks like a <brand> <kind>" (for example "Looks like a Hoshizaki ice machine") and give "name" a confidence of 0.5 or lower. If you are not reasonably sure, name only the kind ("Commercial ice machine"). Never put a guessed brand in "model" or "serial".
+Use null for anything you cannot read. Never guess a serial number.
+Work out the brand and model as an expert would, even when no model number is printed in the photos. Use everything visible: logos, the control panel or display (for example a screen reading "INDIGO NXT"), the shape and size of the machine, the vents, the bin and other features. Then use web search to match those clues to a real product line and, where the clues allow, a likely model.
+When the model number is printed and readable, put it in "model" exactly and give it a high confidence.
+When you could only work it out, put your best answer in "model" starting with "Likely " (for example "Likely Indigo NXT series IYT0420A", or "Likely Indigo NXT series" if you can only narrow it to the line) and give "model" a confidence of 0.5 or lower. Keep "name" clean, with no "Likely" ("Manitowoc Indigo NXT ice machine"), and give it a confidence of 0.5 or lower if you are not sure of the brand. Only name a brand you are reasonably sure of; otherwise name just the kind ("Commercial ice machine") and leave "model" null.
 "name" is what a kitchen worker would call it ("KitchenAid 7-qt mixer"). "type" is a short category ("Food prep").
 "purchasedOn" is YYYY-MM-DD. "priceCents" is the price paid, in cents. "warrantyYears" only if the document states it.
 "confidence" is how sure you are of each field, from 0 to 1.`,
+    search: true,
     content: [{ type: 'input_text', text: 'Read these.' }, ...(parts as Part[])],
     schema: object({
       machines: list(
