@@ -4,6 +4,7 @@ import {
   barGlide,
   canRead,
   emptySlots,
+  nameplateHint,
   removeFromSlots,
   slotCaption,
   type Context,
@@ -49,4 +50,14 @@ it('keeps the loading bar moving between steps without finishing early', () => {
   expect(barGlide(10)).toEqual({ to: 45, ms: 1100 });
   expect(barGlide(75)).toEqual({ to: 95, ms: 1100 });
   expect(barGlide(100)).toEqual({ to: 100, ms: 250 });
+});
+
+describe('nameplateHint', () => {
+  it('asks for a close-up of the nameplate when no model or serial was read', () => {
+    expect(nameplateHint({ model: null, serial: null })).toMatch(/close-up of the nameplate/);
+  });
+  it('says nothing when a model or serial was read', () => {
+    expect(nameplateHint({ model: 'KM-515MAJ', serial: null })).toBeNull();
+    expect(nameplateHint({ model: null, serial: 'W31822094' })).toBeNull();
+  });
 });

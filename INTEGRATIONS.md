@@ -20,12 +20,12 @@ How it is built: `send-email` (admin only, saved companies only) uses `req-{last
 
 ## 3. Photo and document reading (AI)
 
-All functions return structured JSON validated against a schema (zod). The model must be told to return nothing else, to leave unknown fields `null`, and never to guess serial numbers. Every result includes `confidence` per field (0 to 1).
+All functions return structured JSON validated against a schema (zod). The model must be told to return nothing else, to leave unknown fields `null`, and never to guess serial numbers or model numbers. Every result includes `confidence` per field (0 to 1).
 
 ### 3.1 `readEquipmentPhotos(files[]) -> EquipmentRead`
 Input: 1 to 4 images or PDFs (storage paths) for one machine (or a PDF covering several: return an array and the app asks which machine).
 Output: `{ name, model, serial, type, purchasedOn (ISO date|null), store, priceCents, warrantyYears|null, confidence: {field: number} }`
-App behavior: progress bar with three staged texts ("Finding the model", "Finding the serial number", "Finding the dates and price"). Then the confirm screen "Is this the {name}?" with every field editable. Fields with confidence below 0.6 are highlighted in the table with a small "Check this" label. If the read fails or returns nothing, go to the confirm screen with empty editable fields and the banner "We couldn't read this. Type it in."
+App behavior: progress bar with three staged texts ("Finding the model", "Finding the serial number", "Finding the dates and price"). Then the confirm screen "Is this the {name}?" with every field editable. If no label or logo is readable, the AI may name a brand it is reasonably sure of from the machine's design, written "Looks like a {brand} {kind}" with confidence 0.5 or lower; otherwise it names only the kind. Model and serial are never guessed. When the read finds neither a model nor a serial number, the confirm screen adds a hint to retake with a close-up of the nameplate or type them in. Fields with confidence below 0.6 are highlighted in the table with a small "Check this" label. If the read fails or returns nothing, go to the confirm screen with empty editable fields and the banner "We couldn't read this. Type it in."
 Stub: returns the KitchenAid 7-qt mixer data from DEMO_DATA.md after about 3 seconds in 3 steps (10, 40, 75, 100 percent).
 
 ### 3.2 `proposeUpkeep(equipment) -> UpkeepJob[]`

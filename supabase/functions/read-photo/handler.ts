@@ -125,6 +125,7 @@ function equipment(input: Record<string, unknown>): Job | null {
     instructions: `You read photos and documents about restaurant equipment (labels, receipts, manuals). ${RULES}
 Return one entry per machine. Usually there is exactly one.
 Use null for anything you cannot read. Never guess a serial number or model number.
+If no label or logo is readable but the machine's design makes you reasonably sure of the brand, you may put it in "name" as "Looks like a <brand> <kind>" (for example "Looks like a Hoshizaki ice machine") and give "name" a confidence of 0.5 or lower. If you are not reasonably sure, name only the kind ("Commercial ice machine"). Never put a guessed brand in "model" or "serial".
 "name" is what a kitchen worker would call it ("KitchenAid 7-qt mixer"). "type" is a short category ("Food prep").
 "purchasedOn" is YYYY-MM-DD. "priceCents" is the price paid, in cents. "warrantyYears" only if the document states it.
 "confidence" is how sure you are of each field, from 0 to 1.`,

@@ -40,6 +40,15 @@ export function addAnotherLabel(slots: Slots): string {
   return left === 0 ? '4 of 4 photos added' : `Add another photo (${left} left)`;
 }
 
+/** Shown on the confirm screen when the read found no model or serial number. */
+export function nameplateHint(draft: {
+  model: string | null;
+  serial: string | null;
+}): string | null {
+  if (draft.model || draft.serial) return null;
+  return 'We could not read a model or serial number. For those, retake with a close-up of the nameplate sticker, or type them in below.';
+}
+
 export const readingTitle = (count: number) =>
   count > 1 ? 'Reading your photos' : 'Reading your photo';
 
