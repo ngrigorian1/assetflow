@@ -1,6 +1,7 @@
 import {
   addAnotherLabel,
   addToSlots,
+  barGlide,
   canRead,
   emptySlots,
   removeFromSlots,
@@ -42,4 +43,10 @@ it('labels the boxes and the button', () => {
   expect(slotCaption(1, pdf)).toBe('File · added');
   expect(addAnotherLabel(slots)).toBe('Add another photo (3 left)');
   expect(addAnotherLabel(addToSlots(slots, 1, [pdf, pdf, pdf]))).toBe('4 of 4 photos added');
+});
+
+it('keeps the loading bar moving between steps without finishing early', () => {
+  expect(barGlide(10)).toEqual({ to: 45, ms: 1100 });
+  expect(barGlide(75)).toEqual({ to: 95, ms: 1100 });
+  expect(barGlide(100)).toEqual({ to: 100, ms: 250 });
 });

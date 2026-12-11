@@ -42,3 +42,12 @@ export function addAnotherLabel(slots: Slots): string {
 
 export const readingTitle = (count: number) =>
   count > 1 ? 'Reading your photos' : 'Reading your photo';
+
+/**
+ * The reader only reports a few steps. Between them the bar keeps gliding towards the next
+ * one (never quite finishing on its own), and closes the gap quickly once the read is done.
+ */
+export function barGlide(percent: number): { to: number; ms: number } {
+  if (percent >= 100) return { to: 100, ms: 250 };
+  return { to: Math.min(percent + 35, 95), ms: 1100 };
+}
