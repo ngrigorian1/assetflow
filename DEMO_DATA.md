@@ -18,7 +18,7 @@ This is the exact data the canvas prototype uses. `supabase/seed.sql` must produ
 | Dish machine | Burbank | on file | on file | Category Dishwashing. Warranty to Jan 2028. Descale job |
 | Water heater | Burbank | on file | on file | Category Dishwashing. Status "Service due Jan 6" |
 | Kitchen exhaust fan | Glendale | on file | on file | Category Other. Status "Under contract" |
-| Prep refrigerator | Glendale | on file | on file | no repairs |
+| Prep refrigerator | Glendale | on file | on file | One past repair, see below |
 | Ice machine | Glendale | on file | on file | Has a service agreement with Coolpoint (2 visits a year, next Jan 14, 2027) |
 | Fryer | Glendale | on file | on file | no repairs |
 
@@ -31,6 +31,12 @@ This is the exact data the canvas prototype uses. `supabase/seed.sql` must produ
 
 Documents list for the freezer: Invoice door gasket (Oct 3, 2026, $140); Invoice fan motor (Jun 12, 2026, $415); Invoice diagnostic (Feb 20, 2026, $585); Purchase receipt (Mar 14, 2024, warranty details, $1,300); Equipment manual (added Mar 14, 2024).
 Repair or replace: a new freezer costs about $2,400; half is $1,200; next repair about $400.
+
+## Other repair history (made-up demo details, approved 2026-12-10)
+| Date | Equipment | Issue | Company | Cost | Detail |
+|---|---|---|---|---|---|
+| Nov 5, 2026 | Ice machine | Water inlet valve replaced | Coolpoint Service | $310 | visit $30, labor $220, parts $60. This is the invoice that is $70 over the $240 quote |
+| Mar 18, 2026 | Prep refrigerator | Door seal replaced | Brightline Refrigeration | $165 | parts $45, labor $120 |
 
 ## Companies (providers)
 Saved by Dana (shown first):

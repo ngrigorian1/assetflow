@@ -14,9 +14,11 @@
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
     "test": "jest",
-    "test:db": "node scripts/not-yet.js \"Database tests arrive in M1.\"",
-    "seed": "node scripts/not-yet.js \"The demo data seed arrives in M1.\"",
-    "e2e": "maestro test e2e"
+    "test:db": "bash scripts/db.sh test",
+    "seed": "bash scripts/db.sh seed",
+    "e2e": "maestro test e2e",
+    "db:migrate": "bash scripts/db.sh migrate",
+    "check:signin": "node --env-file=.env scripts/check-signin.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/manrope": "^0.4.3",
