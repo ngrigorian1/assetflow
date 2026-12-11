@@ -59,6 +59,7 @@ export function useSchedule() {
     skip: (o: Occurrence) =>
       change.mutate(() => closeRepeat(profile.orgId, o.task.id, o.due, 'skipped')),
     remove: (o: Occurrence) => change.mutate(() => removeTask(o.task.id)),
+    openRequest: (requestId: string) => router.push(`/job/${requestId}`),
     findTechnician: (o: Occurrence) =>
       router.push({
         pathname: '/request-service/[id]',

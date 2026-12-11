@@ -25,7 +25,7 @@ type TaskRecord = {
   agreement: { provider: { name: string } | null } | null;
   equipment: Machine;
   exceptions: { due_on: string; kind: 'done' | 'skipped' }[];
-  requests: { status: string }[];
+  requests: { id: string; status: string }[];
 };
 
 type BookingRecord = {
@@ -49,7 +49,7 @@ export async function getSchedule(scope: string[] | null): Promise<Schedule> {
          provider:providers!service_agreements_provider_id_org_id_fkey(name)),
        equipment:equipment!upkeep_tasks_equipment_id_org_id_fkey!inner(${MACHINE}),
        exceptions:upkeep_exceptions!upkeep_exceptions_task_id_org_id_fkey(due_on, kind),
-       requests:repair_requests!repair_requests_upkeep_task_id_fkey(status)`,
+       requests:repair_requests!repair_requests_upkeep_task_id_fkey(id, status)`,
     )
     .is('removed_at', null);
   let bookings = db.from('bookings').select(
@@ -73,22 +73,26 @@ export async function getSchedule(scope: string[] | null): Promise<Schedule> {
   }));
 
   return {
-    tasks: rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      frequency: row.frequency,
-      needsTechnician: row.needs_technician,
-      assigneeId: row.assignee_id,
-      assigneeName: row.assignee?.display_name ?? null,
-      firstDue: row.first_due,
-      agreement: row.covered_by_agreement_id
-        ? { company: row.agreement?.provider?.name ?? null }
-        : null,
-      equipmentName: row.equipment.name,
-      locationName: row.equipment.location?.name ?? '',
-      booked: booked.filter((b) => b.taskId === row.id).map((b) => b.due_on),
-      finding: row.requests.some((r) => ASKING.includes(r.status)),
-    })),
+    tasks: rows.map((row) => {
+      const asking = row.requests.find((r) => ASKING.includes(r.status));
+      return {
+        id: row.id,
+        title: row.title,
+        frequency: row.frequency,
+        needsTechnician: row.needs_technician,
+        assigneeId: row.assignee_id,
+        assigneeName: row.assignee?.display_name ?? null,
+        firstDue: row.first_due,
+        agreement: row.covered_by_agreement_id
+          ? { company: row.agreement?.provider?.name ?? null }
+          : null,
+        equipmentName: row.equipment.name,
+        locationName: row.equipment.location?.name ?? '',
+        booked: booked.filter((b) => b.taskId === row.id).map((b) => b.due_on),
+        finding: !!asking,
+        requestId: asking?.id ?? null,
+      };
+    }),
     exceptions: rows.flatMap((row) =>
       row.exceptions.map((e) => ({ taskId: row.id, due: e.due_on, kind: e.kind })),
     ),

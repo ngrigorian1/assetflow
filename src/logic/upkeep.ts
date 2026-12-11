@@ -83,6 +83,8 @@ export type UpkeepTask = {
   booked: string[];
   /** Companies have been asked and none is booked yet. */
   finding: boolean;
+  /** The request those companies got, so it can be opened again. */
+  requestId?: string | null;
 };
 
 export type UpkeepException = { taskId: string; due: string; kind: 'done' | 'skipped' };

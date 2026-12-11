@@ -62,20 +62,30 @@ function Line(props: {
   status?: string | null;
   tone?: 'late' | 'soon';
   right?: ReactNode;
+  /** Set when the job and its date can be tapped. */
+  onPress?: () => void;
 }) {
   const color =
     props.tone === 'late' ? styles.late : props.tone === 'soon' ? styles.soon : styles.plain;
   return (
     <View style={styles.row}>
       {props.left}
-      <View style={styles.text}>
-        <Text style={styles.title}>{props.title}</Text>
-        <Text style={styles.sub}>{props.sub}</Text>
-      </View>
-      <View style={styles.when}>
-        <Text style={[styles.date, color]}>{props.date}</Text>
-        {props.status ? <Text style={[styles.date, color]}>{props.status}</Text> : null}
-      </View>
+      <Pressable
+        onPress={props.onPress}
+        disabled={!props.onPress}
+        accessible={!!props.onPress}
+        accessibilityRole={props.onPress ? 'button' : undefined}
+        style={styles.body}
+      >
+        <View style={styles.text}>
+          <Text style={styles.title}>{props.title}</Text>
+          <Text style={[styles.sub, props.onPress ? styles.link : null]}>{props.sub}</Text>
+        </View>
+        <View style={styles.when}>
+          <Text style={[styles.date, color]}>{props.date}</Text>
+          {props.status ? <Text style={[styles.date, color]}>{props.status}</Text> : null}
+        </View>
+      </Pressable>
       {props.right ?? <View style={styles.noMenu} />}
     </View>
   );
@@ -109,6 +119,8 @@ export function ScheduleRows({
         }
         const status = statusText(o, now);
         const late = o.date < now.toISOString().slice(0, 10);
+        // Back to the prices from the companies that were asked.
+        const requestId = isAdmin && o.finding ? o.task.requestId : null;
         const run = (action: (occurrence: Occurrence) => void) => () => {
           setOpen(null);
           action(o);
@@ -122,6 +134,7 @@ export function ScheduleRows({
               date={dueLabel(o.date, now)}
               status={status}
               tone={late ? 'late' : status ? 'soon' : undefined}
+              onPress={requestId ? () => schedule.openRequest(requestId) : undefined}
               right={
                 // Everything behind this button is for the admin.
                 isAdmin ? (
@@ -191,7 +204,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.slate400,
   },
+  body: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: target.min,
+  },
   text: { flex: 1 },
+  link: { color: colors.tealDark },
   title: { ...type.body, color: colors.ink },
   sub: { ...type.small, color: colors.slate500 },
   when: { alignItems: 'flex-end' },
