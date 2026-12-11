@@ -11,7 +11,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M0 Project setup | done (2026-12-10) |
 | M1 Database, security, seed | done (2026-12-10) |
 | M2 Accounts, roles, sign-in, join code | done (2026-12-10) |
-| M3 App shell, locations, team | not started |
+| M3 App shell, locations, team | built, waiting for the simulator walk-through |
 | M4 Equipment list, detail, documents, coverage | not started |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
 | M6 Report a problem, things to try, handoff | not started |
@@ -35,6 +35,9 @@ Decisions (add as made):
 - (2026-12-10) Remove access copy uses "They'll ... their"
 - (2026-12-10) Sign-in uses a hidden address `{username}@login.assetflow.example`; usernames are unique across all organizations
 - (2026-12-10) `redeem_access_code` can only be run by the server; M2 reaches it through an Edge Function, so signed-out users are granted nothing
+- (2026-12-10) M3: "Tell me when" switches are saved on the phone, per person (no database table). Access codes are random and skip look-alike characters (0, O, 1, I, L)
+- (2026-12-10) M3: the tabs show plain location-filtered lists until M4 (Equipment), M6 to M9 (Repairs), M10 (Schedule) and M11 (Home and the notifications bell). Team gets its "Repair companies" row in M7 with the Providers screen
+- (2026-12-10) Team also leaves off "Admin accounts are set up by your business owner when they subscribe, not here." (same experimental line removed from Sign In)
 - (2026-12-10) Sign In has no "Admin accounts are set up..." line and no demo-account hint; it shows the logo
 - (2026-12-10) Sign-in and join error wording is listed in SPEC 2.1
 - (2026-12-10) Any change the human makes to behavior or wording is written into the instruction files in the same PR (rule in CLAUDE.md)
@@ -44,6 +47,9 @@ Decisions (add as made):
 Blockers: none yet
 
 Log (newest first):
+- 2026-12-10 M3 built on branch `m3-app-shell`, not yet walked through on the simulator: tabs, location switcher, Add a location, Team. `npm run check` and `npm run test:db` pass.
+- Next: a person signs in on the simulator (agents cannot type passwords into the hosted database), walk the four M3 E2E flows, tick the boxes, merge.
+- "Reset demo data" in Team says it arrives in M14; use `npm run seed`.
 - 2026-12-10 M2 done: join function deployed; sign-in and join walked by hand on the simulator by the human. Fixed sign-out landing on Join (now a router test). 72 tests.
 - Added the logo (`assets/logo.png`) to Sign In.
 - Next: M3 app shell, locations, team.
@@ -132,12 +138,12 @@ Build:
 - [ ] Bottom tabs (Home, Equipment, Repairs, Schedule) per DESIGN_TOKENS
 - [ ] Add location needs short name AND street address (SPEC 15.4); both stored in `locations`; the address shows under the name in the switcher and under the access code in Team; the button text rules from SPEC 15.4; E2E: name only keeps the button dimmed with "Enter the address to continue"
 - [ ] Header with location title; admin taps it to open the switcher bottom sheet (All locations, each location, Add a location); logger header has no switcher
-- [ ] `Add_Location` (name required, address optional); new location appears in the switcher
+- [ ] `Add_Location` (name and address both required, SPEC 15.4); new location appears in the switcher
 - [ ] Team screen: create access code for a chosen location (shows the code to copy and share), list team with "Remove access" and Undo toast, notification toggles, AssetFlow email display, "Reset demo data" in demo mode, Sign out; logger sees the short explanation and Sign out only
 - [ ] Location scope stored in app state and applied to all list queries
 Tests:
-- [ ] UNIT: `scopeFilter(role, locationId, switcherChoice)` returns the right location ids (admin all, admin one, logger always own)
-- [ ] DB: only admin can insert `access_codes` and `locations`
+- [x] UNIT: `scopeFilter(role, locationId, switcherChoice)` returns the right location ids (admin all, admin one, logger always own)
+- [x] DB: only admin can insert `access_codes` and `locations`
 - [ ] E2E: admin switches to Glendale, Equipment shows only Glendale machines; switches to All locations, shows both with location tags
 - [ ] E2E: admin creates a code for Burbank, a new logger joins with it and sees Burbank only
 - [ ] E2E: admin removes access for a logger, that logger cannot sign in; Undo restores
