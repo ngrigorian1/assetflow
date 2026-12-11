@@ -1,5 +1,8 @@
 import {
+  briefSchema,
+  coverageItemsSchema,
   equipmentReadsSchema,
+  foundCompaniesSchema,
   invoiceReadSchema,
   quoteReadSchema,
   tryItemsSchema,
@@ -127,4 +130,65 @@ it('stops at the hourly limit', async () => {
   const fake = model({}, false);
   expect((await handleRead(requests.reply, fake)).status).toBe(429);
   expect(fake.ask).not.toHaveBeenCalled();
+});
+
+it('finds companies, dropping any without a real new email', async () => {
+  const company = (email: string) => ({
+    name: 'Fixers',
+    email,
+    phone: null,
+    rating: 4.5,
+    distanceMiles: 3,
+    source: 'https://fixers.test',
+  });
+  const fake = model({
+    companies: [company('not an email'), company('Old@fixers.com'), company('new@fixers.com')],
+  });
+  const report = jest.fn(async () => ({ facts: { reported: 'Leaking' } }));
+  const result = await handleRead(
+    {
+      task: 'nearby',
+      address: '1 Main St, Burbank',
+      machineKind: 'ice',
+      radiusMiles: 15,
+      excludeEmails: ['old@fixers.com'],
+      reportId: 'f3000000-0000-4000-8000-000000000001',
+    },
+    { ...fake, report },
+  );
+  expect(foundCompaniesSchema.parse(result.body).map((c) => c.email)).toEqual(['new@fixers.com']);
+  // It may search the web, and is told what was reported.
+  expect(fake.ask.mock.calls[0]![0].tools).toEqual([{ type: 'web_search' }]);
+  expect(JSON.stringify(fake.ask.mock.calls[0]![0])).toContain('Leaking');
+});
+
+it('writes a service brief the screen can show', async () => {
+  const result = await handleRead(
+    { task: 'brief', request: { companyShortName: 'Coolpoint' }, history: [] },
+    model({
+      agreed: { visit: 'Tomorrow', estimate: '$260', parts: 'Extra', guarantee: '90 days' },
+      typical: { lowCents: 40000, highCents: 20000, area: 'Burbank', note: 'An estimate.' },
+      history: [],
+      watchFor: [{ title: 'Visit fee', detail: 'Ask first.' }],
+      questions: ['a?', 'b?', 'c?', 'd?', 'e?'],
+    }),
+  );
+  const brief = briefSchema.parse(result.body);
+  expect(brief.typical.lowCents).toBe(20000);
+  expect(brief.questions).toHaveLength(4);
+});
+
+it('leaves out coverage it cannot describe', async () => {
+  const result = await handleRead(
+    { task: 'coverage', document: photo, equipment: { name: 'Mixer' } },
+    model({
+      items: [
+        { title: 'Parts', covered: true, endsOn: null, detail: 'Per the receipt' },
+        { title: 'Labor', covered: false, endsOn: null, detail: ' ' },
+      ],
+    }),
+  );
+  expect(coverageItemsSchema.parse(result.body)).toEqual([
+    { title: 'Parts', covered: true, detail: 'Per the receipt' },
+  ]);
 });

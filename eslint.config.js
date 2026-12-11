@@ -13,6 +13,7 @@ module.exports = defineConfig([
       '.expo/*',
       'coverage/*',
       'supabase/functions/*/index.ts',
+      'supabase/functions/_shared/openai.ts',
     ],
   },
 ]);

@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
 
+import { integrations } from '@/integrations';
 import type { EquipmentRead, UpkeepJob } from '@/integrations/types';
 import type { Context } from '@/logic/capture';
 import { categoryFor, kindFor, warrantyEnd } from '@/logic/equipmentDraft';
@@ -76,5 +77,40 @@ export async function saveEquipment(input: NewEquipment): Promise<string> {
     })),
   });
   if (error) throw error;
+  // Not awaited: it searches the web, and the machine is already saved.
+  void addCoverage(orgId, id, draft, items).catch(() => {});
   return id;
+}
+
+/** Works out the warranty from the first photo or PDF. Only with the real AI. */
+async function addCoverage(orgId: string, id: string, draft: EquipmentRead, items: Context[]) {
+  const mode = process.env.EXPO_PUBLIC_INTEGRATIONS;
+  const document = items.find((i) => /^(image\/|application\/pdf)/.test(i.mimeType));
+  if ((mode !== 'live' && mode !== 'ai') || !document) return;
+  const found = await integrations.readCoverage(
+    { path: document.uri, mimeType: document.mimeType },
+    {
+      name: draft.name ?? '',
+      serial: draft.serial,
+      model: draft.model,
+      purchasedOn: draft.purchasedOn,
+      store: draft.store,
+      priceCents: draft.priceCents,
+    },
+  );
+  if (!found.length) return;
+  const { error } = await getSupabase()
+    .from('coverage_items')
+    .insert(
+      found.map((item, position) => ({
+        org_id: orgId,
+        equipment_id: id,
+        title: item.title,
+        covered: item.covered,
+        ends_on: item.endsOn ?? null,
+        detail: item.detail,
+        position,
+      })),
+    );
+  if (error) throw error;
 }

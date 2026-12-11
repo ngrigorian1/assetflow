@@ -11,6 +11,9 @@ export const aiOnly: Integrations = {
   proposeThingsToTry: live.proposeThingsToTry,
   readInvoice: live.readInvoice,
   readEmailReply: live.readEmailReply,
+  generateServiceBrief: live.generateServiceBrief,
+  findNearbyCompanies: live.findNearbyCompanies,
+  readCoverage: live.readCoverage,
 };
 
 export function pickIntegrations(mode: string | undefined): Integrations {

@@ -38,6 +38,7 @@ export default function ServiceBrief() {
           feeText: offer!.fee ?? '',
           priceCents: offer!.priceCents!,
           terms: offer!.terms ?? '',
+          reportId: job.data!.reportId ?? undefined,
         },
         job.data!.machine.history,
       ),

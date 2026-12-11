@@ -23,6 +23,8 @@ import {
 } from './types';
 
 export const TIMEOUT_MS = 30_000;
+/** Jobs that search the web take longer. */
+export const SEARCH_TIMEOUT_MS = 90_000;
 
 export class IntegrationError extends Error {}
 
@@ -36,10 +38,11 @@ async function call<T extends z.ZodType>(
   fn: 'read-photo' | 'send-email',
   body: Record<string, unknown>,
   schema: T,
+  limit = TIMEOUT_MS,
 ): Promise<z.infer<T>> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new IntegrationError(`${fn} timed out`)), TIMEOUT_MS);
+    timer = setTimeout(() => reject(new IntegrationError(`${fn} timed out`)), limit);
   });
   try {
     const { data, error } = await Promise.race([
@@ -78,14 +81,20 @@ export const live: Integrations = {
   readEmailReply: (emailText, context) =>
     call('read-photo', { task: 'reply', emailText, context }, quoteReadSchema),
   generateServiceBrief: (request, history) =>
-    call('read-photo', { task: 'brief', request, history }, briefSchema),
-  findNearbyCompanies: (address, machineKind, radiusMiles, excludeEmails) =>
+    call('read-photo', { task: 'brief', request, history }, briefSchema, SEARCH_TIMEOUT_MS),
+  findNearbyCompanies: (address, machineKind, radiusMiles, excludeEmails, reportId) =>
     call(
       'read-photo',
-      { task: 'nearby', address, machineKind, radiusMiles, excludeEmails },
+      { task: 'nearby', address, machineKind, radiusMiles, excludeEmails, reportId },
       foundCompaniesSchema,
+      SEARCH_TIMEOUT_MS,
     ),
-  readCoverage: (document, equipment) =>
-    call('read-photo', { task: 'coverage', document, equipment }, coverageItemsSchema),
+  readCoverage: async (document, equipment) =>
+    call(
+      'read-photo',
+      { task: 'coverage', document: await contents(document), equipment },
+      coverageItemsSchema,
+      SEARCH_TIMEOUT_MS,
+    ),
   sendEmail: (email) => call('send-email', { ...email }, emailResultSchema),
 };

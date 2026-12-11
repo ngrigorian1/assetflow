@@ -9,6 +9,14 @@ export type Deps = {
   claim(): Promise<boolean>;
   /** Sends a request to the model and returns its reply. */
   ask(request: Record<string, unknown>): Promise<unknown>;
+  /** Everything about a problem report, as far as this person may see it. */
+  report?(id: string): Promise<ReportContext | null>;
+};
+
+export type ReportContext = {
+  facts: Record<string, unknown>;
+  /** The photo taken with the report, as base64. */
+  photo?: { data: string; mimeType: string };
 };
 
 export type Result = { status: number; body: unknown };
@@ -18,6 +26,8 @@ type Job = {
   instructions: string;
   content: Part[];
   schema: Record<string, unknown>;
+  /** Lets the model search the web. */
+  search?: boolean;
   /** Turns the model's JSON into what the app expects. Throws if it is unusable. */
   tidy(answer: Record<string, unknown>): unknown;
 };
@@ -293,13 +303,162 @@ needsHumanReading is true when there is no price.`,
   };
 }
 
+function brief(input: Record<string, unknown>): Job | null {
+  const { request, history } = input;
+  if (!request || typeof request !== 'object') return null;
+  const titled = list(object({ title: text, detail: text }));
+  return {
+    search: true,
+    instructions: `You write a one-minute briefing for a restaurant manager before a repair technician arrives. ${RULES}
+Plain, short sentences. Never invent anything about the company's offer or the repair history: use only what you are given, and write "Not stated" when the offer says nothing.
+"agreed" restates the offer: visit time, estimate, parts, guarantee.
+"typical" is a realistic local price range for this repair, in cents. "area" is the city. "note" is one or two sentences on what moves the total, and must say it is an estimate from similar repairs, not a quote.
+"history" is 0 to 2 past repairs that matter for this visit. "watchFor" is 2 or 3 charges or issues worth understanding.
+"questions" is exactly 4 short questions to ask the technician.
+Never include web links or citations. Never use the word "checks".`,
+    content: [words({ offer: request, pastRepairs: Array.isArray(history) ? history : [] })],
+    schema: object({
+      agreed: object({ visit: text, estimate: text, parts: text, guarantee: text }),
+      typical: object({
+        lowCents: { type: 'number' },
+        highCents: { type: 'number' },
+        area: text,
+        note: text,
+      }),
+      history: titled,
+      watchFor: titled,
+      questions: list(text),
+    }),
+    tidy(a) {
+      const typical = (a.typical ?? {}) as Record<string, unknown>;
+      const low = cents(typical.lowCents);
+      const high = cents(typical.highCents);
+      const questions = (Array.isArray(a.questions) ? a.questions : []).flatMap(
+        (q) => str(q) ?? [],
+      );
+      if (low === null || high === null || questions.length < 4) throw new Error('incomplete');
+      return {
+        agreed: a.agreed,
+        typical: {
+          lowCents: Math.min(low, high),
+          highCents: Math.max(low, high),
+          area: str(typical.area) ?? '',
+          note: str(typical.note) ?? 'An estimate from similar repairs, not a quote.',
+        },
+        history: rows(a.history).slice(0, 2),
+        watchFor: rows(a.watchFor).slice(0, 3),
+        questions: questions.slice(0, 4),
+      };
+    },
+  };
+}
+
+const EMAIL = /^[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}$/i;
+
+function nearby(input: Record<string, unknown>): Job | null {
+  const { address, machineKind, radiusMiles, excludeEmails } = input;
+  if (typeof address !== 'string' || !address.trim() || typeof radiusMiles !== 'number') {
+    return null;
+  }
+  const exclude = (Array.isArray(excludeEmails) ? excludeEmails : []).map((e) =>
+    String(e).toLowerCase(),
+  );
+  return {
+    search: true,
+    instructions: `Search the web for companies that repair this kind of commercial restaurant equipment near the address. ${RULES}
+Find up to 3 real businesses within the radius that fit this machine and problem. Prefer ones that service this brand or type.
+Every company must have an email address that is actually published on its website or a public listing: look at contact pages. Never guess, build or invent an email address. Leave out a company with no published email.
+"rating" is its public star rating out of 5, or null. "distanceMiles" is your best estimate from the address. "source" is the web address where you found the email.`,
+    content: [words({ address, radiusMiles, kindOfMachine: machineKind, alreadyHave: exclude })],
+    schema: object({
+      companies: list(
+        object({
+          name: text,
+          email: text,
+          phone: maybeText,
+          rating: maybeNumber,
+          distanceMiles: { type: 'number' },
+          source: text,
+        }),
+      ),
+    }),
+    tidy(a) {
+      const seen = new Set(exclude);
+      return rows(a.companies)
+        .flatMap((c) => {
+          const name = str(c.name);
+          const email = str(c.email)?.toLowerCase();
+          const distance = c.distanceMiles;
+          if (!name || !email || !EMAIL.test(email) || seen.has(email)) return [];
+          seen.add(email);
+          const phone = str(c.phone);
+          const rating = c.rating;
+          return [
+            {
+              name,
+              email,
+              ...(phone ? { phone } : null),
+              ...(typeof rating === 'number' && rating >= 0 && rating <= 5 ? { rating } : null),
+              distanceMiles: typeof distance === 'number' && distance >= 0 ? distance : 0,
+              source: str(c.source) ?? 'web',
+            },
+          ];
+        })
+        .slice(0, 3);
+    },
+  };
+}
+
+function coverage(input: Record<string, unknown>): Job | null {
+  const part = filePart(input.document);
+  if (!part || !input.equipment || typeof input.equipment !== 'object') return null;
+  return {
+    search: true,
+    instructions: `You work out what warranty coverage a piece of restaurant equipment has. ${RULES}
+Check in this order: 1) the attached receipt or document; 2) the manufacturer's website, using the model number; 3) the store's website, for any extra coverage.
+List parts warranty and labor guarantee as separate items. If an invoice states no labor guarantee, include a not-covered labor item with "The invoice lists no labor guarantee." The manufacturer warranty ends at the purchase date plus the stated term.
+A third-party or used purchase does not automatically mean not covered. If you cannot confirm something either way, leave it out. An empty list is a good answer.
+"detail" is one short line saying where this came from. Anything found online ends with "Confirm with them." "endsOn" is YYYY-MM-DD or null. At most 4 items.`,
+    content: [words(input.equipment), part],
+    schema: object({
+      items: list(object({ title: text, covered: flag, endsOn: maybeText, detail: text })),
+    }),
+    tidy: (a) =>
+      rows(a.items)
+        .flatMap((i) => {
+          const title = str(i.title);
+          const detail = str(i.detail);
+          if (!title || !detail) return [];
+          const endsOn = date(i.endsOn);
+          return [{ title, covered: i.covered === true, ...(endsOn ? { endsOn } : null), detail }];
+        })
+        .slice(0, 4),
+  };
+}
+
 const JOBS: Record<string, (input: Record<string, unknown>) => Job | null> = {
   equipment,
   upkeep,
   thingsToTry,
   invoice,
   reply,
+  brief,
+  nearby,
+  coverage,
 };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The machine, what was reported, the steps tried and the photo, for the jobs that use them. */
+async function reportParts(body: Record<string, unknown>, deps: Deps): Promise<Part[]> {
+  const request = body.request as Record<string, unknown> | undefined;
+  const id = body.reportId ?? request?.reportId;
+  if (typeof id !== 'string' || !UUID.test(id)) return [];
+  const found = await deps.report?.(id);
+  if (!found) return [];
+  const photo = found.photo ? filePart(found.photo) : null;
+  return [words({ theProblem: found.facts }), ...(photo ? [photo] : [])];
+}
 
 /** The text of the model's reply. */
 function answerText(response: unknown): string {
@@ -319,13 +478,15 @@ export async function handleRead(input: unknown, deps: Deps): Promise<Result> {
   // Counted before asking, so a failing call still uses one up.
   if (!(await deps.claim())) return { status: 429, body: { error: 'too_many' } };
 
+  const extra = task === 'brief' || task === 'nearby' ? await reportParts(body, deps) : [];
   const response = await deps.ask({
     model: MODEL,
     instructions: job.instructions,
-    input: [{ role: 'user', content: job.content }],
+    input: [{ role: 'user', content: [...job.content, ...extra] }],
+    ...(job.search ? { tools: [{ type: 'web_search' }] } : null),
     text: { format: { type: 'json_schema', name: task, strict: true, schema: job.schema } },
     reasoning: { effort: 'low' },
-    max_output_tokens: 4000,
+    max_output_tokens: job.search ? 8000 : 4000,
     // OpenAI keeps no copy of what we send.
     store: false,
   });

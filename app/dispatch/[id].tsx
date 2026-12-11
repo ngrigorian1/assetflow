@@ -129,12 +129,16 @@ export default function Dispatch() {
   const nearby = useQuery({
     queryKey: ['nearby', profile.id, params.id],
     enabled: search && !!query.data,
+    // A web search is slow and costs money: one try, then carry on without it.
+    retry: false,
+    staleTime: Infinity,
     queryFn: () =>
       integrations.findNearbyCompanies(
         query.data!.job.machine.locationAddress,
         query.data!.job.machine.kind,
         RADIUS_MILES,
         query.data!.everySaved.map((c) => c.email),
+        query.data!.job.kind === 'repair' ? query.data!.job.sourceId : undefined,
       ),
   });
   const found: FoundCompany[] = nearby.data ?? [];

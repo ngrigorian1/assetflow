@@ -246,6 +246,7 @@ describe('Dispatch', () => {
       'cold',
       15,
       expect.arrayContaining(['arctic@example.com', 'added@example.com']),
+      'r1',
     );
   });
 

@@ -2,7 +2,19 @@
 // Every AI job goes through here, so the key never reaches the app.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { encodeBase64 } from 'jsr:@std/encoding@1/base64';
+
+import { askOpenAI } from '../_shared/openai.ts';
 import { handleRead } from './handler.ts';
+
+const SYMPTOMS = [
+  'Running warm',
+  "Won't turn on",
+  'Leaking',
+  'Odd noise',
+  'Error on display',
+  'Something else',
+];
 
 const publishable = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS');
 const publicKey =
@@ -25,22 +37,40 @@ Deno.serve(async (request) => {
         if (error) throw error;
         return data === true;
       },
-      async ask(body) {
-        const response = await fetch('https://api.openai.com/v1/responses', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${Deno.env.get('AI_API_KEY')}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(28_000),
-        });
-        if (!response.ok) {
-          // OpenAI's error code only ("invalid_api_key"): never what was sent.
-          const failure = await response.json().catch(() => null);
-          throw { code: `openai_${response.status}_${failure?.error?.code ?? 'unknown'}` };
+      ask: askOpenAI,
+      async report(id) {
+        const { data, error } = await supabase
+          .from('problem_reports')
+          .select(
+            `symptom, detail, steps_done, photo_path,
+             equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, model, type,
+               purchased_on, location:locations!equipment_location_id_org_id_fkey(address))`,
+          )
+          .eq('id', id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) return null;
+        const machine = data.equipment as unknown as Record<string, unknown>;
+        const steps = (data.steps_done ?? []) as { title: string; done: boolean }[];
+        let photo;
+        if (data.photo_path) {
+          const file = await supabase.storage.from('equipment-files').download(data.photo_path);
+          if (file.data) {
+            photo = {
+              data: encodeBase64(new Uint8Array(await file.data.arrayBuffer())),
+              mimeType: file.data.type || 'image/jpeg',
+            };
+          }
         }
-        return response.json();
+        return {
+          facts: {
+            machine,
+            reported: SYMPTOMS[data.symptom],
+            notes: data.detail,
+            stepsAlreadyTried: steps.filter((s) => s.done).map((s) => s.title),
+          },
+          photo,
+        };
       },
     });
     return Response.json(result.body, { status: result.status });
