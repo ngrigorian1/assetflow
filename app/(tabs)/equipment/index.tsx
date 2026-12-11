@@ -12,12 +12,10 @@ import { equipmentStatus, groupByCategory } from '@/logic/equipment';
 import { today } from '@/logic/today';
 import { useProfile } from '@/session/SessionProvider';
 import { useLocationScope } from '@/state/LocationScope';
-import { useToast } from '@/state/ToastProvider';
 import { colors, radius, space, target, type } from '@/theme/tokens';
 
 export default function Equipment() {
   const router = useRouter();
-  const toast = useToast();
   const profile = useProfile();
   const { title, scope, selected } = useLocationScope();
   const query = useQuery({
@@ -32,10 +30,7 @@ export default function Equipment() {
       header={<Header title="Equipment" subtitle={title} />}
       footer={
         canAdd ? (
-          <Button
-            label="Add equipment"
-            onPress={() => toast({ title: 'Not connected yet', sub: 'Arrives in M5.' })}
-          />
+          <Button label="Add equipment" onPress={() => router.push('/add-equipment')} />
         ) : undefined
       }
     >

@@ -1,5 +1,5 @@
 ## Add_Equipment
-Add equipment | One quick check on what we read | Is this the _? | Yes, save it | No, retake | How often | Remove this job | Done | Done | Warranty ends | Mar 14, 2028 | 3 years from purchase, per the receipt
+Add equipment | Location | One quick check on what we read | Is this the _? | Yes, save it | No, retake | How often | Remove this job | Done | Done | Warranty ends | Mar 14, 2028 | 3 years from purchase, per the receipt
 
 ## Approved
 Approving | Telling everyone | _ is booked for _ | When | Estimate | _ · _ | Sent to them | Repair history and steps completed | Schedule | Added for Burbank | Read your service brief | Typical price, what to ask, what to watch for. | We flag it if the final invoice is higher than the estimate. | Waiting for the invoice email | Back to home | Demo: skip to repair day

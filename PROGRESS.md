@@ -13,7 +13,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M2 Accounts, roles, sign-in, join code | done (2026-12-10) |
 | M3 App shell, locations, team | done (2026-12-11) |
 | M4 Equipment list, detail, documents, coverage | done (2026-12-11), except one E2E that needs M9 |
-| M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
+| M5 Add equipment (capture, stub read, confirm, upkeep) | done (2026-12-11), except the camera test on a real phone |
 | M6 Report a problem, things to try, handoff | not started |
 | M7 Request service, providers, dispatch (email stub) | not started |
 | M8 Job, offers, thread, approve, brief | not started |
@@ -41,15 +41,18 @@ Decisions (add as made):
 - (2026-12-10) Team also leaves off "Admin accounts are set up by your business owner when they subscribe, not here." (same experimental line removed from Sign In)
 - (2026-12-11) M4: a database function tells everyone "under contract" without showing the agreement; the fan motor invoice (#4471) is now seeded
 - (2026-12-11) M4: "Add equipment" (M5), "Log a repair" (M9) and "Repair or replace?" (M12) say "Not connected yet" until those milestones
+- (2026-12-11) M5: admin on "All locations" picks the location on the confirm screen; a location with no logger gets unassigned upkeep jobs (human's choice)
 - (2026-12-10) Sign In has no "Admin accounts are set up..." line and no demo-account hint; it shows the logo
 - (2026-12-10) Sign-in and join error wording is listed in SPEC 2.1
 - (2026-12-10) Any change the human makes to behavior or wording is written into the instruction files in the same PR (rule in CLAUDE.md)
 - (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
 - (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
-Blockers: none. (M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9.)
+Blockers: none. (M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M5 done: capture, reading, confirm and upkeep screens; one database function (`add_equipment`) saves everything. Walked on the simulator as maria: photo library, file picker opens, retake keeps photos, edited serial and weekly job saved, shows in the list and Schedule. The PDF-only and upkeep-off cases are covered by screen and database tests. Fixed: Back after saving went to Home. Next is M6.
+- Not built, for M13: asking which machine when one PDF covers several, and reading coverage from an uploaded receipt (the stub only knows the freezer).
 - 2026-12-11 M4 walked as maria too (Burbank only, no admin items) and merged. Next is M5. The one unticked M4 box (4th coverage row after attaching the demo invoice) can only be done in M9; close it there, it does not hold up M5.
 - 2026-12-11 M4 built on branch `m4-equipment`: equipment list, machine page, Documents, "Ask Arctic" with the Sent screen. `npm run check` (122) and `npm run test:db` pass; new migration `under_contract` is applied and demo data reloaded.
 - 2026-12-11 Walked on the simulator as dana: list, Pasadena empty state, freezer page, Documents (receipt now listed before the manual), Ask Arctic and Sent. The "4th coverage row after attaching the demo invoice" part of one E2E needs M9.
@@ -179,22 +182,22 @@ Done when: the seeded freezer detail matches SPEC 5.3 and 10 exactly.
 ## M5 Add equipment
 Goal: capture, stub read, confirm, edit, upkeep.
 Build:
-- [ ] `Capture_Equipment`: camera or library, the "Choose from photos or files" link on its own centered line, at least 1 photo required, up to 3 extra, remove by tap, PDF allowed; upload to storage
-- [ ] Reading screen with a determinate progress bar and the 3 staged texts, driven by the `readEquipmentPhotos` stub (returns the KitchenAid data after about 3 seconds)
-- [ ] `Add_Equipment`: "Is this the {name}?", "Yes, save it", "No, retake" (returns to capture), editable details table (all 7 rows, edits persist across re-render), warranty row
-- [ ] Upkeep section "Keep it from breaking" with toggle, count of non-technician jobs, expandable list, edit panel right under the tapped job, frequency select with 6 options, remove job, amber "N job(s) needs a technician. See Schedule." note, no assignee picker
-- [ ] Save inserts equipment, files, and upkeep tasks (non-technician assigned to that location's manager; technician tasks unassigned)
+- [x] `Capture_Equipment`: camera or library, the "Choose from photos or files" link on its own centered line, at least 1 photo required, up to 3 extra, remove by tap, PDF allowed; upload to storage
+- [x] Reading screen with a determinate progress bar and the 3 staged texts, driven by the `readEquipmentPhotos` stub (returns the KitchenAid data after about 3 seconds)
+- [x] `Add_Equipment`: "Is this the {name}?", "Yes, save it", "No, retake" (returns to capture), editable details table (all 7 rows, edits persist across re-render), warranty row
+- [x] Upkeep section "Keep it from breaking" with toggle, count of non-technician jobs, expandable list, edit panel right under the tapped job, frequency select with 6 options, remove job, amber "N job(s) needs a technician. See Schedule." note, no assignee picker
+- [x] Save inserts equipment, files, and upkeep tasks (non-technician assigned to that location's manager; technician tasks unassigned)
 Tests:
-- [ ] UNIT: `splitUpkeep(jobs)` separates manager jobs from technician jobs; count text "1 job needs a technician" vs "2 jobs need a technician"
-- [ ] UNIT: frequency options list equals the 6 in SPEC and `nextDue(first, freq)` is correct for each
-- [ ] UNIT: cannot continue with zero photos; can with one
-- [ ] E2E: adding equipment works with exactly one piece of context that is a photo, and also with exactly one PDF file and no photo; with none, "Read and continue" does nothing
+- [x] UNIT: `splitUpkeep(jobs)` separates manager jobs from technician jobs; count text "1 job needs a technician" vs "2 jobs need a technician"
+- [x] UNIT: frequency options list equals the 6 in SPEC and `nextDue(first, freq)` is correct for each
+- [x] UNIT: cannot continue with zero photos; can with one
+- [x] E2E: adding equipment works with exactly one piece of context that is a photo, and also with exactly one PDF file and no photo; with none, "Read and continue" does nothing
 - [ ] Manual device test: camera opens from the shutter and "Take a photo", "Choose from your photos" opens the library, "Choose a file" opens the system file picker (needs a real phone or simulator with photos)
-- [ ] E2E: add the mixer with one photo, edit Serial to W99999999, save; detail shows W99999999
-- [ ] E2E: toggle upkeep off, save: no upkeep tasks are created (DB assertion)
-- [ ] E2E: change "Clean the attachment hub" to Weekly, save: task stored as weekly
-- [ ] E2E: logger without permission does not see the Add button; with permission can add and the machine is in their location
-- [ ] E2E: "No, retake" returns to capture with photos kept
+- [x] E2E: add the mixer with one photo, edit Serial to W99999999, save; detail shows W99999999
+- [x] E2E: toggle upkeep off, save: no upkeep tasks are created (DB assertion)
+- [x] E2E: change "Clean the attachment hub" to Weekly, save: task stored as weekly
+- [x] E2E: logger without permission does not see the Add button; with permission can add and the machine is in their location
+- [x] E2E: "No, retake" returns to capture with photos kept
 Done when: adding the mixer end to end works and the new machine appears in the list and in Schedule.
 
 ## M6 Report a problem, things to try, handoff
