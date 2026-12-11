@@ -35,6 +35,9 @@ Decisions (add as made):
 - (2026-12-10) Remove access copy uses "They'll ... their"
 - (2026-12-10) Sign-in uses a hidden address `{username}@login.assetflow.example`; usernames are unique across all organizations
 - (2026-12-10) `redeem_access_code` can only be run by the server; M2 reaches it through an Edge Function, so signed-out users are granted nothing
+- (2026-12-10) Sign In has no "Admin accounts are set up..." line and no demo-account hint; it shows the logo
+- (2026-12-10) Sign-in and join error wording is listed in SPEC 2.1
+- (2026-12-10) Any change the human makes to behavior or wording is written into the instruction files in the same PR (rule in CLAUDE.md)
 - (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
 - (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
@@ -109,10 +112,10 @@ Done when: all DB tests pass, and `npm run seed` can be run twice in a row with 
 ## M2 Accounts, roles, sign-in, join
 Goal: people can sign in and see only what their role allows.
 Build:
-- [x] Sign In screen exactly as SPEC 2.1 (username and password, "I have an access code")
+- [x] Sign In screen exactly as SPEC 2.1 (logo, username and password, "I have an access code")
 - [x] Join screen with code validation and the "Burbank · Logger / Added by Dana R." confirmation line
 - [x] Session persistence, sign out, route guard (signed-out goes to Sign In), profile loaded into a `useSession()` hook (role, orgId, locationId, name)
-- [x] Demo hint line only when `EXPO_PUBLIC_DEMO=1`
+- [x] No demo hint or admin-account helper line on Sign In (changed 2026-12-10; the hint was dropped)
 Tests:
 - [x] UNIT: username to synthetic email mapping is deterministic and lowercases
 - [x] UNIT: password rule (min 8) and username rule (letters, numbers, dot, underscore, min 3)

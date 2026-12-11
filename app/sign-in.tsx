@@ -72,9 +72,6 @@ export default function SignIn() {
         />
         {error ? <ErrorText>{error}</ErrorText> : null}
         <Button label="Log in" onPress={logIn} disabled={busy} />
-        <Text style={styles.help}>
-          {"Admin accounts are set up by your business owner. Ask them if you can't log in."}
-        </Text>
         <View style={styles.join}>
           <Text style={styles.joinTitle}>New to the team?</Text>
           <Button
@@ -83,9 +80,6 @@ export default function SignIn() {
             onPress={() => router.push('/join')}
           />
         </View>
-        {process.env.EXPO_PUBLIC_DEMO === '1' ? (
-          <Text style={styles.help}>log in as dana (admin) or maria (logger)</Text>
-        ) : null}
       </View>
     </Screen>
   );
@@ -96,7 +90,6 @@ const styles = StyleSheet.create({
   // 208 wide as in the design; the file is 630 x 151.
   logo: { width: 208, height: undefined, aspectRatio: 630 / 151 },
   title: { ...type.display, color: colors.ink, marginTop: space.lg },
-  help: { ...type.small, color: colors.slate500 },
   join: {
     marginTop: space.sm,
     paddingTop: space.lg,

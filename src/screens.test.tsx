@@ -46,13 +46,18 @@ describe('Sign In', () => {
     await show(<SignIn />);
     expect(screen.getByLabelText('AssetFlow')).toBeTruthy();
     for (const text of [
-      "Admin accounts are set up by your business owner. Ask them if you can't log in.",
       'New to the team?',
       'I have an access code',
       'From breakdown to back in business.',
     ]) {
       expect(screen.getByText(text)).toBeTruthy();
     }
+  });
+
+  it("has no helper line or demo hint (removed at the human's request)", async () => {
+    await show(<SignIn />);
+    expect(screen.queryByText(/Admin accounts are set up/)).toBeNull();
+    expect(screen.queryByText(/log in as dana/i)).toBeNull();
   });
 
   it('sends the username and password', async () => {
