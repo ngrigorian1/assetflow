@@ -1,14 +1,31 @@
 import { Check } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { READ_STAGES, type ReadProgress } from '@/integrations/types';
-import { readingTitle } from '@/logic/capture';
+import { barGlide, readingTitle } from '@/logic/capture';
 import { colors, space, type } from '@/theme/tokens';
 
 /** Full screen while the photos are read: a bar that fills, and the three stages. */
 export function Reading({ count, progress }: { count: number; progress: ReadProgress }) {
   const current = READ_STAGES.indexOf(progress.stage);
+  const [filled] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    const { to, ms } = barGlide(progress.percent);
+    const glide = Animated.timing(filled, {
+      toValue: to,
+      duration: ms,
+      easing: Easing.linear,
+      // Width cannot be animated by the native driver.
+      useNativeDriver: false,
+    });
+    glide.start();
+    return () => glide.stop();
+  }, [filled, progress.percent]);
+
+  const width = filled.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
   return (
     <SafeAreaView style={styles.screen}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -20,7 +37,7 @@ export function Reading({ count, progress }: { count: number; progress: ReadProg
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: 100, now: progress.percent }}
       >
-        <View style={[styles.fill, { width: `${progress.percent}%` }]} />
+        <Animated.View style={[styles.fill, { width }]} />
       </View>
       {READ_STAGES.map((stage, index) => {
         const done = index < current || progress.percent === 100;

@@ -51,6 +51,7 @@ Decisions (add as made):
 Blockers: none. (M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 The reading progress bar now glides between steps (the human found the jumps choppy). Camera is still untested: the simulator has none.
 - 2026-12-11 M5 done: capture, reading, confirm and upkeep screens; one database function (`add_equipment`) saves everything. Walked on the simulator as maria: photo library, file picker opens, retake keeps photos, edited serial and weekly job saved, shows in the list and Schedule. The PDF-only and upkeep-off cases are covered by screen and database tests. Fixed: Back after saving went to Home. Next is M6.
 - Not built, for M13: asking which machine when one PDF covers several, and reading coverage from an uploaded receipt (the stub only knows the freezer).
 - 2026-12-11 M4 walked as maria too (Burbank only, no admin items) and merged. Next is M5. The one unticked M4 box (4th coverage row after attaching the demo invoice) can only be done in M9; close it there, it does not hold up M5.
