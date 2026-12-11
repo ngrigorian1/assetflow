@@ -48,6 +48,7 @@ Decisions (add as made):
 Blockers: none yet
 
 Log (newest first):
+- 2026-12-10 M3: walked on the simulator as dana: Glendale vs All locations on every tab, Add a location button rules; the human added a location and joined new loggers. Left to confirm by a person (needs passwords): new logger sees only their location and no Team controls; a removed logger cannot sign in.
 - 2026-12-10 M3 built on branch `m3-app-shell`, not yet walked through on the simulator: tabs, location switcher, Add a location, Team. `npm run check` and `npm run test:db` pass.
 - Next: a person signs in on the simulator (agents cannot type passwords into the hosted database), walk the four M3 E2E flows, tick the boxes, merge.
 - "Reset demo data" in Team says it arrives in M14; use `npm run seed`.
@@ -136,16 +137,16 @@ Done when: both roles can sign in on a phone, an invalid code never creates an a
 ## M3 App shell, locations, team
 Goal: tabs, header, location switcher, add location, Team screen.
 Build:
-- [ ] Bottom tabs (Home, Equipment, Repairs, Schedule) per DESIGN_TOKENS
-- [ ] Add location needs short name AND street address (SPEC 15.4); both stored in `locations`; the address shows under the name in the switcher and under the access code in Team; the button text rules from SPEC 15.4; E2E: name only keeps the button dimmed with "Enter the address to continue"
-- [ ] Header with location title; admin taps it to open the switcher bottom sheet (All locations, each location, Add a location); logger header has no switcher
-- [ ] `Add_Location` (name and address both required, SPEC 15.4); new location appears in the switcher
+- [x] Bottom tabs (Home, Equipment, Repairs, Schedule) per DESIGN_TOKENS
+- [x] Add location needs short name AND street address (SPEC 15.4); both stored in `locations`; the address shows under the name in the switcher and under the access code in Team; the button text rules from SPEC 15.4; E2E: name only keeps the button dimmed with "Enter the address to continue"
+- [x] Header with location title; admin taps it to open the switcher bottom sheet (All locations, each location, Add a location); logger header has no switcher
+- [x] `Add_Location` (name and address both required, SPEC 15.4); new location appears in the switcher
 - [ ] Team screen: create access code for a chosen location (shows the code to copy and share), list team with "Remove access" and Undo toast, notification toggles, AssetFlow email display, "Reset demo data" in demo mode, Sign out; logger sees the short explanation and Sign out only
-- [ ] Location scope stored in app state and applied to all list queries
+- [x] Location scope stored in app state and applied to all list queries
 Tests:
 - [x] UNIT: `scopeFilter(role, locationId, switcherChoice)` returns the right location ids (admin all, admin one, logger always own)
 - [x] DB: only admin can insert `access_codes` and `locations`
-- [ ] E2E: admin switches to Glendale, Equipment shows only Glendale machines; switches to All locations, shows both with location tags
+- [x] E2E: admin switches to Glendale, Equipment shows only Glendale machines; switches to All locations, shows both with location tags
 - [ ] E2E: admin creates a code for Burbank, a new logger joins with it and sees Burbank only
 - [ ] E2E: admin removes access for a logger, that logger cannot sign in; Undo restores
 - [ ] E2E: logger has no switcher and no Team controls
