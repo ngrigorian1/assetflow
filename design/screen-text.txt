@@ -77,7 +77,7 @@ Notifications | Nothing new | Replies from repair companies and invoices we find
 Pick who to email | Each company gets its own email. They cannot see each other or each other’s replies. | Companies you have used | Near _ | From | To | Subject | Start over | Save changes | Edit email | Each company gets its own copy, sent separately. Nothing goes out until you tap Send. | Back | Change who gets it | Couldn't send. Nothing was sent. Try again. | Couldn't send to _. Try again. | Try again
 
 ## Job
-Repair request | Companies | Email sent · waiting | Demo: replies arrive over the next few seconds. Replies you get by email are read for you. | Your manager is waiting for prices and will pick a repair person.
+Repair request | Companies | Email sent · waiting | Replies you get by email are read for you. | DEMO: Simulate replies | DEMO: Simulate sending emails | Your manager is waiting for prices and will pick a repair person.
 
 ## Providers
 Repair companies | Tap one to make it your usual | Usual | Add a company | Their email | Add company | Companies you add are asked in future requests. They do not need an account. They just get an email.

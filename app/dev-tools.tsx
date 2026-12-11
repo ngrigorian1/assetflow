@@ -28,7 +28,7 @@ export default function DevTools() {
       setNote(
         arrived ?? {
           title: 'No reply to simulate',
-          sub: 'Send a request to Coolpoint, Brightline or ProChill first.',
+          sub: 'Send a repair request first.',
         },
       );
     } catch {

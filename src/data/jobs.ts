@@ -1,10 +1,10 @@
 // One repair after it has been sent: who was asked, what they answered, and approving one.
-import { integrations } from '@/integrations';
 import { formatMoney } from '@/logic/money';
 import { shortName, shortVisit, visitDate, type Offer } from '@/logic/offers';
 import { today } from '@/logic/today';
 
 import { getReport } from './reports';
+import { deliverEmail } from './email';
 import { getSupabase } from './supabase';
 import { getAssetFlowEmail } from './team';
 
@@ -229,7 +229,7 @@ async function tellCompanies(orgId: string, job: Job, chosen: Offer) {
             .filter(Boolean)
             .join('\n\n')
         : `Thank you for your reply about our ${name} in ${locationName}. We have booked another company this time.`;
-      const { messageId } = await integrations.sendEmail({
+      const { messageId } = await deliverEmail({
         requestId: job.requestId,
         to: company.email,
         subject,

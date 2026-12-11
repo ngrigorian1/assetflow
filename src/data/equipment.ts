@@ -1,8 +1,8 @@
-import { integrations } from '@/integrations';
 import type { Frequency } from '@/integrations/types';
 import type { Category, Coverage, Doc, Repair, StatusInput } from '@/logic/equipment';
 import { nextOpenDue } from '@/logic/upkeep';
 
+import { deliverEmail } from './email';
 import { getSupabase } from './supabase';
 
 const LOCATION = 'location:locations!equipment_location_id_org_id_fkey(name)';
@@ -227,7 +227,7 @@ export async function emailCompany(
   body: string,
   kind: 'coverage_question' | 'replacement_request' = 'coverage_question',
 ): Promise<void> {
-  const { messageId } = await integrations.sendEmail({
+  const { messageId } = await deliverEmail({
     requestId: null,
     to: company.email,
     subject,

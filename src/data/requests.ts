@@ -1,10 +1,10 @@
 // Asking companies for service: what the request is about, and sending it.
 import * as Crypto from 'expo-crypto';
 
-import { integrations } from '@/integrations';
 import type { MachineKind, Symptom } from '@/integrations/types';
 
 import type { Profile } from './auth';
+import { deliverEmail, pretendEmail } from './email';
 import { idForNearby, type NearbyCompany } from './providers';
 import { getPersonName, getReport } from './reports';
 import { getSupabase } from './supabase';
@@ -131,6 +131,8 @@ const IN_PROGRESS = ['draft', 'sent', 'replied', 'approved'];
 export async function sendRequest(
   { orgId, job, neededBy, subject, body, to }: Outgoing,
   onSending: (index: number) => Promise<void> | void,
+  /** Demo mode's "Simulate sending emails": everything is recorded, nothing leaves. */
+  { simulate = false } = {},
 ): Promise<{ requestId: string; failed: string[] }> {
   const db = getSupabase();
   const sourceColumn = job.kind === 'repair' ? 'report_id' : 'upkeep_task_id';
@@ -194,7 +196,7 @@ export async function sendRequest(
     await onSending(index);
     if (emailed.has(company.providerId)) continue;
     try {
-      const { messageId } = await integrations.sendEmail({
+      const { messageId } = await (simulate ? pretendEmail : deliverEmail)({
         requestId,
         to: company.email,
         subject,

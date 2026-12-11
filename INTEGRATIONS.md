@@ -1,20 +1,22 @@
 # AssetFlow integrations contract
 
-Two outside services: an AI model that reads photos and documents (the human wrote "GPT Luna"; confirm the exact model and API before M13), and Resend for email. The app must be fully built against these contracts from day one, using stubs. When the human adds keys, only the inside of the Edge Functions changes. No screen changes.
+Two outside services: OpenAI `gpt-6-luna`, which reads photos and documents, and Resend for email. The app must be fully built against these contracts from day one, using stubs. When the human adds keys, only the inside of the Edge Functions changes. No screen changes.
 
 ## 1. The switch
-- `EXPO_PUBLIC_INTEGRATIONS=stub|live` (default `stub`).
+- `EXPO_PUBLIC_INTEGRATIONS=stub|ai|live` (default `stub`). `ai` uses the real model for every AI job and keeps email stubbed. `live` also sends real email. Demo mode (`EXPO_PUBLIC_DEMO=1`, SPEC 15) is separate and adds buttons that skip email.
 - `src/integrations/index.ts` exports the functions below. In `stub` mode they return fixed data after a short delay; in `live` mode they call Supabase Edge Functions. Same input and output types in both modes, in `src/integrations/types.ts`.
 - Edge Functions live in `supabase/functions/`. They read secrets from Supabase secrets (never from the app).
-- If `live` mode fails for any reason, the screen shows the manual fallback described per feature. It never crashes or spins forever (30 second timeout).
+- If `live` mode fails for any reason, the screen shows the manual fallback described per feature. It never crashes or spins forever (30 second timeout; 90 seconds for jobs that search the web).
 
 ## 2. What the human must create (do not block the build on this)
-1. An AI provider account and API key for the photo/document model. Confirm the model name. Save as secret `AI_API_KEY` (and `AI_MODEL`).
+1. An OpenAI API key, saved as secret `AI_API_KEY`. The model is `gpt-6-luna` and nothing else, ever: it is fixed in the code, not a setting (the human's rule). Keys and the sending domain are kept in the git-ignored `.env.secrets` and uploaded to Supabase secrets; this repository is public, so never write the real domain or any key in it.
 2. A Resend account and API key: secret `RESEND_API_KEY`.
 3. A sending domain verified in Resend (DNS records SPF, DKIM, return path) so mail can come from the AssetFlow address, for example `jobs.<your-domain>`. Sender used for all companies: `AssetFlow for {Business name} <{slug}@jobs.<domain>>`; Reply-To is a per-request address (below).
 4. An inbound route in Resend that forwards incoming mail on `*@jobs.<domain>` to the webhook URL of the `ingest-email` function; the webhook signing secret saved as `RESEND_WEBHOOK_SECRET`.
 5. Supabase service role key stays in Edge Function secrets only.
-Until then everything runs on stubs plus the admin-only dev buttons "Simulate reply" and "Simulate invoice email".
+Webhook: in Resend, add a webhook for the event `email.received` pointing at the `ingest-email` function. Receiving also needs the domain's MX record to show as verified in Resend.
+
+How it is built: `send-email` (admin only, saved companies only) uses `req-{last 12 of request id}-{last 12 of company id}@<domain>` as Reply-To and `[AF-{last 12}]` in the subject. `ingest-email` checks the signature, matches by that address, then the subject tag, then a sender with exactly one open repair. Replies are read by the AI; a file arriving after a booking is read as the invoice. Email that matches nothing is ignored (no "unmatched" inbox yet).
 
 ## 3. Photo and document reading (AI)
 
@@ -118,7 +120,7 @@ Stub returns the freezer seed from DEMO_DATA.
 - Unmatched email: store it in an "unmatched" inbox visible to the admin in Documents with "Which machine is this for?".
 - Stub (built in M8): `ingest-email` accepts `POST { requestId, from, text }` from a signed-in admin, finds the first dollar amount, and saves it with the database function `record_reply` (the email, the offer, the recipient status and the admin's notification, all or nothing; a second reply from the same company is ignored). M13 replaces the sign-in with signature verification, which means `record_reply` must then also accept the service role.
 - Invoice stub (built in M9): "Simulate invoice email" (Dev tools) and "Demo: skip to repair day" call the database function `receive_invoice` from the app with a canned invoice (#2231, $35 over the approved estimate). `accept_invoice` then files the repair. M13 must call `receive_invoice` from the function, so it too will need to accept the service role.
-- The "Simulate reply" button and the automatic demo replies call `record_reply` from the app with the canned emails from DEMO_DATA.md, so they work without the function.
+- "DEMO: Simulate replies" and the "Simulate reply" dev button call `record_reply` from the app with the written replies in `src/logic/demoReplies.ts`.
 
 ### 4.3 Emails the app sends (all through `sendEmail`)
 1. Quote request for a repair (SPEC 6.5). 2. Quote request for scheduled upkeep (no steps paragraph). 3. "Ask {company} about the difference" (the question text from the Price Check screen and the invoice attached). 4. "Ask {company} if the part is covered" (Covered screen; attach the invoice and serial). 5. Replacement price request (Repair or replace). 6. Approval and booking confirmation to the chosen company ("We approve your estimate of ${price} ...", with the visit time and the repair history), and a polite thank-you to the others who replied. A failed email does not undo the booking.

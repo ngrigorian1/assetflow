@@ -117,3 +117,9 @@ test('repair stage follows the request', () => {
     [null, 'draft', 'sent', 'replied', 'approved', 'invoiced', 'fixed'].map(repairStage),
   ).toEqual([1, 1, 2, 2, 3, 3, 4]);
 });
+
+test('a short name never ends on a joining word', () => {
+  expect(shortName('LA Refrigeration & Air Conditioning Co.')).toBe('LA');
+  expect(shortName('GDM Refrigeration & A/C')).toBe('GDM');
+  expect(shortName('Brightline Kitchen Repair')).toBe('Brightline');
+});

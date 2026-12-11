@@ -6,7 +6,7 @@ CS175 Project
 2. `cp .env.example .env` and fill in your Supabase values.
 3. `npm run db:migrate` creates the tables (safe to run again).
 4. `npm run seed` loads the demo data.
-5. `npx supabase login` (once), then `npm run deploy:functions` uploads the join function.
+5. `npx supabase login` (once), then `npm run deploy:functions` uploads the server functions.
 6. `npm run ios` opens the app in the simulator.
 
 ## Commands

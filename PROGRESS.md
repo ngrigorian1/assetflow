@@ -21,12 +21,15 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M10 Upkeep engine, Schedule, technician flow | done (2026-12-11), except walking "booked" after approval |
 | M11 Home, notifications | done (2026-12-11) |
 | M12 Repair vs replace | done (2026-12-11) |
-| M13 Real integrations (photo reader, Resend) | not started |
+| M13 Real integrations (photo reader, Resend) | built; real email round trip not yet tried |
 | M14 Demo hardening and release build | not started |
 
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) The human asked for a demo mode (`EXPO_PUBLIC_DEMO=1`) with "DEMO: Simulate sending emails" and "DEMO: Simulate replies" buttons; the normal buttons stay real. Replies no longer arrive on their own.
+- (2026-12-11) New small demo data (5 machines, 2 companies). The old data set moved to `supabase/tests/` for the database tests.
+- (2026-12-11) The only AI model is `gpt-6-luna`, fixed in code. 30 AI calls per person per hour. The email domain and all keys stay out of the public repo
 - (2026-12-11) The AI proposes at most 3 upkeep jobs (was 8). M13 also covers the live service brief, nearby companies and coverage reading; the human approved what each one sends and returns (INTEGRATIONS 3.6 to 3.8)
 - (2026-12-11) The human redesigned Repairs: an "Open / Done" switch, with a progress bar on each open repair
 - (2026-12-11) M12: "Repair or replace?" only shows on machines with a stored replacement price (the demo freezer). Replacement prices are asked of the companies that have worked on the machine
@@ -72,6 +75,8 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". To get back to an unapproved upkeep request, tap its "Finding a technician" row. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M13 built and deployed: all AI jobs, real sending and receiving, demo mode, new demo data. AI jobs tried for real; the ice machine demo walked on the simulator as Dana. Next: verify the MX record, then try one real email round trip.
+- 2026-12-11 M13a written: `read-photo` function, hourly limit (migration applied), `ai` mode. Next: upload secrets and deploy (needs the human's OK), then try with real photos.
 - 2026-12-11 Upkeep proposals capped at 3; added the three missing AI jobs to the M13 checklist.
 - 2026-12-11 Repairs page redesigned (Open/Done switch, progress bars). Nothing removed. The working copy moved to ~/assetflow-app because iCloud offloaded the Desktop one.
 - 2026-12-11 M12: Repair or replace screen, replacement price request (stub email), migration for the two new prices (applied). E2E covered by screen tests; admin walked on the simulator. Next: M13, needs the human's accounts and keys.
@@ -377,15 +382,16 @@ Done when: the freezer screen shows the numbers in SPEC 5.5.
 
 ## M13 Real integrations (only after the human has the accounts)
 Prerequisite: the human confirms the AI model/API and creates the Resend account, sending domain, inbound address, and gives keys (stored as Edge Function secrets, never in git). Follow `INTEGRATIONS.md` exactly (contracts, fallbacks, tests); the frontend already supports it since M0, so only the Edge Functions and secrets change.
+Built in full. Still to try: a real email round trip, which needs the domain's receiving (MX) record to verify in Resend.
 Build:
-- [ ] Edge Function `read-photo` calls the AI model; replaces the stub for equipment, invoices, replies, upkeep proposals, things to try; same return types as the stubs; on any error fall back to a visible "We couldn't read this. Type it in" path (never a crash)
-- [ ] Edge Function `send-email` calls Resend from the single AssetFlow address with per-company copies; stores the provider message id
-- [ ] Inbound webhook `ingest-email` verifies the signature, matches replies to requests (subject token or reply-to address), attaches invoices to the right machine by serial number
-- [ ] Live service brief (INTEGRATIONS 3.6), finding nearby companies (3.7) and reading coverage (3.8). Same return types and fallbacks as the stubs; 3.6 and 3.7 need more input than the app sends today, and 3.8 needs to be called when a receipt is added
+- [x] Edge Function `read-photo` calls the AI model; replaces the stub for equipment, invoices, replies, upkeep proposals, things to try; same return types as the stubs; on any error fall back to a visible "We couldn't read this. Type it in" path (never a crash)
+- [x] Edge Function `send-email` calls Resend from the single AssetFlow address with per-company copies; stores the provider message id
+- [ ] Inbound webhook `ingest-email` verifies the signature, matches replies to requests (subject token or reply-to address), attaches invoices to the right machine by serial number (built: replies and invoices matched to their request; matching a forwarded invoice by serial and an "unmatched" inbox are not built)
+- [x] Live service brief (INTEGRATIONS 3.6), finding nearby companies (3.7) and reading coverage (3.8). Same return types and fallbacks as the stubs; 3.6 and 3.7 need more input than the app sends today, and 3.8 needs to be called when a receipt is added
 Tests:
 - [ ] UNIT: reply parser against 5 sample emails (price in different formats, parts included yes/no, relative dates)
 - [ ] UNIT: invoice matcher chooses the machine by serial, and returns "unmatched" without guessing when ambiguous
-- [ ] DB/Function: webhook rejects an invalid signature
+- [x] DB/Function: webhook rejects an invalid signature
 - [ ] MANUAL: send a real request to the human's own email; reply from it; the offer appears in the app
 Done when: one real round trip works end to end, and every stubbed path still works when the keys are absent.
 

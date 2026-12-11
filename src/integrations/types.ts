@@ -117,6 +117,8 @@ export const briefInputSchema = z.object({
   feeText: z.string(),
   priceCents: cents,
   terms: z.string(),
+  /** The problem report, so the server can add the machine, steps and photo. */
+  reportId: z.string().optional(),
 });
 export type BriefInput = z.infer<typeof briefInputSchema>;
 
@@ -162,7 +164,14 @@ export const coverageItemSchema = z.object({
 });
 export type CoverageItem = z.infer<typeof coverageItemSchema>;
 export const coverageItemsSchema = z.array(coverageItemSchema);
-export type CoverageEquipment = { name: string; serial: string | null };
+export type CoverageEquipment = {
+  name: string;
+  serial: string | null;
+  model?: string | null;
+  purchasedOn?: string | null;
+  store?: string | null;
+  priceCents?: number | null;
+};
 
 // 4.1 sendEmail
 export const emailInputSchema = z.object({
@@ -207,6 +216,8 @@ export type Integrations = {
     machineKind: MachineKind,
     radiusMiles: number,
     excludeEmails: string[],
+    /** The problem report, so the server can add the machine, steps and photo. */
+    reportId?: string,
   ): Promise<FoundCompany[]>;
   readCoverage(document: FileRef, equipment: CoverageEquipment): Promise<CoverageItem[]>;
   sendEmail(email: EmailInput): Promise<EmailResult>;

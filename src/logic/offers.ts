@@ -17,7 +17,7 @@ export type Offer = {
 export type Sort = 'lowest' | 'soonest';
 
 const GENERIC = new Set(
-  'service services co co. company refrigeration systems repair repairs restaurant burbank inc inc. llc'.split(
+  'service services co co. company refrigeration systems repair repairs restaurant burbank inc inc. llc kitchen air conditioning a/c & and'.split(
     ' ',
   ),
 );

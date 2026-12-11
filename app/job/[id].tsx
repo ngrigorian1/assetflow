@@ -1,16 +1,21 @@
 // "Repair request": how far along it is and who has answered (SPEC 6.6, 15.6).
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { ErrorText } from '@/components/ErrorText';
 import { Header } from '@/components/Header';
 import { RepairSteps } from '@/components/job/RepairSteps';
 import { useBack, useJob } from '@/components/job/useJob';
 import { QueryState } from '@/components/QueryState';
 import { Screen } from '@/components/Screen';
 import type { Job } from '@/data/jobs';
+import { simulateReplies } from '@/data/replies';
+import { isDemo } from '@/logic/demo';
 import { formatMoney } from '@/logic/money';
 import {
   compareLabel,
@@ -49,12 +54,18 @@ export default function JobScreen() {
         />
       );
     } else {
+      const waiting = job.status === 'sent' || job.status === 'replied';
       footer = (
-        <Button
-          label={compareLabel(job.offers)}
-          disabled={!priced(job.offers).length}
-          onPress={() => router.push(`/offers/${job.requestId}`)}
-        />
+        <>
+          <Button
+            label={compareLabel(job.offers)}
+            disabled={!priced(job.offers).length}
+            onPress={() => router.push(`/offers/${job.requestId}`)}
+          />
+          {isDemo() && waiting && job.companies.some((c) => !c.replied) ? (
+            <SimulateReplies requestId={job.requestId} />
+          ) : null}
+        </>
       );
     }
   }
@@ -150,16 +161,46 @@ function Body({ job, isAdmin }: { job: Job; isAdmin: boolean }) {
           </Card>
         </>
       ) : null}
-      {isAdmin && waiting && process.env.EXPO_PUBLIC_DEMO === '1' ? (
-        <Text style={styles.note}>
-          Demo: replies arrive over the next few seconds. Replies you get by email are read for you.
-        </Text>
+      {isAdmin && waiting ? (
+        <Text style={styles.note}>Replies you get by email are read for you.</Text>
       ) : null}
       {!isAdmin && waiting ? (
         <Text style={styles.note}>
           Your manager is waiting for prices and will pick a repair person.
         </Text>
       ) : null}
+    </>
+  );
+}
+
+function SimulateReplies({ requestId }: { requestId: string }) {
+  const client = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function simulate() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await simulateReplies(requestId);
+      // The job, the lists and the notifications all changed.
+      await client.invalidateQueries();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      {failed ? <ErrorText>Couldn&apos;t simulate replies. Try again.</ErrorText> : null}
+      <Button
+        label="DEMO: Simulate replies"
+        variant="secondary"
+        disabled={busy}
+        onPress={simulate}
+      />
     </>
   );
 }

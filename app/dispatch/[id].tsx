@@ -14,9 +14,9 @@ import { StagedList, type Stage } from '@/components/request/StagedList';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { listProviders } from '@/data/providers';
-import { scheduleDemoReplies } from '@/data/replies';
 import { getServiceJob, sendRequest, type Recipient, type ServiceJob } from '@/data/requests';
 import { integrations, type FoundCompany } from '@/integrations';
+import { isDemo } from '@/logic/demo';
 import { buildRequestEmail } from '@/logic/email';
 import { PACE } from '@/logic/pace';
 import {
@@ -129,12 +129,16 @@ export default function Dispatch() {
   const nearby = useQuery({
     queryKey: ['nearby', profile.id, params.id],
     enabled: search && !!query.data,
+    // A web search is slow and costs money: one try, then carry on without it.
+    retry: false,
+    staleTime: Infinity,
     queryFn: () =>
       integrations.findNearbyCompanies(
         query.data!.job.machine.locationAddress,
         query.data!.job.machine.kind,
         RADIUS_MILES,
         query.data!.everySaved.map((c) => c.email),
+        query.data!.job.kind === 'repair' ? query.data!.job.sourceId : undefined,
       ),
   });
   const found: FoundCompany[] = nearby.data ?? [];
@@ -186,14 +190,7 @@ export default function Dispatch() {
     : { subject: '', body: '' };
   const body = edited ?? written.body;
 
-  /** A reply came in. Refresh; the notification watcher does the pop-up. */
-  function announce() {
-    void client.invalidateQueries({ queryKey: ['job'] });
-    void client.invalidateQueries({ queryKey: ['openReports'] });
-    void client.invalidateQueries({ queryKey: ['notifications'] });
-  }
-
-  async function send() {
+  async function send(simulate = false) {
     if (!job || busy.current) return;
     busy.current = true;
     setError('');
@@ -213,6 +210,7 @@ export default function Dispatch() {
           setSendingIndex(index);
           await wait(PACE.send);
         },
+        { simulate },
       );
       if (failed.length) {
         setError(
@@ -228,7 +226,6 @@ export default function Dispatch() {
       // Back on the repair's own page, with Repairs underneath it.
       router.dismissTo('/repairs');
       router.push(`/job/${requestId}`);
-      void scheduleDemoReplies(requestId, announce).catch(() => {});
       // Not awaited: the lists refresh while the person is already looking at them.
       void client.invalidateQueries({ queryKey: ['openReports'] });
     } catch {
@@ -269,7 +266,17 @@ export default function Dispatch() {
   } else if (job && step === 'review' && editing === null) {
     footer = (
       <>
-        <Button label={error ? 'Try again' : `Send to ${companyCount(to.length)}`} onPress={send} />
+        <Button
+          label={error ? 'Try again' : `Send to ${companyCount(to.length)}`}
+          onPress={() => send()}
+        />
+        {isDemo() ? (
+          <Button
+            label="DEMO: Simulate sending emails"
+            variant="secondary"
+            onPress={() => send(true)}
+          />
+        ) : null}
         <Button label="Change who gets it" variant="secondary" onPress={() => setStep('pick')} />
       </>
     );

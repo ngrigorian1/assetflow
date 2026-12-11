@@ -1,5 +1,4 @@
 // Invoices from companies. Only an admin can read or act on them; the database enforces it.
-import { integrations } from '@/integrations';
 import { demoInvoiceEmail } from '@/integrations/fixtures';
 import type { Frequency } from '@/integrations/types';
 import { shortDate } from '@/logic/dates';
@@ -9,6 +8,7 @@ import { shortName } from '@/logic/offers';
 import { today } from '@/logic/today';
 import { nextOpenDue } from '@/logic/upkeep';
 
+import { deliverEmail } from './email';
 import { getSupabase } from './supabase';
 
 export type Invoice = {
@@ -222,7 +222,7 @@ export async function askAboutInvoice(
   question: string,
 ): Promise<void> {
   const subject = `${invoice.machine.name} invoice${invoice.number ? ` #${invoice.number}` : ''}`;
-  const { messageId } = await integrations.sendEmail({
+  const { messageId } = await deliverEmail({
     requestId: invoice.requestId,
     to: invoice.company.email,
     subject,
