@@ -64,8 +64,8 @@ function problem(symptom: Symptom, detail: string | null): string {
 function stepsParagraph(steps: string[], by: string | null): string {
   if (!steps.length) return 'No troubleshooting steps have been completed yet.';
   const opening = by
-    ? `${by}, our location manager, already completed these steps:`
-    : 'We already completed these steps:';
+    ? `${by}, our location manager, already tried these, and it is still not fixed:`
+    : 'We already tried these, and it is still not fixed:';
   return [opening, ...steps.map((step) => `• ${step}`)].join('\n');
 }
 

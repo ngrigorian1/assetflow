@@ -59,7 +59,11 @@ function Steps({ report, onBack }: { report: Report; onBack: () => void }) {
     setSaving(true);
     setError(null);
     try {
-      const steps = (items.data ?? []).map((i) => ({ title: i.title, done: done.has(i.title) }));
+      const steps = (items.data ?? []).map((i) => ({
+        title: i.title,
+        tried: i.tried,
+        done: done.has(i.title),
+      }));
       await saveSteps(report.id, steps, working);
       await client.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'thingsToTry' });
       if (working) router.dismissTo('/');

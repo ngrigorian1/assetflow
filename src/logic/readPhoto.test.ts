@@ -33,7 +33,11 @@ const blank = {
   confidence: {},
 };
 
-const tries = [1, 2, 3, 4, 5].map((n) => ({ title: `Try ${n}`, sub: 'Why' }));
+const tries = [1, 2, 3, 4, 5].map((n) => ({
+  title: `Try ${n}`,
+  sub: 'Why',
+  tried: `Tried ${n}`,
+}));
 
 const requests = {
   equipment: { task: 'equipment', files: [photo] },

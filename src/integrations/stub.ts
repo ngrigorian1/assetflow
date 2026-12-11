@@ -1,6 +1,8 @@
 /** Fake photo reading, company search and email, with realistic delays. */
 import { addDays, today } from '@/logic/today';
 
+import { thingsToTry } from '@/logic/report';
+
 import * as demo from './fixtures';
 import { READ_STAGES, type Integrations, type QuoteRead } from './types';
 
@@ -72,7 +74,7 @@ export const stub: Integrations = {
 
   async proposeThingsToTry(machineKind, symptom) {
     await wait(1700);
-    return copy([demo.FIRST_TRY[machineKind], ...demo.SYMPTOM_TRIES[symptom]]);
+    return copy(thingsToTry(machineKind, symptom));
   },
 
   /** A file path containing "ice" reads as the ice machine invoice; anything else as the gasket. */

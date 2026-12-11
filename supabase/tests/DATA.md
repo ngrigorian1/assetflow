@@ -83,16 +83,8 @@ Date display rule: within 14 days show the weekday ("Sun, Dec 13"), otherwise "J
 - admin, Burbank: "Maintenance due Friday / Clean condenser coils · Burbank" (Yesterday, read, opens Schedule)
 - logger, Burbank: "Clean condenser coils on Friday / Walk-in freezer · Burbank" (Yesterday, unread, opens Schedule)
 
-## Things to try (item text used in the prototype)
-First item by machine kind: cold (freezer, refrigerator): "Check the door is fully closed" / "A door left ajar lets warm air in."; ice machine: "Check the water supply valve is open" / "No water means no ice."; fryer: "Check the power switch and breaker" / "A tripped breaker is the most common cause."; mixer: "Check the bowl and attachment are locked in" / "The safety guard stops it if they are not seated."
-Then three by symptom (title / sub):
-- Running warm: "Clear anything blocking the vents" / "Leave a few inches of space around the unit."; "Wait 30 minutes, then read the display" / "Note the temperature before you decide."; "Note when it started" / "Tell us if it followed a delivery or a power cut."
-- Won't turn on: "Make sure it is plugged in and switched on" / "Look for a loose plug or a switched-off outlet."; "Check the breaker for this machine" / "Reset it once at most."; "Note any lights or sounds" / "Even a click helps."
-- Leaking: "Look for where the water collects" / "Floor, drain line or door edge."; "Check the drain is not blocked" / "Clear visible debris only."; "Note how much and how often" / "A drip an hour is different from a puddle."
-- Odd noise: "Check nothing is touching the machine" / "A loose tray or pan can rattle."; "Listen for when it happens" / "At start-up, all the time, or in cycles."; "Describe the sound" / "Buzzing, grinding, clicking or squealing."
-- Error on display: "Write down the exact error code" / "Read it as shown on the display."; "Turn it off for one minute, then on" / "This clears many temporary errors."; "Check the manual for that code" / "We attach it to the request."
-- Something else: "Note when you first noticed it" / "And what changed that day."; "Check it is plugged in and switched on" / "The simplest causes first."; "Write down anything unusual" / "Smells, sounds, lights or leaks."
-In the real app these come from the `proposeThingsToTry` integration, with these as the stub and the fallback.
+## Things to try
+The fixed lists are in `src/integrations/fixtures.ts` (SPEC 6.2).
 
 ## Equipment list statuses and categories (shown in the list)
 Refrigeration and ice: Walk-in freezer (Burbank) "Repair open" amber; Prep refrigerator (Glendale) "Warranty to Aug 2027"; Ice machine (Glendale) "Filter due Dec 18".

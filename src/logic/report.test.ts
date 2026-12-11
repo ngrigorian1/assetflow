@@ -35,12 +35,12 @@ it('has 4 things to try for every kind of machine and symptom', () => {
 
 it('starts with the machine item, then the three for the symptom', () => {
   expect(thingsToTry('cold', 0).map((i) => i.title)).toEqual([
-    'Check the door is fully closed',
-    'Clear anything blocking the vents',
-    'Wait 30 minutes, then read the display',
-    'Note when it started',
+    'Shut the door all the way',
+    'Move anything blocking the vents',
+    'Wipe the dust off the air vents',
+    'Keep the door shut for 30 minutes',
   ]);
-  expect(thingsToTry('other', 2)[0]!.title).toBe('Check it is plugged in and switched on');
+  expect(thingsToTry('other', 2)[0]!.title).toBe('Push the plug in firmly and switch it on');
 });
 
 it('says who completed how many steps', () => {
@@ -71,4 +71,10 @@ it('describes the machine for the repair company', () => {
   expect(machineSpec(null, null)).toBe('On file');
   expect(pastRepairs(3)).toBe('3, with parts and invoices');
   expect(pastRepairs(0)).toBe('None yet');
+});
+
+it('has ice-making fixes for an ice machine, each said in the past tense for the company', () => {
+  const list = thingsToTry('ice', 5);
+  expect(list.map((i) => i.title)).toContain('Clear any ice piled against the bin sensor');
+  expect(list.every((i) => i.tried)).toBe(true);
 });

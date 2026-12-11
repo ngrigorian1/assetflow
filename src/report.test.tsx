@@ -110,7 +110,11 @@ const mixer = {
 };
 
 const steps = (done: number) =>
-  thingsToTry('cold', 0).map((item, index) => ({ title: item.title, done: index < done }));
+  thingsToTry('cold', 0).map((item, index) => ({
+    title: item.title,
+    tried: item.tried,
+    done: index < done,
+  }));
 
 const report = (change: Partial<Report> = {}): Report => ({
   id: 'r1',
@@ -233,10 +237,10 @@ describe('Things to try', () => {
 
   it('saves exactly the ticked steps and tells the manager', async () => {
     await show(<ThingsToTry />);
-    await see('Check the door is fully closed');
+    await see('Shut the door all the way');
     expect(screen.getByText('Walk-in freezer · Running warm')).toBeTruthy();
-    await press('Check the door is fully closed');
-    await press('Clear anything blocking the vents');
+    await press('Shut the door all the way');
+    await press('Move anything blocking the vents');
     expect(screen.queryByText('Still a problem. Request service')).toBeNull();
     await press('Still a problem. Tell my manager');
     await waitFor(() => expect(saveSteps).toHaveBeenCalledWith('r1', steps(2), false));
@@ -249,7 +253,7 @@ describe('Things to try', () => {
   it('tells the suggester what was typed and what was repaired before', async () => {
     jest.mocked(getReport).mockResolvedValue(report({ symptom: 5, detail: 'Bowl lock is loose' }));
     await show(<ThingsToTry />);
-    await see('Note when you first noticed it');
+    await see('Switch it off for one minute, then on');
     expect(integrations.proposeThingsToTry).toHaveBeenCalledWith(
       'cold',
       5,
@@ -261,7 +265,7 @@ describe('Things to try', () => {
 
   it('closes the report when it is working now', async () => {
     await show(<ThingsToTry />);
-    await see('Check the door is fully closed');
+    await see('Shut the door all the way');
     await press("It's working now");
     await waitFor(() => expect(saveSteps).toHaveBeenCalledWith('r1', steps(0), true));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith('/');
@@ -277,19 +281,19 @@ describe('Things to try', () => {
     await show(<ThingsToTry />);
     await see('Thinking about your walk-in freezer');
     await act(async () => arrive());
-    await see('Check the door is fully closed');
+    await see('Shut the door all the way');
   });
 
   it('uses the fixed list when the suggestions fail', async () => {
     jest.spyOn(integrations, 'proposeThingsToTry').mockRejectedValue(new Error('no'));
     await show(<ThingsToTry />);
-    await see('Note when it started');
+    await see('Keep the door shut for 30 minutes');
   });
 
   it('takes an admin on to Request service', async () => {
     mockProfile = dana;
     await show(<ThingsToTry />);
-    await see('Check the door is fully closed');
+    await see('Shut the door all the way');
     await press('Still a problem. Request service');
     await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/request-service/r1'));
   });
