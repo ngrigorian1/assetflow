@@ -193,14 +193,31 @@ When the flagged technician occurrence is within 3 days, an amber card appears a
 
 ## 8. Home (`Main`)
 
-Current prototype Home (admin, all locations): header with location title and role, a repair status card for the open repair (mint, progress, CTA "Get repair quotes" / "Compare prices" / "See booking details" depending on stage), a "Report a problem" button, alert cards (invoice over quote, "An invoice arrived by email", "Rate the visit. It takes five seconds.", "Your service brief is ready"), and a "Coming up" list (same data as Schedule, same row style, overdue in red). Logger Home shows "Something not working? Tell us in a few taps. We'll walk you through safe things to try and let your manager know." and the logger's own open reports with "Your manager has been told.".
+Built in M11 (Option A). The canvas `Main` screen shows the older layout of separate cards, which was not built.
 
-PENDING DESIGN DECISION: the human disliked this Home (three differently styled cards, no hierarchy, urgent items buried). Proposed Option A: a headline "N things need you" (or "All caught up"), ONE list card of uniform rows ordered by urgency (invoice over quote, repair waiting for quotes, overdue job, technician job within 3 days), a short Coming up (2 rows), and one clear primary "Report a problem" button. Option B: report first, then "Open now" and "This week". Build Option A unless the human says otherwise, and record the choice in PROGRESS.md.
+Header: location title and role, a bell with the number of unread notifications, and the account button.
+
+**Admin**, top to bottom:
+1. A headline: "{N} things need you", "1 thing needs you" or "All caught up".
+2. ONE list card of uniform rows, most urgent first:
+   - an invoice over its estimate ("Ice machine invoice is $70 over the quote / Check it before you pay."), or one waiting to be attached ("An invoice arrived by email / Review it and attach it to the freezer.")
+   - each open repair with no company booked yet: "{Machine}: {symptom}", with the location and "Ready for quotes", "Waiting for replies" or "{n} prices in. Lowest is ${price}."
+   - overdue upkeep, with "{n} days late" in red
+   - a technician job due within 3 days, with "Needs a technician" and "In {n} days" in amber (not once companies have been asked)
+   - "How was {Short}?" / "Rate the visit. It takes five seconds."
+   - "Your service brief is ready / Read it before the technician arrives." (from booking until the invoice arrives)
+3. Repairs finished in the last 7 days: "{Machine} is fixed / The repair cost ${invoice}. You have spent ${total} on this machine in total." Tapping opens the repair.
+4. "Coming up": the next 2 Schedule rows that are not already in the list above, with "See all" going to Schedule.
+5. "Report a problem", the one primary button, fixed above the tab bar.
+
+**Logger**: first the card "Something not working? Tell us in a few taps. We'll walk you through safe things to try and let your manager know." with "Report a problem". Then the same headline and list, holding only their own open reports ("{Machine}: report open" and a line by stage) and their own overdue jobs. Then their reports fixed in the last 7 days ("{Machine} / Fixed. Thank you for reporting it.") and Coming up.
 
 ## 9. Notifications
 `Notifications`: empty state "Nothing new. Replies from repair companies and invoices we find will show up here." Each notification has a title, a sub line, an unread dot, a relative time ("2h ago", "Yesterday") and opens the related screen. Seed examples: "Maria S. reported a problem / Walk-in freezer is running warm" (admin), "Maintenance due Friday / Clean condenser coils · Burbank" (admin), "Clean condenser coils on Friday" (logger). Kinds: company replied ("{Company} replied: $230" with "Sat afternoon · $230 flat"), invoice found, maintenance due, a manager reports a problem. Notifications are filtered by role and location.
 A logger's report notifies the admins: title "{Name} reported a problem", sub line by symptom: "{Machine} is running warm", "{Machine} won't turn on", "{Machine} is leaking", "{Machine} is making an odd noise", "{Machine} is showing an error", or for Something else "{Machine}: {what they typed}". An admin's own report notifies nobody.
 "Tell me when" has four toggles in Team, all on by default: "A repair company replies", "An invoice is found", "Maintenance is due", "A manager reports a problem". While the app is open, an admin (never a logger) sees a toast for a new event of an enabled kind: title and sub line, auto-dismiss after about 5 seconds, tap opens the related screen. Push notifications are optional and come last; the in-app list is enough for the demo. The toggles are saved on the phone, separately for each person.
+
+Built in M11: the bell shows the unread count; opening a notification marks it read and opens its screen. A picked location shows only that location's notifications. While the app is open it looks for new ones every few seconds. Booking notices and the "How was {Short}?" reminder go to the list but never pop up.
 
 ## 10. Locations
 - Admin can "Add a location" (short name and street address, both required). The short name is what every list, chip and header shows (for example "Burbank In-N-Out"); the address is shown under it in the location sheet and under the access code in Team, and is what AssetFlow gives the AI (INTEGRATIONS 3.4) to search for nearby companies. Admin accounts can store any number of locations with their addresses. "A logger gets in with an access code you make for this location in Team. They only see this location." Adding a location does not change the price.
@@ -260,7 +277,7 @@ Auth: Supabase Auth. Usernames: store `username`, sign in with the hidden email 
 The canvas file still contains leftover screens from earlier ideas: `Google_Connect`, `Google_Consent`, `Google_Connecting`, `Inbox_Scan` (Gmail/inbox import), the "Visit review" duplicate entry points, and any cold-storage "food at risk" content. The human decided: no Gmail integration (all email goes through the single AssetFlow address), no cold-storage features. Ignore those screens. Also not built: the Sign In lines "Admin accounts are set up by your business owner..." and "Prototype: log in as dana (admin) or maria (logger)." The Team screen also leaves off "Admin accounts are set up by your business owner when they subscribe, not here."
 
 ## 14. Known gaps and open questions (ask the human before deciding)
-1. Home redesign: Option A vs B (section 8).
+1. Home redesign: settled, Option A was built (section 8).
 2. First-time admin with no provider history: nearby company search is the plan, needs a places/search source (not decided; can seed a list for the demo).
 3. Request service company list is currently Burbank refrigeration demo data even for a Glendale fryer; it should filter by machine trade and location.
 4. Exact AI model and API for photo reading (the human wrote "GPT Luna").
@@ -324,7 +341,7 @@ This section was written by reading the canvas source (`design/App.canvas.html`,
 - `Thread` shows the conversation per company in time order: our email ("You, from {AssetFlow address}"), each reply ("{Company}"), and an automatic follow-up from AssetFlow "AssetFlow, for you": "Thanks. Are parts included, and is there a labor guarantee?" followed by the company's terms reply (except where the first reply already covers it). This follow-up is part of the AI behavior (INTEGRATIONS 3.5): when a reply leaves parts or guarantee unclear, AssetFlow asks once, automatically.
 - `Approved` shows a staged sequence (about 0.9 s each): "Telling {Short} you chose them / Sent from {AssetFlow address}", "Thanking the other companies / So they know it is taken", "Adding the visit to the {Location} schedule / Maria S. will see it", "Sending the repair history / 3 past repairs attached". Then the booked state. On completion two notifications are created for both roles: "{Short} is booked for {short visit}" and "Your service brief is ready / One minute to read before {Short} arrives".
 - Logger Home card: "{Machine}: report open" with a line by stage: "Your manager has been told." / "Your manager is comparing prices." / "{Short} comes {when}." / "Fixed. Thank you for reporting it."
-- Repairs tab open row: "{Machine}", "{Location} · {Symptom}", and a line by stage: "Ready for quotes" (admin) or "Your manager has been told" (logger) / "Waiting for replies" or "{n} prices in. Lowest is ${price}." / "{Short} · {when}" / "Fixed · ${invoice}".
+- Repairs tab open row (a repair stays here for 7 days after it is fixed; a logger sees "Fixed" with no price): "{Machine}", "{Location} · {Symptom}", and a line by stage: "Ready for quotes" (admin) or "Your manager has been told" (logger) / "Waiting for replies" or "{n} prices in. Lowest is ${price}." / "{Short} · {when}" / "Fixed · ${invoice}".
 - Who sees what: a logger can open `Job` (who was asked and who replied, never prices; rows are not tappable). `Compare prices` details, the emails, `Approved` and the service brief are the admin's.
 - Tapping a repair on Home or Repairs opens `Job` once it has been sent. Before that an admin goes to Request service and a logger to `Job`.
 - Demo replies arrive on their own only in demo mode and while the app stays open. The "Simulate reply" dev button delivers the next one for the most recently sent request; with none waiting it says "No reply to simulate / Send a request to Coolpoint, Brightline or ProChill first." Only Coolpoint, Brightline and ProChill ever reply.

@@ -83,9 +83,9 @@ export function OpenReports() {
   );
 }
 
-/** A logger who has not been answered yet reads the same words, without prices. */
+/** A logger never gets prices, so a sent request reads "Waiting for replies" for them. */
 function stageLine(request: OpenReport['request'], isAdmin: boolean) {
-  if (!isAdmin && !request?.booking) return 'Your manager has been told';
+  if (!isAdmin && !request) return 'Your manager has been told';
   return reportStage(request, false);
 }
 

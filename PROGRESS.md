@@ -19,7 +19,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M8 Job, offers, thread, approve, brief | done (2026-12-11), except walking the logger E2E on a phone |
 | M9 Invoices, price check, repair history, reviews | done (2026-12-11) |
 | M10 Upkeep engine, Schedule, technician flow | done (2026-12-11), except walking "booked" after approval |
-| M11 Home, notifications | not started |
+| M11 Home, notifications | done (2026-12-11), except walking the admin Home on a simulator |
 | M12 Repair vs replace | not started |
 | M13 Real integrations (photo reader, Resend) | not started |
 | M14 Demo hardening and release build | not started |
@@ -27,6 +27,8 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) M11: a finished repair stays on Home and in Repairs "Open" for 7 days. A repair leaves the admin's "needs you" list once a company is booked
+- (2026-12-11) M11: one watcher looks for new notifications every 5 seconds and does every pop-up, so replies and invoices no longer pop up from their own screens
 - (2026-12-11) M9: only an admin sees invoices, the price check, reviews and past companies. A logger at the machine's location can still log a paper invoice
 - (2026-12-11) M9: accepting or attaching an invoice finishes the repair: the report closes, the visit leaves the Schedule, and an upkeep job's repeat is marked done. Asking the company a question keeps the invoice flagged until it is accepted
 - (2026-12-11) M9: a photographed invoice is stored as the photo itself, not converted to a PDF (the screen text still says PDF); converting belongs with M13
@@ -39,7 +41,7 @@ Decisions (add as made):
 - (2026-12-11) M8: the wording of the approval and thank-you emails, and "Couldn't approve. Try again.", were written by the agent, for the human to confirm
 - (2026-12-11) M7: "Pick a day" is a list of days, so no extra date-picker library is needed
 - (2026-12-11) M7: Request service accepts an upkeep job (`/request-service/{taskId}?upkeep=1`); M10 adds the button that opens it
-- Home layout: Option A "N things need you" (pending the human's confirmation, see SPEC section 8)
+- Home layout: Option A "N things need you" (the human said to start M11 with this default; built, SPEC section 8)
 - Platform target for the demo: iOS simulator and the human's phone through Expo Go (Mac available)
 - (2026-12-10) GitHub repo: ngrigorian1/assetflow (public)
 - (2026-12-10) Visit times are relative to the demo date: ProChill "Today, 4 to 6 pm", Brightline "Tomorrow, morning", Coolpoint "Sat, afternoon"
@@ -65,6 +67,8 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". To get back to an unapproved upkeep request, tap its "Finding a technician" row. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M11 built: new Home (one "needs you" list), notifications screen, bell badge, pop-ups. No database changes. `npm run check` and `npm run test:db` pass.
+- 2026-12-11 M11 walked on the simulator as maria (Home, bell, opening a notification, Repairs). The admin Home and a pop-up are covered by screen tests only. Next: M12.
 - 2026-12-11 M9 built: invoice email (demo), price check, logging paper invoices, visit reviews, past companies. Migration `20261211000600` applied. `npm run check` and `npm run test:db` pass. Next: M11.
 - 2026-12-11 M9 walked as dana: freezer invoice $215 attached (total $1,355), a Brightline review saved, a photo invoice saved ($140, a second door gasket row in the demo data), ice machine invoice accepted and the Coolpoint review skipped. `npm run seed` resets all of it.
 - 2026-12-11 Tapping a "Finding a technician" job on Schedule now reopens its request (the human asked); there was no way back to it before. Screen tests only, not yet tried on a simulator.
@@ -341,15 +345,15 @@ Done when: every unit test above passes with fixed dates and the Schedule matche
 ## M11 Home and notifications
 Goal: Home per the chosen option (default Option A), notifications.
 Build:
-- [ ] `src/logic/attention.ts`: `needsYou(user, state)` returns ordered rows (invoice over quote, repair waiting for quotes or replies, overdue job, technician job within 3 days) with a count and a status line ("4 things need you" / "All caught up")
-- [ ] Home layout from SPEC section 8 for admin and for logger; Coming up shows 2 rows with "See all" going to Schedule
-- [ ] `Notifications` list with unread badge on the header bell; toasts for new events while the app is open
+- [x] `src/logic/attention.ts`: `needsYou(user, state)` returns ordered rows (invoice over quote, repair waiting for quotes or replies, overdue job, technician job within 3 days) with a count and a status line ("4 things need you" / "All caught up")
+- [x] Home layout from SPEC section 8 for admin and for logger; Coming up shows 2 rows with "See all" going to Schedule
+- [x] `Notifications` list with unread badge on the header bell; toasts for new events while the app is open
 Tests:
-- [ ] UNIT: ordering and count with the seeded data produce exactly: ice machine invoice $70 over, freezer waiting for quotes, door gasket 2 days late, gas line check in 3 days
-- [ ] UNIT: "All caught up" when none; singular "1 thing needs you"
-- [ ] UNIT: a logger's list contains only their own reports and their own overdue jobs
-- [ ] E2E: resolving each item removes it from the list and updates the count; accepting the invoice removes the invoice row
-- [ ] E2E: overdue shows in red text with a word ("2 days late"), not colour alone (accessibility label check)
+- [x] UNIT: ordering and count with the seeded data produce exactly: ice machine invoice $70 over, freezer waiting for quotes, door gasket 2 days late, gas line check in 3 days
+- [x] UNIT: "All caught up" when none; singular "1 thing needs you"
+- [x] UNIT: a logger's list contains only their own reports and their own overdue jobs
+- [x] E2E: resolving each item removes it from the list and updates the count; accepting the invoice removes the invoice row
+- [x] E2E: overdue shows in red text with a word ("2 days late"), not colour alone (accessibility label check)
 Also build here (left over from M9, both are part of Home): the "Walk-in freezer is fixed" hero (SPEC 15.7), the lines "Fixed · ${invoice}" and "Fixed. Thank you for reporting it." (SPEC 15.6; for now a finished report moves straight to "Done"), and the "Your service brief is ready" card. M9 added plain invoice and review cards to Home (`src/components/invoice/InvoiceAlerts.tsx`); fold them into the "needs you" list.
 Done when: Home never shows two competing top cards and the count matches the list.
 

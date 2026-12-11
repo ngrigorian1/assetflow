@@ -20,7 +20,7 @@ Equipment | Tap Add equipment below. Photograph a receipt or label and we fill i
 Log a repair · Walk-in freezer | Photograph the invoice | Lay it flat. We'll fill in the issue, technician, cost and date. | Fit the whole page inside the frame | Choose a photo | Handwritten? We'll read it, or | type it in | .
 
 ## Main
-Something not working? | Tell us in a few taps. We'll walk you through safe things to try and let your manager know. | Report a problem | Walk-in freezer: report open | An invoice arrived by email | Review it and attach it to the freezer. | Rate the visit. It takes five seconds. | Your service brief is ready | Read it before the technician arrives. | Report a problem | Ice machine invoice is $70 over the quote | Check it before you pay. | Coming up | See all | Home | Equipment | Repairs | Schedule | Switch location | Add a location
+{N} things need you | 1 thing needs you | All caught up | _: report open | An invoice arrived by email | Review it and attach it to the freezer. | Ice machine invoice is $70 over the quote | Check it before you pay. | How was _? | Rate the visit. It takes five seconds. | Your service brief is ready | Read it before the technician arrives. | _ is fixed | The repair cost _. You have spent _ on this machine in total. | Fixed. Thank you for reporting it. | Needs a technician | Coming up | See all | Something not working? | Tell us in a few taps. We'll walk you through safe things to try and let your manager know. | Report a problem | Home | Equipment | Repairs | Schedule | Switch location | Add a location
 
 ## Maintenance
 Schedule | Find a technician | Skip this time | Coming up | ! | Find a technician | Skip this time | Remove task | Home | Equipment | Repairs | Schedule
