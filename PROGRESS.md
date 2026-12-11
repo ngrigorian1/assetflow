@@ -10,7 +10,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 |---|---|
 | M0 Project setup | done (2026-12-10) |
 | M1 Database, security, seed | done (2026-12-10) |
-| M2 Accounts, roles, sign-in, join code | built, waiting for hand testing |
+| M2 Accounts, roles, sign-in, join code | done (2026-12-10) |
 | M3 App shell, locations, team | not started |
 | M4 Equipment list, detail, documents, coverage | not started |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
@@ -41,6 +41,8 @@ Decisions (add as made):
 Blockers: none yet
 
 Log (newest first):
+- 2026-12-10 M2 done: join function deployed; sign-in and join walked by hand on the simulator by the human. Fixed sign-out landing on Join (now a router test). 72 tests.
+- Next: M3 app shell, locations, team. Logo image still needed (`assets/logo.png`), Sign In shows the name as text.
 - 2026-12-10 M2 built: Sign In, Join, session, route guard, `join` Edge Function; 70 unit and screen tests. Sign In and Join looked at on the simulator.
 - Not done: `join` function not deployed yet (`npm run deploy:functions`); the E2E boxes need a person to sign in on the simulator.
 - Next: finish M2 hand testing, then M3.
@@ -107,17 +109,17 @@ Done when: all DB tests pass, and `npm run seed` can be run twice in a row with 
 Goal: people can sign in and see only what their role allows.
 Build:
 - [x] Sign In screen exactly as SPEC 2.1 (username and password, "I have an access code")
-- [ ] Join screen with code validation and the "Burbank · Logger / Added by Dana R." confirmation line
-- [ ] Session persistence, sign out, route guard (signed-out goes to Sign In), profile loaded into a `useSession()` hook (role, orgId, locationId, name)
+- [x] Join screen with code validation and the "Burbank · Logger / Added by Dana R." confirmation line
+- [x] Session persistence, sign out, route guard (signed-out goes to Sign In), profile loaded into a `useSession()` hook (role, orgId, locationId, name)
 - [x] Demo hint line only when `EXPO_PUBLIC_DEMO=1`
 Tests:
 - [x] UNIT: username to synthetic email mapping is deterministic and lowercases
 - [x] UNIT: password rule (min 8) and username rule (letters, numbers, dot, underscore, min 3)
-- [ ] E2E: log in as dana, see Home; sign out returns to Sign In
-- [ ] E2E: log in as maria, then check the profile in the session has role logger and location Burbank
-- [ ] E2E: wrong password shows a clear error and stays on Sign In
-- [ ] E2E: join with `KQ7-4F2`, create account, land on Home as logger; trying the same code again shows "This code was already used" (or similar clear text)
-- [ ] E2E: a disabled user cannot sign in
+- [x] E2E: log in as dana, see Home; sign out returns to Sign In
+- [x] E2E: log in as maria, then check the profile in the session has role logger and location Burbank
+- [x] E2E: wrong password shows a clear error and stays on Sign In
+- [x] E2E: join with `KQ7-4F2`, create account, land on Home as logger; trying the same code again shows "This code was already used" (or similar clear text)
+- [x] E2E: a disabled user cannot sign in
 Done when: both roles can sign in on a phone, an invalid code never creates an account, and the Join confirmation line is correct.
 
 ## M3 App shell, locations, team
