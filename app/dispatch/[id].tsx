@@ -13,7 +13,9 @@ import { CheckRow } from '@/components/request/CheckRow';
 import { StagedList, type Stage } from '@/components/request/StagedList';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
+import { loadPrefs } from '@/data/preferences';
 import { listProviders } from '@/data/providers';
+import { scheduleDemoReplies, type Arrived } from '@/data/replies';
 import { getServiceJob, sendRequest, type Recipient, type ServiceJob } from '@/data/requests';
 import { integrations, type FoundCompany } from '@/integrations';
 import { buildRequestEmail } from '@/logic/email';
@@ -28,6 +30,7 @@ import {
   type Company,
 } from '@/logic/providers';
 import { useProfile } from '@/session/SessionProvider';
+import { useToast } from '@/state/ToastProvider';
 import { colors, space, type } from '@/theme/tokens';
 
 type Step = 'finding' | 'pick' | 'drafting' | 'review' | 'sending';
@@ -107,6 +110,7 @@ type Params = {
 export default function Dispatch() {
   const router = useRouter();
   const client = useQueryClient();
+  const toast = useToast();
   const profile = useProfile();
   const params = useLocalSearchParams<Params>();
   const search = params.nearby === '1';
@@ -185,6 +189,15 @@ export default function Dispatch() {
     : { subject: '', body: '' };
   const body = edited ?? written.body;
 
+  /** A reply came in. Say so, unless that switch is off in Team. */
+  async function announce({ requestId, title, sub }: Arrived) {
+    void client.invalidateQueries({ queryKey: ['job'] });
+    void client.invalidateQueries({ queryKey: ['openReports'] });
+    if ((await loadPrefs(profile.id)).reply) {
+      toast({ title, sub, onPress: () => router.push(`/offers/${requestId}`) });
+    }
+  }
+
   async function send() {
     if (!job || busy.current) return;
     busy.current = true;
@@ -192,7 +205,7 @@ export default function Dispatch() {
     setSendingIndex(0);
     setStep('sending');
     try {
-      const { failed } = await sendRequest(
+      const { requestId, failed } = await sendRequest(
         {
           orgId: profile.orgId,
           job,
@@ -217,8 +230,10 @@ export default function Dispatch() {
       }
       setSendingIndex(to.length);
       await wait(PACE.send);
-      // The request's own page arrives with M8.
+      // Back on the repair's own page, with Repairs underneath it.
       router.dismissTo('/repairs');
+      router.push(`/job/${requestId}`);
+      void scheduleDemoReplies(requestId, announce).catch(() => {});
       // Not awaited: the lists refresh while the person is already looking at them.
       void client.invalidateQueries({ queryKey: ['openReports'] });
     } catch {

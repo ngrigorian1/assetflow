@@ -320,7 +320,7 @@ describe('The handoff', () => {
         symptom: 0,
         detail: null,
         reportedBy: maria.id,
-        requested: false,
+        request: null,
       },
     ]);
     await show(<Repairs />);
@@ -371,7 +371,7 @@ describe('The handoff', () => {
         symptom: 0,
         detail: null,
         reportedBy: maria.id,
-        requested: false,
+        request: null,
       },
       {
         id: 'r2',
@@ -380,7 +380,7 @@ describe('The handoff', () => {
         symptom: 2,
         detail: null,
         reportedBy: 'someone-else',
-        requested: false,
+        request: null,
       },
     ]);
     await show(<Home />);

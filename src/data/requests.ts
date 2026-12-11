@@ -131,7 +131,7 @@ const IN_PROGRESS = ['draft', 'sent', 'replied', 'approved'];
 export async function sendRequest(
   { orgId, job, neededBy, subject, body, to }: Outgoing,
   onSending: (index: number) => Promise<void> | void,
-): Promise<{ failed: string[] }> {
+): Promise<{ requestId: string; failed: string[] }> {
   const db = getSupabase();
   const sourceColumn = job.kind === 'repair' ? 'report_id' : 'upkeep_task_id';
 
@@ -143,7 +143,9 @@ export async function sendRequest(
     .maybeSingle();
   if (existing.error) throw existing.error;
   // Already sent, for example from another phone. Never email twice.
-  if (existing.data && existing.data.status !== 'draft') return { failed: [] };
+  if (existing.data && existing.data.status !== 'draft') {
+    return { requestId: existing.data.id, failed: [] };
+  }
 
   const requestId: string = existing.data?.id ?? Crypto.randomUUID();
   const details = { needed_by: neededBy, email_subject: subject, email_body: body };
@@ -221,5 +223,5 @@ export async function sendRequest(
       .eq('id', requestId);
     if (error) throw error;
   }
-  return { failed };
+  return { requestId, failed };
 }

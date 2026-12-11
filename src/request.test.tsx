@@ -136,7 +136,7 @@ beforeEach(() => {
   mockParams = { id: 'r1' };
   jest.mocked(getServiceJob).mockResolvedValue(job);
   jest.mocked(listProviders).mockResolvedValue([arctic, bright, cool, added]);
-  jest.mocked(sendRequest).mockResolvedValue({ failed: [] });
+  jest.mocked(sendRequest).mockResolvedValue({ requestId: 'q1', failed: [] });
   jest.mocked(addProvider).mockResolvedValue();
   jest.mocked(makeUsual).mockResolvedValue();
   jest.spyOn(integrations, 'findNearbyCompanies').mockResolvedValue(NEARBY_COMPANIES);
@@ -269,6 +269,8 @@ describe('Dispatch', () => {
     await press('Save changes');
     await press('Send to 2 companies');
     await waitFor(() => expect(mockRouter.dismissTo).toHaveBeenCalledWith('/repairs'));
+    // The repair's own page opens on top of Repairs.
+    expect(mockRouter.push).toHaveBeenCalledWith('/job/q1');
     expect(sendRequest).toHaveBeenCalledTimes(1);
     expect(jest.mocked(sendRequest).mock.calls[0]![0]).toMatchObject({
       body: 'Please come soon.',
@@ -301,7 +303,7 @@ describe('Dispatch', () => {
 
   it('names the companies that did not get it', async () => {
     mockParams = twoSaved;
-    jest.mocked(sendRequest).mockResolvedValue({ failed: ['Arctic Service Co.'] });
+    jest.mocked(sendRequest).mockResolvedValue({ requestId: 'q1', failed: ['Arctic Service Co.'] });
     await show(<Dispatch />);
     await write();
     await press('Send to 2 companies');
@@ -339,11 +341,11 @@ it('shows a sent request as waiting for replies', async () => {
       symptom: 0,
       detail: null,
       reportedBy: 'u-maria',
-      requested: true,
+      request: { id: 'q1', status: 'sent', prices: [], booking: null },
     },
   ]);
   await show(<Repairs />);
   await see('Waiting for replies');
   await press('Waiting for replies');
-  expect(mockRouter.push).not.toHaveBeenCalled();
+  expect(mockRouter.push).toHaveBeenCalledWith('/job/q1');
 });

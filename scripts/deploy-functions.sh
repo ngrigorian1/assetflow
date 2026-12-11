@@ -8,4 +8,8 @@ ref=$({ grep -E '^EXPO_PUBLIC_SUPABASE_URL=' .env || true; } |
   sed -nE 's|.*https://([a-z0-9]+)\.supabase\.co.*|\1|p')
 [ -n "$ref" ] || { echo "Add EXPO_PUBLIC_SUPABASE_URL to .env first." >&2; exit 1; }
 
-npx --yes supabase@3 functions deploy join --project-ref "$ref" --no-verify-jwt --use-api
+# --no-verify-jwt: join is for people without an account yet, and ingest-email lets the
+# database decide what the caller may do.
+for name in join ingest-email; do
+  npx --yes supabase@3 functions deploy "$name" --project-ref "$ref" --no-verify-jwt --use-api
+done

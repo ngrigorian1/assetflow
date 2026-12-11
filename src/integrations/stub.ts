@@ -96,16 +96,21 @@ export const stub: Integrations = {
     );
   },
 
-  async generateServiceBrief(request) {
+  /** The demo story is about the freezer's fan motor. Other machines get general advice. */
+  async generateServiceBrief(request, history) {
     await wait(500);
     const price = `$${(request.priceCents / 100).toLocaleString('en-US')}`;
+    const agreed = {
+      visit: request.feeText,
+      estimate: `${price} to start`,
+      parts: 'Extra, quoted before they order',
+      guarantee: request.terms,
+    };
+    if (!history.some((line) => /fan motor/i.test(line))) {
+      return { agreed, ...copy(demo.GENERAL_BRIEF) };
+    }
     return {
-      agreed: {
-        visit: request.feeText,
-        estimate: `${price} to start`,
-        parts: 'Extra, quoted before they order',
-        guarantee: request.terms,
-      },
+      agreed,
       typical: {
         lowCents: 20000,
         highCents: 50000,
