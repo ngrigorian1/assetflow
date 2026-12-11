@@ -6,13 +6,13 @@ import {
   useFonts,
 } from '@expo-google-fonts/manrope';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { colors } from '@/theme/tokens';
+import { Routes } from '@/session/Routes';
+import { SessionProvider } from '@/session/SessionProvider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,12 +38,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.slate50 },
-          }}
-        />
+        <SessionProvider>
+          <Routes />
+        </SessionProvider>
       </SafeAreaProvider>
     </QueryClientProvider>
   );

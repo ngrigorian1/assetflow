@@ -36,7 +36,10 @@ Logger access is filtered by the database (row-level security), not just hidden 
 
 ### 2.1 Sign-in and access codes
 
-- Sign In screen: Username and Password fields, "Log in" button, helper "Admin accounts are set up by your business owner. Ask them if you can't log in.", a link "I have an access code" under "New to the team?". The prototype shows "log in as dana (admin) or maria (logger)". Keep that hint only in demo mode.
+- Sign In screen, top to bottom: the logo (`assets/logo.png`, 208 wide, accessibility label "AssetFlow"), the heading "Log in", Username and Password fields, "Log in" button, a divider, "New to the team?" with the button "I have an access code", and at the bottom "From breakdown to back in business." There is NO helper line about admin accounts and NO demo-account hint (both were experiments in the canvas; removed by the human on Dec 10, 2026).
+- Signing out always returns to Sign In (not Join).
+- Error messages (source of truth: `AUTH_ERRORS` in `src/logic/auth.ts`): "Wrong username or password." / "Enter your username and password." / "This account no longer has access. Ask your admin if that's a mistake." / "That code isn't right. Check it with your admin." / "This code was already used. Ask your admin for a new one." / "This code has expired. Ask your admin for a new one." / "This code no longer works. Ask your admin for a new one." / "Enter the access code from your admin." / "Enter your name." / "Usernames need at least 3 letters or numbers. Dots and underscores are fine." / "That username is taken. Try another." / "Passwords need at least 8 characters." / "Can't connect. Check your internet and try again." (with a "Try again" button if this happens while the app opens).
+- The access code field formats what is typed as `XXX-XXX` in capitals. Usernames are 3 to 30 letters, numbers, dots or underscores, saved in lowercase, and unique across all organizations.
 - Admin creates a code in Team: pick a location, tap "Create access code". The code is per location (example `KQ7-4F2`). They give it to the person.
 - Join screen ("Join your team", "Create your account with the code from your admin"): fields Access code, Your name, Choose a username, Choose a password (minimum 8 characters). After a valid code is entered the screen shows "Burbank · Logger" and "Added by Dana R. You will only see Burbank's equipment." Button "Create account".
 - A code is single-use, valid for 7 days, and tied to one location and one organization. The Team screen shows it with the line "Logger at {Location} · works for 7 days · used once" (demo codes: `KQ7-4F2` Burbank, `MR3-9TD` Glendale; the app generates a new one per request). The new account is a logger in that organization and location. Invalid or used codes show a clear error and create nothing.
@@ -199,7 +202,7 @@ Never put API keys in the app. They live in Supabase Edge Function secrets.
 
 ## 12. Data model (Supabase / Postgres)
 
-Suggested tables (adjust names, keep the meaning). All rows carry `org_id`. Enable row-level security on every table.
+These tables are BUILT (M1). The exact columns are in `supabase/migrations/`, which wins over this summary; it also has `coverage_items` and `bookings`. All rows carry `org_id`. Enable row-level security on every table.
 
 - `organizations(id, name)`
 - `locations(id, org_id, name, address)`
@@ -207,7 +210,7 @@ Suggested tables (adjust names, keep the meaning). All rows carry `org_id`. Enab
 - `access_codes(code unique, org_id, location_id, created_by, used_by, used_at, revoked_at)`
 - `equipment(id, org_id, location_id, name, model, serial, type, purchased_on, store, price_cents, warranty_ends_on, notes)`
 - `equipment_files(id, equipment_id, kind 'photo'|'receipt'|'serial'|'error'|'text'|'pdf'|'invoice', storage_path)`
-- `providers(id, org_id, name, email, trade, is_usual bool)` and `provider_reviews(id, provider_id, repair_id, face 1..5, note)`
+- `providers(id, org_id, name, email, phone, trade, source 'saved'|'nearby', is_usual bool, rating, distance_miles)` and `company_reviews(id, org_id, provider_id, repair_request_id, face 0..4, note)` (0 Awful to 4 Great)
 - `problem_reports(id, org_id, location_id, equipment_id, symptom 0..5, detail, reported_by, steps_done jsonb (array of {title, done}), status 'open'|'closed'|'resolved_by_steps', created_at)`
 - `repair_requests(id, report_id nullable, upkeep_task_id nullable, equipment_id, priority, needed_by, email_subject, email_body, sent_at, status 'draft'|'sent'|'replied'|'approved'|'invoiced'|'fixed'|'closed', chosen_quote_id)`
 - `request_recipients(id, request_id, provider_id, status 'sent'|'replied'|'declined')`
@@ -228,7 +231,7 @@ Row-level security rules (write these as SQL and TEST them):
 - A logger can create `upkeep_exceptions` of kind `done` only for tasks assigned to them; admin for any non-technician task.
 - Access-code redemption runs in a database function (`redeem_access_code(code, name, username, password)`) that is the only way a profile can be created without an admin; admins are created by seed/service role only.
 
-Auth: Supabase Auth. Usernames: store `username`, sign in with a synthetic email like `{username}@{org-slug}.assetflow.app` behind the scenes so people only type a username.
+Auth: Supabase Auth. Usernames: store `username`, sign in with the hidden email `{username}@login.assetflow.example` so people only type a username. Joining goes through the `join` Edge Function (`supabase/functions/join/`), which alone calls `redeem_access_code`; signed-out users have no database access at all.
 
 ## 13. Copy and tone rules
 - Sentence case. No exclamation marks on system text. Short. Active voice.
@@ -238,7 +241,7 @@ Auth: Supabase Auth. Usernames: store `username`, sign in with a synthetic email
 - Dates like "Dec 18", relative text "In 3 days", "2 days late".
 
 ## 13b. Things in the canvas that must NOT be built
-The canvas file still contains leftover screens from earlier ideas: `Google_Connect`, `Google_Consent`, `Google_Connecting`, `Inbox_Scan` (Gmail/inbox import), the "Visit review" duplicate entry points, and any cold-storage "food at risk" content. The human decided: no Gmail integration (all email goes through the single AssetFlow address), no cold-storage features. Ignore those screens.
+The canvas file still contains leftover screens from earlier ideas: `Google_Connect`, `Google_Consent`, `Google_Connecting`, `Inbox_Scan` (Gmail/inbox import), the "Visit review" duplicate entry points, and any cold-storage "food at risk" content. The human decided: no Gmail integration (all email goes through the single AssetFlow address), no cold-storage features. Ignore those screens. Also not built: the Sign In lines "Admin accounts are set up by your business owner..." and "Prototype: log in as dana (admin) or maria (logger)."
 
 ## 14. Known gaps and open questions (ask the human before deciding)
 1. Home redesign: Option A vs B (section 8).

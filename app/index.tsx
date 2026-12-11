@@ -2,33 +2,44 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { canUseDevTools } from '@/logic/devTools';
-import { colors, type } from '@/theme/tokens';
+import { useProfile, useSession } from '@/session/SessionProvider';
+import { colors, space, type } from '@/theme/tokens';
 
-export default function Start() {
+/** A placeholder Home. The tab bar arrives in M3 and the real Home in M11. */
+export default function Home() {
   const router = useRouter();
-  // M2 replaces this screen with Sign In and takes the role from the session.
-  const showDevTools = canUseDevTools(process.env.EXPO_PUBLIC_DEMO, 'admin');
+  const { signOut } = useSession();
+  const profile = useProfile();
+  const role = profile.role === 'admin' ? 'Admin' : 'Logger';
 
   return (
     <Screen
+      header={
+        <Header
+          title={profile.locationName ?? 'All locations'}
+          subtitle={profile.locationName ? `${role} · ${profile.locationName}` : role}
+        />
+      }
       footer={
-        showDevTools ? (
-          <Button label="Dev tools" onPress={() => router.push('/dev-tools')} />
-        ) : undefined
+        <>
+          {canUseDevTools(process.env.EXPO_PUBLIC_DEMO, profile.role) ? (
+            <Button label="Dev tools" onPress={() => router.push('/dev-tools')} />
+          ) : null}
+          <Button label="Sign out" variant="secondary" onPress={signOut} />
+        </>
       }
     >
       <View style={styles.center}>
-        <Text accessibilityRole="header" style={styles.name}>
-          AssetFlow
-        </Text>
+        <Text style={styles.name}>{profile.name}</Text>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  name: { ...type.display, color: colors.ink },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  name: { ...type.title, color: colors.ink },
 });

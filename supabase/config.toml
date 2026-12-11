@@ -1,0 +1,5 @@
+project_id = "assetflow"
+
+# Joining happens before the person has an account, so no sign-in token is required.
+[functions.join]
+verify_jwt = false

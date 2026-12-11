@@ -6,6 +6,7 @@ import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { Toast } from '@/components/Toast';
 import { canUseDevTools } from '@/logic/devTools';
+import { useProfile } from '@/session/SessionProvider';
 
 const ACTIONS = [
   { label: 'Simulate reply', arrives: 'Arrives in M8.' },
@@ -15,14 +16,19 @@ const ACTIONS = [
 
 export default function DevTools() {
   const router = useRouter();
+  const { role } = useProfile();
   const [note, setNote] = useState<{ title: string; sub: string } | null>(null);
 
-  // M2 takes the role from the session.
-  if (!canUseDevTools(process.env.EXPO_PUBLIC_DEMO, 'admin')) return <Redirect href="/" />;
+  if (!canUseDevTools(process.env.EXPO_PUBLIC_DEMO, role)) return <Redirect href="/" />;
 
   return (
     <Screen
-      header={<Header title="Dev tools" onBack={() => router.back()} />}
+      header={
+        <Header
+          title="Dev tools"
+          onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
+      }
       footer={note ? <Toast {...note} onPress={() => setNote(null)} /> : undefined}
     >
       {ACTIONS.map((action) => (

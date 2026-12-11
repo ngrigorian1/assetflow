@@ -21,3 +21,6 @@ coverage/
 .DS_Store
 *.log
 .claude/
+
+# Supabase CLI scratch files
+supabase/.temp/

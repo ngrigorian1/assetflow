@@ -18,7 +18,8 @@
     "seed": "bash scripts/db.sh seed",
     "e2e": "maestro test e2e",
     "db:migrate": "bash scripts/db.sh migrate",
-    "check:signin": "node --env-file=.env scripts/check-signin.mjs"
+    "check:signin": "node --env-file=.env scripts/check-signin.mjs",
+    "deploy:functions": "bash scripts/deploy-functions.sh"
   },
   "dependencies": {
     "@expo-google-fonts/manrope": "^0.4.3",
@@ -58,13 +59,14 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1"
+      "^@/(.*)$": "<rootDir>/src/$1",
+      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
     },
     "testMatch": [
       "<rootDir>/src/**/*.test.ts?(x)"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!(?:.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|lucide-react-native))"
+      "node_modules/(?!(?:.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|lucide-react-native|standard-navigation))"
     ]
   }
 }

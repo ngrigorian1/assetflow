@@ -41,7 +41,7 @@ Report a problem | Which machine? | What's happening? | Add a few words about wh
 
 
 ## Sign_In
-Log in | Username | Password | Log in | Admin accounts are set up by your business owner. Ask them if you can't log in. | New to the team? | I have an access code | Prototype: log in as dana (admin) or maria (logger). | From breakdown to back in business.
+Log in | Username | Password | Log in | New to the team? | I have an access code | From breakdown to back in business.
 
 ## Troubleshooting
 Things to try | _ · _ | Keep it safe. Never open a panel or touch wiring. If something smells like burning, stop and call your manager. | Suggested for this problem. Tap each one you have tried, and we pass them on to the repair company. | It's working now | What you try goes with the request.

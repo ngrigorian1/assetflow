@@ -15,7 +15,11 @@ export function Screen({ header, footer, children }: Props) {
   return (
     <SafeAreaView style={styles.safe}>
       {header}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         {children}
       </ScrollView>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
