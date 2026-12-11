@@ -1,4 +1,6 @@
 // Adding equipment from capture to save, with the camera, reader and server replaced by fakes.
+// Jest's mock factories have to use require().
+/* eslint-disable @typescript-eslint/no-require-imports */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
