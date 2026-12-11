@@ -101,7 +101,9 @@ type MachineRecord = {
     parts_cents: number | null;
     labor_cents: number | null;
     parts_warranty_until: string | null;
+    company_name: string | null;
     provider: Company | null;
+    invoices: { estimate_cents: number | null }[] | null;
   }[];
   coverage_items: {
     id: string;
@@ -127,8 +129,9 @@ export async function getMachine(id: string): Promise<Machine | null> {
     .select(
       `id, name, model, serial, area, price_cents, ${LOCATION},
        repairs!repairs_equipment_id_org_id_fkey(id, issue, repaired_on, total_cents, parts_cents,
-         labor_cents, parts_warranty_until,
-         provider:providers!repairs_provider_id_org_id_fkey(id, name, email)),
+         labor_cents, parts_warranty_until, company_name,
+         provider:providers!repairs_provider_id_org_id_fkey(id, name, email),
+         invoices!invoices_repair_id_fkey(estimate_cents)),
        coverage_items!coverage_items_equipment_id_org_id_fkey(id, title, covered, ends_on, detail, position),
        equipment_files!equipment_files_equipment_id_org_id_fkey(id, kind, title, document_date, amount_cents)`,
     )
@@ -155,8 +158,9 @@ export async function getMachine(id: string): Promise<Machine | null> {
         partsCents: r.parts_cents,
         laborCents: r.labor_cents,
         partsWarrantyUntil: r.parts_warranty_until,
-        companyName: r.provider?.name ?? null,
+        companyName: r.provider?.name ?? r.company_name,
         company: r.provider,
+        estimateCents: r.invoices?.[0]?.estimate_cents ?? null,
       }))
       .sort((a, b) => b.repairedOn.localeCompare(a.repairedOn)),
     coverage: [...row.coverage_items]

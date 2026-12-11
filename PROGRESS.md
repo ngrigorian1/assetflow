@@ -12,12 +12,12 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M1 Database, security, seed | done (2026-12-10) |
 | M2 Accounts, roles, sign-in, join code | done (2026-12-10) |
 | M3 App shell, locations, team | done (2026-12-11) |
-| M4 Equipment list, detail, documents, coverage | done (2026-12-11), except one E2E that needs M9 |
+| M4 Equipment list, detail, documents, coverage | done (2026-12-11) |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | done (2026-12-11), except the camera test on a real phone |
 | M6 Report a problem, things to try, handoff | done (2026-12-11) |
 | M7 Request service, providers, dispatch (email stub) | done (2026-12-11), except the first-time admin E2E (needs a brand-new organization) |
-| M8 Job, offers, thread, approve, brief | built (2026-12-11), except uploading `ingest-email` and the logger E2E |
-| M9 Invoices, price check, repair history, reviews | not started |
+| M8 Job, offers, thread, approve, brief | done (2026-12-11), except walking the logger E2E on a phone |
+| M9 Invoices, price check, repair history, reviews | done (2026-12-11) |
 | M10 Upkeep engine, Schedule, technician flow | done (2026-12-11), except walking "booked" after approval |
 | M11 Home, notifications | not started |
 | M12 Repair vs replace | not started |
@@ -27,6 +27,10 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) M9: only an admin sees invoices, the price check, reviews and past companies. A logger at the machine's location can still log a paper invoice
+- (2026-12-11) M9: accepting or attaching an invoice finishes the repair: the report closes, the visit leaves the Schedule, and an upkeep job's repeat is marked done. Asking the company a question keeps the invoice flagged until it is accepted
+- (2026-12-11) M9: a photographed invoice is stored as the photo itself, not converted to a PDF (the screen text still says PDF); converting belongs with M13
+- (2026-12-11) M9: wording the agent wrote, for the human to confirm: "Say what was fixed.", "Enter the cost, like 140 or 140.50.", "Review the invoice", "No invoice to simulate / Approve a price on a repair first.", "No finished repairs yet."
 - (2026-12-11) M10: no new database migration; the M1 rules already cover Mark done, Skip and Remove task
 - (2026-12-11) M10: filled gaps in SPEC 7, written by the agent for the human to confirm: repair visits show as "{Company} visit · Booked"; a booked job disappears after its visit date; the card reads "Upkeep due today" / "Upkeep 2 days late"; Remove task acts at once, with no confirm (as in the design)
 - (2026-12-11) M7: the email mentions repair history for any machine that has past repairs (SPEC 6.5 "if known"), not only the freezer as the design does
@@ -61,6 +65,8 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". To get back to an unapproved upkeep request, tap its "Finding a technician" row. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M9 built: invoice email (demo), price check, logging paper invoices, visit reviews, past companies. Migration `20261211000600` applied. `npm run check` and `npm run test:db` pass. Next: M11.
+- 2026-12-11 M9 walked as dana: freezer invoice $215 attached (total $1,355), a Brightline review saved, a photo invoice saved ($140, a second door gasket row in the demo data), ice machine invoice accepted and the Coolpoint review skipped. `npm run seed` resets all of it.
 - 2026-12-11 Tapping a "Finding a technician" job on Schedule now reopens its request (the human asked); there was no way back to it before. Screen tests only, not yet tried on a simulator.
 - 2026-12-11 With M10 merged, the Schedule shows the approved freezer visit ("Brightline visit", Booked, Fri, Dec 11), checked as dana. M8's first E2E is ticked.
 - 2026-12-11 M10 rebased on M8. A repair visit approved with M8 shows on the Schedule for dana and for maria.
@@ -197,7 +203,7 @@ Build:
 Tests:
 - [x] UNIT: `repairTotal(repairs)` ($1,140 for the seeded freezer: 140 + 415 + 585)
 - [x] UNIT: `warrantyStatus(item, today)` returns "10 days left" on 2026-12-10 for a Dec 20 end, "1 day left" the day before, and "Ended Dec 20, 2026" after
-- [ ] E2E: the freezer card shows the 3 rows from SPEC 5.4 in order; after attaching the demo invoice a 4th row appears on top; no button named "Is this covered?" exists anywhere
+- [x] E2E: the freezer card shows the 3 rows from SPEC 5.4 in order; after attaching the demo invoice a 4th row appears on top; no button named "Is this covered?" exists anywhere
 - [x] UNIT: money formatting (`$1,140`, `$415`)
 - [x] E2E: open freezer detail, see the three repairs in date order with the right amounts, "Parts covered until Dec 20"
 - [x] E2E: maria sees Burbank list only; empty state text shows for a location with no equipment
@@ -268,7 +274,7 @@ Done when: a request sent from the app produces the right rows and the stub logs
 Goal: from sent request to approved booking.
 Build:
 - [x] `Job` list with per-company status; `Offers` with Lowest price and Soonest sorting; empty state; `Thread` per company
-- [ ] Replies: Edge Function endpoint `ingest-email` (stub parser) plus an admin-only dev button "Simulate reply" that inserts a quote; offers appear live (Supabase realtime or refetch every few seconds)
+- [x] Replies: Edge Function endpoint `ingest-email` (stub parser) plus an admin-only dev button "Simulate reply" that inserts a quote; offers appear live (Supabase realtime or refetch every few seconds)
 - [x] Approve a company and a time: `Approved` sequence screen, creates a booking row and a Schedule entry, notifies, moves request to approved
 - [x] `Visit_Brief` with tickable questions, content from the stub generator
 - [x] Logger copy on `Job` and `Offers` as in SPEC
@@ -281,26 +287,27 @@ Tests:
 - [ ] E2E: logger sees waiting copy and no approve control
 - [x] E2E: "Read the emails" opens the thread with the reply text
 Done when: the freezer repair can be taken from reported to booked in under 2 minutes by hand.
-Still open: `ingest-email` is written and unit tested but not uploaded (the Supabase tool asks the human to confirm: run `npm run deploy:functions`). The logger E2E is covered by screen tests but was not walked on a phone.
+Still open: the logger E2E is covered by screen tests but was not walked on a phone. (`ingest-email` was uploaded by the human on 2026-12-11.)
 
 ## M9 Invoices, price check, repair history, reviews
 Goal: close the loop.
 Build:
-- [ ] Inbound invoice (stub): admin dev button "Simulate invoice email" creates an invoice matched by serial number to the approved request; `Invoice_Found` screen
-- [ ] `Price_Check` when invoice total is over the approved estimate: line comparison, difference text, "Ask {company} to explain" (stub email, `Sent`) and "Accept the invoice"
-- [ ] `Repair_Review` ("Check the invoice") and "Save repair" adds a `repairs` row and updates the machine total; `Log_Repair` (photo, stub read) and `Manual_Invoice` (form)
-- [ ] `Visit_Review`: five faces, notes, Save or Skip; rating shown next to the company in Request service next time
-- [ ] `Past_Companies` per SPEC 15.11: admin-only text link "See past companies" in the Repairs header; rows expand to note, worked on, contact; ratings from `company_reviews`; the Home review card appears only after the repair is finished (invoice attached), once per repair, even when the company already has an older rating
+- [x] Inbound invoice (stub): admin dev button "Simulate invoice email" creates an invoice matched by serial number to the approved request; `Invoice_Found` screen
+- [x] `Price_Check` when invoice total is over the approved estimate: line comparison, difference text, "Ask {company} to explain" (stub email, `Sent`) and "Accept the invoice"
+- [x] `Repair_Review` ("Check the invoice") and "Save repair" adds a `repairs` row and updates the machine total; `Log_Repair` (photo, stub read) and `Manual_Invoice` (form)
+- [x] `Visit_Review`: five faces, notes, Save or Skip; rating shown next to the company in Request service next time
+- [x] `Past_Companies` per SPEC 15.11: admin-only text link "See past companies" in the Repairs header; rows expand to note, worked on, contact; ratings from `company_reviews`; the Home review card appears only after the repair is finished (invoice attached), once per repair, even when the company already has an older rating
 Tests:
-- [ ] UNIT: `overBy(estimate, invoice)` ($70 for 240 vs 310); `flagInvoice` false when equal or lower
-- [ ] UNIT: line diff builder gives the Labor +$70 row and unchanged rows
-- [ ] DB: repairs insert only by admin or the logger at that location; totals update
-- [ ] E2E: simulate invoice $310 vs estimate $240: Price Check shows "The invoice is $70 higher than the quote."; Accept adds the repair; machine total increases by $310
-- [ ] E2E: review with 4 faces and a note; next Request service shows that rating on the company; Skip creates no review
-- [ ] E2E: Repairs header shows "See past companies" for admin only; the list order is Coolpoint, Arctic, Brightline; opening a row closes the previous; a new review replaces the old face and note; job count +1 after the demo invoice
-- [ ] E2E: the "How was {Short}?" card does not show before the invoice is attached and does show after, even if that company already has a rating
-- [ ] E2E: Manual invoice with an empty "What was fixed" is rejected; valid one saves
+- [x] UNIT: `overBy(estimate, invoice)` ($70 for 240 vs 310); `flagInvoice` false when equal or lower
+- [x] UNIT: line diff builder gives the Labor +$70 row and unchanged rows
+- [x] DB: repairs insert only by admin or the logger at that location; totals update
+- [x] E2E: simulate invoice $310 vs estimate $240: Price Check shows "The invoice is $70 higher than the quote."; Accept adds the repair; machine total increases by $310
+- [x] E2E: review with 4 faces and a note; next Request service shows that rating on the company; Skip creates no review
+- [x] E2E: Repairs header shows "See past companies" for admin only; the list order is Coolpoint, Arctic, Brightline; opening a row closes the previous; a new review replaces the old face and note; job count +1 after the demo invoice
+- [x] E2E: the "How was {Short}?" card does not show before the invoice is attached and does show after, even if that company already has a rating
+- [x] E2E: Manual invoice with an empty "What was fixed" is rejected; valid one saves
 Done when: an invoice over the estimate is flagged everywhere (Home and Repairs alerts) until accepted.
+How the E2E lines were checked: screen tests (`src/invoice.test.tsx`), database tests (`supabase/tests/invoice.test.sql`) and a walk on the simulator as Dana. The seeded ice machine repair is already in the history (DEMO_DATA), so accepting that invoice adds nothing; "Accept adds the repair, total goes up by $310" is proven by the database test with an invoice that is not in the history yet.
 
 ## M10 Upkeep engine, Schedule, technician flow
 Goal: the Schedule behaviors from SPEC 7. This milestone is logic-heavy: write the pure functions and their unit tests FIRST.
@@ -343,6 +350,7 @@ Tests:
 - [ ] UNIT: a logger's list contains only their own reports and their own overdue jobs
 - [ ] E2E: resolving each item removes it from the list and updates the count; accepting the invoice removes the invoice row
 - [ ] E2E: overdue shows in red text with a word ("2 days late"), not colour alone (accessibility label check)
+Also build here (left over from M9, both are part of Home): the "Walk-in freezer is fixed" hero (SPEC 15.7), the lines "Fixed · ${invoice}" and "Fixed. Thank you for reporting it." (SPEC 15.6; for now a finished report moves straight to "Done"), and the "Your service brief is ready" card. M9 added plain invoice and review cards to Home (`src/components/invoice/InvoiceAlerts.tsx`); fold them into the "needs you" list.
 Done when: Home never shows two competing top cards and the count matches the list.
 
 ## M12 Repair vs replace

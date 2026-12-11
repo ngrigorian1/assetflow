@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { InvoiceAlerts } from '@/components/invoice/InvoiceAlerts';
 import { LocationHeader } from '@/components/LocationHeader';
 import { OpenReports } from '@/components/report/OpenReports';
 import { Screen } from '@/components/Screen';
@@ -39,6 +40,7 @@ export default function Home() {
         </View>
       ) : null}
       <OpenReports place="home" />
+      <InvoiceAlerts place="home" />
       {profile.role === 'admin' ? report : null}
     </Screen>
   );

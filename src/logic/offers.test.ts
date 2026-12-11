@@ -113,7 +113,7 @@ test('short forms match the demo data', () => {
 });
 
 test('repair stage follows the request', () => {
-  expect([null, 'draft', 'sent', 'replied', 'approved', 'invoiced'].map(repairStage)).toEqual([
-    1, 1, 2, 2, 3, 4,
-  ]);
+  expect(
+    [null, 'draft', 'sent', 'replied', 'approved', 'invoiced', 'fixed'].map(repairStage),
+  ).toEqual([1, 1, 2, 2, 3, 3, 4]);
 });

@@ -227,3 +227,14 @@ export const GENERAL_BRIEF = {
     'What guarantee comes with the finished repair?',
   ],
 };
+
+/** The invoice that "arrives" after the demo visit: $35 over, for a part nobody quoted. */
+export const demoInvoiceEmail = (estimateCents: number) => ({
+  number: '2231',
+  issue: 'Door heater strip and defrost',
+  lines: [
+    { label: 'Visit fee', cents: 3000 },
+    { label: 'Labor', cents: Math.max(estimateCents - 3000, 0) },
+    { label: 'Door heater strip (parts)', cents: 3500 },
+  ],
+});

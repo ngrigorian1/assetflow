@@ -5,15 +5,23 @@ import { spendShare } from '@/logic/equipment';
 import { formatMoney } from '@/logic/money';
 import { colors, space, type } from '@/theme/tokens';
 
-type Props = { spentCents: number; priceCents: number | null };
+import { useCountUp } from './useCountUp';
 
-export function SpendCard({ spentCents, priceCents }: Props) {
+type Props = {
+  spentCents: number;
+  priceCents: number | null;
+  /** What it was before an invoice was just attached, to count up from. */
+  fromCents?: number | null;
+};
+
+export function SpendCard({ spentCents, priceCents, fromCents = null }: Props) {
+  const shown = useCountUp(spentCents, fromCents);
   const share = priceCents ? spendShare(spentCents, priceCents) : null;
   return (
     <Card>
       <View style={styles.body}>
         <Text style={styles.spent}>
-          {formatMoney(spentCents)} <Text style={styles.spentLabel}>spent on repairs</Text>
+          {formatMoney(shown)} <Text style={styles.spentLabel}>spent on repairs</Text>
         </Text>
         {priceCents ? (
           <Text style={styles.sub}>Purchased for {formatMoney(priceCents)}</Text>

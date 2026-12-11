@@ -111,6 +111,8 @@ export type Repair = {
   laborCents: number | null;
   partsWarrantyUntil: string | null;
   companyName: string | null;
+  /** The approved estimate, when this repair came from an invoice against one. */
+  estimateCents?: number | null;
 };
 
 /** "Jun 12, 2026 · Arctic Service Co. · Parts $115, labor $300" */
@@ -120,6 +122,13 @@ export function repairLine(repair: Repair): string {
       ? `Parts ${formatMoney(repair.partsCents)}, labor ${formatMoney(repair.laborCents)}`
       : null;
   return [longDate(repair.repairedOn), repair.companyName, split].filter(Boolean).join(' · ');
+}
+
+/** "Estimate $180, invoice $215" */
+export function estimateTag(repair: Repair): string | null {
+  return repair.estimateCents
+    ? `Estimate ${formatMoney(repair.estimateCents)}, invoice ${formatMoney(repair.totalCents)}`
+    : null;
 }
 
 /** "Parts covered until Dec 20", while that is still true. */

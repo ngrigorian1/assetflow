@@ -29,7 +29,7 @@ import { colors, space, type } from '@/theme/tokens';
 
 export default function AssetDetail() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const query = useMachine(id);
 
   return (
@@ -51,13 +51,15 @@ export default function AssetDetail() {
       }
     >
       <QueryState query={query}>
-        {(machine) => (machine ? <Details machine={machine} /> : null)}
+        {(machine) =>
+          machine ? <Details machine={machine} from={from ? Number(from) : null} /> : null
+        }
       </QueryState>
     </Screen>
   );
 }
 
-function Details({ machine }: { machine: Machine }) {
+function Details({ machine, from }: { machine: Machine; from: number | null }) {
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -111,7 +113,7 @@ function Details({ machine }: { machine: Machine }) {
         </Text>
         <Text style={styles.sub}>{machineLine(machine)}</Text>
       </View>
-      <SpendCard spentCents={spent} priceCents={machine.priceCents} />
+      <SpendCard spentCents={spent} priceCents={machine.priceCents} fromCents={from} />
       {machine.coverage.length > 0 ? (
         <CoverageCard
           coverage={machine.coverage}
@@ -123,9 +125,20 @@ function Details({ machine }: { machine: Machine }) {
         <Row
           title="Documents"
           sub={documents || undefined}
-          onPress={() => router.push(`/documents/${machine.id}`)}
+          onPress={() =>
+            router.push({
+              pathname: '/documents/[id]',
+              // An invoice was just attached, so point it out.
+              params: from === null ? { id: machine.id } : { id: machine.id, fresh: '1' },
+            })
+          }
         />
-        <Row title="Log a repair" sub="Snap an invoice" onPress={later('M9')} divided />
+        <Row
+          title="Log a repair"
+          sub="Snap an invoice"
+          onPress={() => router.push(`/log-repair/${machine.id}`)}
+          divided
+        />
         {isAdmin ? (
           <Row
             title="Repair or replace?"
