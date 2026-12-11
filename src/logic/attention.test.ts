@@ -58,20 +58,20 @@ test('the demo data gives four things, most urgent first', () => {
   const { rows, status } = needsYou(dana, seeded);
   expect(rows.map((r) => [r.title, r.status])).toEqual([
     ['Ice machine invoice is $70 over the quote', undefined],
-    ['Walk-in freezer: running warm', undefined],
+    ['Walk-in freezer is running warm', undefined],
     ['Check the door gasket', '2 days late'],
     ['Gas line safety check', 'In 3 days'],
   ]);
-  expect(status).toBe('4 things need you');
+  expect(status).toBe('4 things to take care of');
   expect(rows[1]!.sub).toBe('Burbank · Ready for quotes');
   expect(rows[1]!.to.pathname).toBe('/request-service/r1');
 });
 
 test('the status line', () => {
-  expect(statusLine(0)).toBe('All caught up');
-  expect(statusLine(1)).toBe('1 thing needs you');
+  expect(statusLine(0)).toBe('You’re all caught up');
+  expect(statusLine(1)).toBe('1 thing to take care of');
   expect(needsYou(dana, { ...seeded, reports: [], invoices: [], upkeep: [] }).status).toBe(
-    'All caught up',
+    'You’re all caught up',
   );
 });
 
@@ -135,4 +135,13 @@ test('an invoice waiting to be attached shows once', () => {
     sub: 'Review it and attach it to the freezer.',
     to: { pathname: '/invoice/i2' },
   });
+});
+
+test('an admin sees how many prices are in, not what they are', () => {
+  const priced = {
+    ...seeded.reports[0]!,
+    request: { id: 'q1', status: 'replied', prices: [18000, null], booking: null },
+  };
+  const { rows } = needsYou(dana, { ...seeded, reports: [priced] });
+  expect(rows.find((r) => r.kind === 'repair')!.sub).toBe('Burbank · 1 price in');
 });

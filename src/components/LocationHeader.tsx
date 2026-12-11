@@ -1,4 +1,5 @@
-// Home's header: the location (the admin taps it to switch), notifications and the account.
+// Home's header, on the dark top: the location (the admin taps it to switch),
+// notifications and the account.
 import { useRouter } from 'expo-router';
 import { Bell, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
@@ -25,7 +26,7 @@ export function LocationHeader() {
     <>
       <View style={styles.titleRow}>
         <Text style={styles.title}>{title}</Text>
-        {canSwitch ? <ChevronDown size={20} color={colors.ink} /> : null}
+        {canSwitch ? <ChevronDown size={20} color={colors.slate50} /> : null}
       </View>
       <Text style={styles.subtitle}>{subtitle}</Text>
     </>
@@ -51,12 +52,8 @@ export function LocationHeader() {
         accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}
         style={styles.bell}
       >
-        <Bell size={24} color={colors.ink} />
-        {unread ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{unread > 9 ? '9+' : unread}</Text>
-          </View>
-        ) : null}
+        <Bell size={24} color={colors.slate50} />
+        {unread ? <View style={styles.dot} /> : null}
       </Pressable>
       <Pressable
         onPress={() => router.push('/team')}
@@ -81,20 +78,16 @@ const styles = StyleSheet.create({
   },
   titles: { flex: 1, minHeight: target.min, justifyContent: 'center' },
   bell: { width: target.min, height: target.min, alignItems: 'center', justifyContent: 'center' },
-  badge: {
+  dot: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    paddingHorizontal: space.xs,
-    backgroundColor: colors.red600,
-    alignItems: 'center',
-    justifyContent: 'center',
+    top: 10,
+    right: 10,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.amber500,
   },
-  badgeText: { ...type.small, color: colors.white },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  title: { ...type.title, color: colors.ink, flexShrink: 1 },
-  subtitle: { ...type.small, color: colors.slate500 },
+  title: { ...type.subtitle, color: colors.slate50, flexShrink: 1 },
+  subtitle: { ...type.small, color: colors.slate400 },
 });

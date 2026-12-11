@@ -261,9 +261,8 @@ export type FixedReport = {
   detail: string | null;
   reportedBy: string;
   requestId: string;
-  /** What the repair cost, and everything spent on that machine so far. */
+  repairedOn: string;
   costCents: number;
-  spentCents: number;
 };
 
 /** Reports whose repair was done on or after `since` ("2026-12-03"), newest first. */
@@ -275,8 +274,7 @@ export async function listFixedReports(
     .from('problem_reports')
     .select(
       `id, symptom, detail, reported_by,
-       equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, ${LOCATION},
-         repairs!repairs_equipment_id_org_id_fkey(total_cents)),
+       equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, ${LOCATION}),
        requests:repair_requests!repair_requests_report_id_fkey(id, status,
          repairs!repairs_request_id_fkey(repaired_on, total_cents))`,
     )
@@ -290,11 +288,7 @@ export async function listFixedReports(
     symptom: Symptom;
     detail: string | null;
     reported_by: string;
-    equipment: {
-      name: string;
-      location: { name: string } | null;
-      repairs: { total_cents: number }[];
-    };
+    equipment: { name: string; location: { name: string } | null };
     requests: {
       id: string;
       status: string;
@@ -314,8 +308,8 @@ export async function listFixedReports(
           detail: row.detail,
           reportedBy: row.reported_by,
           requestId: request.id,
+          repairedOn: repair.repaired_on,
           costCents: repair.total_cents,
-          spentCents: row.equipment.repairs.reduce((sum, r) => sum + r.total_cents, 0),
         },
       ];
     }
