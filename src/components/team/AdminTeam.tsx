@@ -22,8 +22,6 @@ export function AdminTeam() {
   return (
     <>
       <InviteCard />
-      <AssetFlowEmail />
-      <NotifySettings />
       <Card>
         <Row
           title="Add a location"
@@ -32,6 +30,8 @@ export function AdminTeam() {
           onPress={() => router.push('/add-location')}
         />
       </Card>
+      <AssetFlowEmail />
+      <NotifySettings />
       {process.env.EXPO_PUBLIC_DEMO === '1' ? (
         <Pressable
           onPress={() => toast({ title: 'Not connected yet', sub: 'Arrives in M14.' })}
