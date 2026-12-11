@@ -200,10 +200,13 @@ select t.fails(format($$insert into storage.objects (bucket_id, name)
   values ('equipment-files', '%s/%s/test.jpg')$$, :mg, :glendale), '42501',
   'maria cannot upload a file for Glendale');
 select t.login('james');
-select t.is($$select count(*) from storage.objects where bucket_id = 'equipment-files'$$, 0,
+-- Real uploads stay in storage between demo resets, so count only what this test knows about.
+select t.is(format($$select count(*) from storage.objects
+  where bucket_id = 'equipment-files' and name like '%%/%s/%%'$$, :burbank), 0,
   'james cannot see Burbank files');
 select t.login('dana');
-select t.is($$select count(*) from storage.objects where bucket_id = 'equipment-files'$$, 1,
+select t.is(format($$select count(*) from storage.objects
+  where bucket_id = 'equipment-files' and name = '%s/%s/test.jpg'$$, :mg, :burbank), 1,
   'dana can see Burbank files');
 
 -- Admin ---------------------------------------------------------------------------

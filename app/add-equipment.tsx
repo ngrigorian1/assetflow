@@ -57,7 +57,11 @@ export default function AddEquipment() {
         choices={fixed ? undefined : locations}
         onLocation={setChosen}
         onRetake={() => setResult(null)}
-        onSaved={(id) => router.replace(`/equipment/${id}`)}
+        onSaved={(id) => {
+          // Open the new machine on top of the list, so Back lands on the list.
+          router.dismissTo('/equipment');
+          router.push(`/equipment/${id}`);
+        }}
       />
     );
   }

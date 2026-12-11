@@ -43,6 +43,7 @@ const mockRouter = {
   push: jest.fn(),
   back: jest.fn(),
   replace: jest.fn(),
+  dismissTo: jest.fn(),
   canGoBack: jest.fn(() => true),
 };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
@@ -177,7 +178,8 @@ it('adds the mixer from one photo, with an edited serial', async () => {
   await see('W99999999');
 
   await press('Yes, save it');
-  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/equipment/new-id'));
+  await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith('/equipment/new-id'));
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith('/equipment');
   expect(saved().locationId).toBe('bur');
   expect(saved().draft.serial).toBe('W99999999');
   expect(saved().items).toEqual([photo]);
