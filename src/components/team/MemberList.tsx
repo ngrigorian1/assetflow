@@ -131,7 +131,14 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   permission: { ...type.small, color: colors.slate700 },
   question: { ...type.body, color: colors.red700 },
-  removeLink: { alignSelf: 'flex-start', minHeight: target.min, justifyContent: 'center' },
+  // Still 44 tall to tap; the negative margins stop that height looking like a gap.
+  removeLink: {
+    alignSelf: 'flex-start',
+    minHeight: target.min,
+    justifyContent: 'center',
+    marginTop: -space.md,
+    marginBottom: -space.sm,
+  },
   removeText: { ...type.small, color: colors.red700 },
   buttons: { flexDirection: 'row', gap: space.sm },
   small: {
