@@ -1,5 +1,6 @@
 // One repair after it has been sent: who was asked, what they answered, and approving one.
 import { integrations } from '@/integrations';
+import { formatMoney } from '@/logic/money';
 import { shortName, shortVisit, visitDate, type Offer } from '@/logic/offers';
 import { today } from '@/logic/today';
 
@@ -207,19 +208,20 @@ export async function approveOffer(orgId: string, job: Job, offer: Offer): Promi
 }
 
 /**
- * The chosen company gets the visit and the repair history, the others a thank you.
- * The repair is already booked, so an email that fails does not undo it.
+ * The chosen company gets the approval, the visit and the repair history. The others who
+ * replied get a thank you. The repair is already booked, so a failed email does not undo it.
  */
 async function tellCompanies(orgId: string, job: Job, chosen: Offer) {
   const { name, locationName, history } = job.machine;
   const subject = `${name} repair, ${locationName}`;
+  const toTell = job.companies.filter((c) => c.replied || c.providerId === chosen.providerId);
   await Promise.allSettled(
-    job.companies.map(async (company) => {
+    toTell.map(async (company) => {
       const isChosen = company.providerId === chosen.providerId;
       const body = isChosen
         ? [
-            `We would like to book you for our ${name} in ${locationName}${
-              chosen.visit ? `: ${chosen.visit}` : ''
+            `We approve your estimate of ${formatMoney(chosen.priceCents!)} for our ${name} in ${locationName}${
+              chosen.visit ? `. Visit: ${chosen.visit}` : ''
             }.`,
             history.length ? `Repair history:\n${history.join('\n')}` : null,
             'If the price changes on site, please email us the new total before doing the work.',

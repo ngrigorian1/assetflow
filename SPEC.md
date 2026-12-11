@@ -321,6 +321,13 @@ This section was written by reading the canvas source (`design/App.canvas.html`,
 - `Approved` shows a staged sequence (about 0.9 s each): "Telling {Short} you chose them / Sent from {AssetFlow address}", "Thanking the other companies / So they know it is taken", "Adding the visit to the {Location} schedule / Maria S. will see it", "Sending the repair history / 3 past repairs attached". Then the booked state. On completion two notifications are created for both roles: "{Short} is booked for {short visit}" and "Your service brief is ready / One minute to read before {Short} arrives".
 - Logger Home card: "{Machine}: report open" with a line by stage: "Your manager has been told." / "Your manager is comparing prices." / "{Short} comes {when}." / "Fixed. Thank you for reporting it."
 - Repairs tab open row: "{Machine}", "{Location} · {Symptom}", and a line by stage: "Ready for quotes" (admin) or "Your manager has been told" (logger) / "Waiting for replies" or "{n} prices in. Lowest is ${price}." / "{Short} · {when}" / "Fixed · ${invoice}".
+- Who sees what: a logger can open `Job` (who was asked and who replied, never prices; rows are not tappable). `Compare prices` details, the emails, `Approved` and the service brief are the admin's.
+- Tapping a repair on Home or Repairs opens `Job` once it has been sent. Before that an admin goes to Request service and a logger to `Job`.
+- Demo replies arrive on their own only in demo mode and while the app stays open. The "Simulate reply" dev button delivers the next one for the most recently sent request; with none waiting it says "No reply to simulate / Send a request to Coolpoint, Brightline or ProChill first." Only Coolpoint, Brightline and ProChill ever reply.
+- A reply with no readable price shows "Replied. Read the email." and has no Approve button.
+- `Thread` groups the emails under each company's name.
+- If approving fails: "Couldn't approve. Try again." After the staged sequence the `Approved` header reads "Booked". Opened again later it shows the booked state straight away. The "Demo: skip to repair day" button and the invoice that follows arrive with M9.
+- The stub service brief tells the fan motor story only for a machine with that repair; other machines get general advice.
 
 ## 15.7 Invoice and cost (exact behavior)
 - A demo-only button on `Approved`, "Demo: skip to repair day", simulates the technician visit; after about 2 seconds an invoice email "arrives" (state `arrived`): notification "Invoice found from {Short} / Matched to Walk-in freezer · ${estimate + 35}" and a toast if that preference is on. Home shows an invoice card ("An invoice arrived by email / Review it and attach it to the freezer.").

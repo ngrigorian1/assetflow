@@ -71,10 +71,11 @@ Run once when a receipt, warranty page or invoice is added (not on demand). Retu
 - Invoices: store the attachment in storage, run `readInvoice`, create an `invoices` row linked to the machine and request, flag `over_by_cents` against the approved quote, create a notification ("Invoice found"), and show the `Invoice_Found` screen.
 - Always return 200 quickly (process asynchronously) to avoid retries; be idempotent by message id.
 - Unmatched email: store it in an "unmatched" inbox visible to the admin in Documents with "Which machine is this for?".
-- Stub: the dev buttons call the same internal functions with canned payloads from DEMO_DATA.md.
+- Stub (built in M8): `ingest-email` accepts `POST { requestId, from, text }` from a signed-in admin, finds the first dollar amount, and saves it with the database function `record_reply` (the email, the offer, the recipient status and the admin's notification, all or nothing; a second reply from the same company is ignored). M13 replaces the sign-in with signature verification, which means `record_reply` must then also accept the service role.
+- The "Simulate reply" button and the automatic demo replies call `record_reply` from the app with the canned emails from DEMO_DATA.md, so they work without the function.
 
 ### 4.3 Emails the app sends (all through `sendEmail`)
-1. Quote request for a repair (SPEC 6.5). 2. Quote request for scheduled upkeep (no steps paragraph). 3. "Ask {company} about the difference" (the question text from the Price Check screen and the invoice attached). 4. "Ask {company} if the part is covered" (Covered screen; attach the invoice and serial). 5. Replacement price request (Repair or replace). 6. Approval and booking confirmation to the chosen company ("We approve your estimate of ${price} for {when}"), and a polite decline to the others who replied (optional, off by default).
+1. Quote request for a repair (SPEC 6.5). 2. Quote request for scheduled upkeep (no steps paragraph). 3. "Ask {company} about the difference" (the question text from the Price Check screen and the invoice attached). 4. "Ask {company} if the part is covered" (Covered screen; attach the invoice and serial). 5. Replacement price request (Repair or replace). 6. Approval and booking confirmation to the chosen company ("We approve your estimate of ${price} ...", with the visit time and the repair history), and a polite thank-you to the others who replied. A failed email does not undo the booking.
 
 ## 5. Security and privacy rules for integrations
 - API keys only in Edge Function secrets. The app only ever calls our own functions, with the user's session token. Functions check the user's role and org before doing anything.
