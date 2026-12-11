@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { ErrorText } from '@/components/ErrorText';
@@ -35,7 +35,14 @@ export default function SignIn() {
   return (
     <Screen footer={<Text style={styles.tagline}>From breakdown to back in business.</Text>}>
       <View style={styles.body}>
-        <Text style={styles.brand}>AssetFlow</Text>
+        <Image
+          source={require('../assets/logo.png')}
+          accessibilityLabel="AssetFlow"
+          accessibilityRole="image"
+          accessible
+          resizeMode="contain"
+          style={styles.logo}
+        />
         <Text accessibilityRole="header" style={styles.title}>
           Log in
         </Text>
@@ -86,7 +93,8 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: space.sm, paddingTop: space.xl * 2, gap: space.lg },
-  brand: { ...type.display, color: colors.navy },
+  // 208 wide as in the design; the file is 630 x 151.
+  logo: { width: 208, height: undefined, aspectRatio: 630 / 151 },
   title: { ...type.display, color: colors.ink, marginTop: space.lg },
   help: { ...type.small, color: colors.slate500 },
   join: {

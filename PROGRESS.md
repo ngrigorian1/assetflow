@@ -42,7 +42,8 @@ Blockers: none yet
 
 Log (newest first):
 - 2026-12-10 M2 done: join function deployed; sign-in and join walked by hand on the simulator by the human. Fixed sign-out landing on Join (now a router test). 72 tests.
-- Next: M3 app shell, locations, team. Logo image still needed (`assets/logo.png`), Sign In shows the name as text.
+- Added the logo (`assets/logo.png`) to Sign In.
+- Next: M3 app shell, locations, team.
 - 2026-12-10 M2 built: Sign In, Join, session, route guard, `join` Edge Function; 70 unit and screen tests. Sign In and Join looked at on the simulator.
 - Not done: `join` function not deployed yet (`npm run deploy:functions`); the E2E boxes need a person to sign in on the simulator.
 - Next: finish M2 hand testing, then M3.

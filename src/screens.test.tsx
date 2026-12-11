@@ -44,8 +44,8 @@ beforeEach(() => jest.clearAllMocks());
 describe('Sign In', () => {
   it('has the wording from the spec', async () => {
     await show(<SignIn />);
+    expect(screen.getByLabelText('AssetFlow')).toBeTruthy();
     for (const text of [
-      'AssetFlow',
       "Admin accounts are set up by your business owner. Ask them if you can't log in.",
       'New to the team?',
       'I have an access code',

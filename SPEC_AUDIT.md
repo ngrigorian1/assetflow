@@ -25,7 +25,6 @@ Until answered, the spec is followed.
 
 | # | Needed by | Question |
 |---|---|---|
-| B5 | M2 | The Sign In logo image is not in the repo. Is there a file? |
 | B6 | M2 | No copy exists for sign-in and join errors. The app uses the wording in `AUTH_ERRORS` (`src/logic/auth.ts`); change it there if you want something else. |
 | B7 | M5 | SPEC 15.2 has "Add another photo (N left)" and "Cancel" on capture step 2. The canvas shows neither (only the four slots and "Read and continue"). |
 | B8 | M7 | SPEC 15.5 describes staged lists for "Finding companies" and "Writing the email". The canvas shows only a spinner with one cycling line, and it says "Adding what you tried" (SPEC 6.5: "Adding what you already tried"). |
