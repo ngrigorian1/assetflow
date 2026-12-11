@@ -308,7 +308,6 @@ function brief(input: Record<string, unknown>): Job | null {
   if (!request || typeof request !== 'object') return null;
   const titled = list(object({ title: text, detail: text }));
   return {
-    search: true,
     instructions: `You write a one-minute briefing for a restaurant manager before a repair technician arrives. ${RULES}
 Plain, short sentences. Never invent anything about the company's offer or the repair history: use only what you are given, and write "Not stated" when the offer says nothing.
 "agreed" restates the offer: visit time, estimate, parts, guarantee.
