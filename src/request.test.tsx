@@ -249,6 +249,17 @@ describe('Dispatch', () => {
     );
   });
 
+  it('lets a first-time admin send to companies found nearby', async () => {
+    jest.mocked(listProviders).mockResolvedValue([]);
+    mockParams = { id: 'r1', picked: '', nearby: '1' };
+    await show(<Dispatch />);
+    await write('Write the email to 3 companies');
+    expect(screen.queryByText('Companies you have used')).toBeNull();
+    await press('Send to 3 companies');
+    await waitFor(() => expect(sendRequest).toHaveBeenCalled());
+    expect(jest.mocked(sendRequest).mock.calls[0]![0].to).toHaveLength(3);
+  });
+
   it('sends the edited text to each company, then goes to Repairs', async () => {
     mockParams = twoSaved;
     await show(<Dispatch />);

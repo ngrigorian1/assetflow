@@ -217,9 +217,10 @@ export default function Dispatch() {
       }
       setSendingIndex(to.length);
       await wait(PACE.send);
-      await client.invalidateQueries();
       // The request's own page arrives with M8.
       router.dismissTo('/repairs');
+      // Not awaited: the lists refresh while the person is already looking at them.
+      void client.invalidateQueries({ queryKey: ['openReports'] });
     } catch {
       setError(NOTHING_SENT);
       setStep('review');
