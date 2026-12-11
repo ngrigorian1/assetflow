@@ -33,6 +33,7 @@ Decisions (add as made):
 - (2026-12-10) Visit times are relative to the demo date: ProChill "Today, 4 to 6 pm", Brightline "Tomorrow, morning", Coolpoint "Sat, afternoon"
 - (2026-12-10) Company job counts are computed from repair records (Arctic shows 2 past jobs)
 - (2026-12-10) Remove access copy uses "They'll ... their"
+- (2026-12-10) A removed person leaves "Your team" straight away; Undo is only in the pop-up (human's choice)
 - (2026-12-10) Sign-in uses a hidden address `{username}@login.assetflow.example`; usernames are unique across all organizations
 - (2026-12-10) `redeem_access_code` can only be run by the server; M2 reaches it through an Edge Function, so signed-out users are granted nothing
 - (2026-12-10) M3: "Tell me when" switches are saved on the phone, per person (no database table). Access codes are random and skip look-alike characters (0, O, 1, I, L)
