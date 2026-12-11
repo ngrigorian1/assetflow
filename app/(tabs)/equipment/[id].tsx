@@ -68,8 +68,6 @@ function Details({ machine, from }: { machine: Machine; from: number | null }) {
   const spent = repairTotal(machine.repairs);
   const question = isAdmin ? coverageQuestion(machine.coverage, machine.repairs, today()) : null;
   const company = machine.repairs.find((r) => r.id === question?.repairId)?.company;
-  const later = (milestone: string) => () =>
-    toast({ title: 'Not connected yet', sub: `Arrives in ${milestone}.` });
 
   async function ask() {
     if (!question || !company || busy) return;
@@ -139,11 +137,11 @@ function Details({ machine, from }: { machine: Machine; from: number | null }) {
           onPress={() => router.push(`/log-repair/${machine.id}`)}
           divided
         />
-        {isAdmin ? (
+        {isAdmin && machine.replacementCents ? (
           <Row
             title="Repair or replace?"
             sub={repairOrReplaceChip(spent)}
-            onPress={later('M12')}
+            onPress={() => router.push(`/replace/${machine.id}`)}
             divided
           />
         ) : null}

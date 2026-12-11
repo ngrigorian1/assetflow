@@ -12,6 +12,7 @@ import { ToastProvider } from '@/state/ToastProvider';
 import Detail from '../app/(tabs)/equipment/[id]';
 import List from '../app/(tabs)/equipment/index';
 import Documents from '../app/documents/[id]';
+import Replace from '../app/replace/[id]';
 
 const admin: Profile = {
   id: 'u-dana',
@@ -60,6 +61,11 @@ jest.mock('@/data/equipment', () => ({
   getInvoiceNumber: jest.fn(async () => '4471'),
   getBusinessName: jest.fn(async () => 'Maple Grill'),
   emailCompany: jest.fn(async () => {}),
+  getBookedEstimate: jest.fn(async () => null),
+}));
+jest.mock('@/data/jobs', () => ({ getJob: jest.fn() }));
+jest.mock('@/data/team', () => ({
+  getAssetFlowEmail: jest.fn(async () => 'maplegrill@jobs.assetflow.example'),
 }));
 
 const arctic = { id: 'arctic', name: 'Arctic Service Co.', email: 'service@arctic.example' };
@@ -83,6 +89,8 @@ const freezer: Machine = {
   area: 'back kitchen',
   locationName: 'Burbank',
   priceCents: 130000,
+  replacementCents: 240000,
+  nextRepairCents: 40000,
   repairs: [
     repair('gasket', 'Door gasket replaced', '2026-10-03', 14000),
     {
@@ -288,6 +296,18 @@ describe('the freezer page', () => {
     });
   });
 
+  it('opens Repair or replace, and hides it for a machine with no replacement price', async () => {
+    await show(<Detail />);
+    await waitFor(() => expect(screen.getByText('Repair or replace?')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Repair or replace?'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/replace/freezer');
+
+    jest.mocked(getMachine).mockResolvedValue({ ...freezer, replacementCents: null });
+    await show(<Detail />);
+    await waitFor(() => expect(screen.getByText('Log a repair')).toBeTruthy());
+    expect(screen.queryByText('Repair or replace?')).toBeNull();
+  });
+
   it('hides the admin parts from a logger', async () => {
     mockProfile = { ...james, locationId: 'bur', locationName: 'Burbank' };
     await show(<Detail />);
@@ -304,4 +324,47 @@ it('lists the documents with dates and amounts', async () => {
   expect(screen.getByText('Mar 14, 2024 · warranty details')).toBeTruthy();
   expect(screen.getByText('Added Mar 14, 2024')).toBeTruthy();
   expect(screen.getByText('$1,300')).toBeTruthy();
+});
+
+describe('Repair or replace', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockProfile = admin;
+    jest.mocked(getMachine).mockResolvedValue(freezer);
+  });
+
+  it('shows the admin the numbers', async () => {
+    await show(<Replace />);
+    await waitFor(() => expect(screen.getByText('One more big repair tips it')).toBeTruthy());
+    expect(screen.getByText('$2,400')).toBeTruthy();
+    expect(screen.getByText('$1,200')).toBeTruthy();
+    expect(screen.getAllByText(/\$1,140/).length).toBeGreaterThan(0);
+    expect(screen.getByText('$1,540')).toBeTruthy();
+    expect(screen.getByText('$1,200 is half of a new one')).toBeTruthy();
+  });
+
+  it('asks each company that has worked on it for a price', async () => {
+    await show(<Replace />);
+    await waitFor(() =>
+      expect(screen.getByText('Ask providers for replacement prices')).toBeTruthy(),
+    );
+    await fireEvent.press(screen.getByText('Ask providers for replacement prices'));
+    await waitFor(() => expect(mockRouter.push).toHaveBeenCalled());
+    expect(emailCompany).toHaveBeenCalledTimes(1);
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/sent',
+      params: {
+        kind: 'replace',
+        question: 'Price to supply and install a new walk-in freezer, same size as the WF-2200',
+        from: 'maplegrill@jobs.assetflow.example',
+      },
+    });
+  });
+
+  it('shows a logger nothing', async () => {
+    mockProfile = { ...james, locationId: 'bur', locationName: 'Burbank' };
+    await show(<Replace />);
+    expect(screen.queryByText('Repair or replace?')).toBeNull();
+    expect(screen.queryByText(/\$/)).toBeNull();
+  });
 });
