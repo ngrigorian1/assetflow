@@ -8,9 +8,9 @@ import { Toast } from '@/components/Toast';
 import { canUseDevTools } from '@/logic/devTools';
 
 const ACTIONS = [
-  { label: 'Simulate reply', arrives: 'Connected in M8.' },
-  { label: 'Simulate invoice email', arrives: 'Connected in M9.' },
-  { label: 'Reset demo data', arrives: 'Connected in M1.' },
+  { label: 'Simulate reply', arrives: 'Arrives in M8.' },
+  { label: 'Simulate invoice email', arrives: 'Arrives in M9.' },
+  { label: 'Reset demo data', arrives: 'Arrives in M1.' },
 ];
 
 export default function DevTools() {
