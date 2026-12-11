@@ -71,7 +71,7 @@ export const upkeepJobSchema = z.object({
   covered: z.boolean().optional(),
 });
 export type UpkeepJob = z.infer<typeof upkeepJobSchema>;
-export const upkeepJobsSchema = z.array(upkeepJobSchema).max(8);
+export const upkeepJobsSchema = z.array(upkeepJobSchema).max(3);
 
 // 3.3 proposeThingsToTry
 export const tryItemSchema = z.object({ title: z.string(), sub: z.string() });
