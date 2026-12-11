@@ -4,27 +4,45 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { READ_STAGES, type ReadProgress } from '@/integrations/types';
-import { barGlide, readingTitle } from '@/logic/capture';
+import { BAR_WAIT_AT, barPercent, barStage, readingTitle } from '@/logic/capture';
 import { colors, space, type } from '@/theme/tokens';
 
 /** Full screen while the photos are read: a bar that fills, and the three stages. */
 export function Reading({ count, progress }: { count: number; progress: ReadProgress }) {
-  const current = READ_STAGES.indexOf(progress.stage);
   const [filled] = useState(() => new Animated.Value(0));
+  const [shown, setShown] = useState(0);
+  const [started] = useState(() => Date.now());
+  const done = progress.percent === 100;
 
+  // Creep forward a little every moment, so the bar never jumps or waits in the middle.
   useEffect(() => {
-    const { to, ms } = barGlide(progress.percent);
-    const glide = Animated.timing(filled, {
-      toValue: to,
-      duration: ms,
-      easing: Easing.linear,
+    if (done) return;
+    const tick = setInterval(() => {
+      const next = Math.max(
+        barPercent(Date.now() - started),
+        Math.min(progress.percent, BAR_WAIT_AT),
+      );
+      filled.setValue(next);
+      setShown(next);
+    }, 50);
+    return () => clearInterval(tick);
+  }, [done, filled, progress.percent, started]);
+
+  // Finished: close the last gap quickly.
+  useEffect(() => {
+    if (!done) return;
+    const close = Animated.timing(filled, {
+      toValue: 100,
+      duration: 300,
+      easing: Easing.out(Easing.quad),
       // Width cannot be animated by the native driver.
       useNativeDriver: false,
     });
-    glide.start();
-    return () => glide.stop();
-  }, [filled, progress.percent]);
+    close.start();
+    return () => close.stop();
+  }, [done, filled]);
 
+  const current = Math.max(READ_STAGES.indexOf(progress.stage), barStage(done ? 100 : shown));
   const width = filled.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
   return (
     <SafeAreaView style={styles.screen}>

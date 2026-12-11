@@ -1,7 +1,9 @@
 import {
   addAnotherLabel,
   addToSlots,
-  barGlide,
+  BAR_WAIT_AT,
+  barPercent,
+  barStage,
   canRead,
   emptySlots,
   nameplateHint,
@@ -46,10 +48,26 @@ it('labels the boxes and the button', () => {
   expect(addAnotherLabel(addToSlots(slots, 1, [pdf, pdf, pdf]))).toBe('4 of 4 photos added');
 });
 
-it('keeps the loading bar moving between steps without finishing early', () => {
-  expect(barGlide(10)).toEqual({ to: 45, ms: 1100 });
-  expect(barGlide(75)).toEqual({ to: 95, ms: 1100 });
-  expect(barGlide(100)).toEqual({ to: 100, ms: 250 });
+it('fills the loading bar smoothly, slowing down and waiting near the end', () => {
+  const at = (s: number) => barPercent(s * 1000);
+  expect(at(0)).toBe(0);
+  // Always rising, never choppy: each second adds a little less than the one before.
+  let step = Infinity;
+  for (let s = 1; s < 60; s++) {
+    const gain = at(s) - at(s - 1);
+    expect(gain).toBeGreaterThan(0);
+    expect(gain).toBeLessThan(step);
+    step = gain;
+  }
+  expect(at(5)).toBeGreaterThan(40);
+  expect(at(5)).toBeLessThan(60);
+  // Even after a minute it waits just short of the end.
+  expect(at(60)).toBeLessThan(BAR_WAIT_AT);
+  expect(at(60)).toBeGreaterThan(90);
+});
+
+it('highlights the staged texts as the bar fills', () => {
+  expect([0, 29, 30, 64, 65, 92].map(barStage)).toEqual([0, 0, 1, 1, 2, 2]);
 });
 
 describe('nameplateHint', () => {
