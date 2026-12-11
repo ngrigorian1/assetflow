@@ -12,7 +12,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M1 Database, security, seed | done (2026-12-10) |
 | M2 Accounts, roles, sign-in, join code | done (2026-12-10) |
 | M3 App shell, locations, team | done (2026-12-11) |
-| M4 Equipment list, detail, documents, coverage | walked as dana; maria walk-through left |
+| M4 Equipment list, detail, documents, coverage | done (2026-12-11), except one E2E that needs M9 |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
 | M6 Report a problem, things to try, handoff | not started |
 | M7 Request service, providers, dispatch (email stub) | not started |
@@ -47,11 +47,12 @@ Decisions (add as made):
 - (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
 - (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
-Blockers: none yet
+Blockers: none. (M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9.)
 
 Log (newest first):
+- 2026-12-11 M4 walked as maria too (Burbank only, no admin items) and merged. Next is M5. The one unticked M4 box (4th coverage row after attaching the demo invoice) can only be done in M9; close it there, it does not hold up M5.
 - 2026-12-11 M4 built on branch `m4-equipment`: equipment list, machine page, Documents, "Ask Arctic" with the Sent screen. `npm run check` (122) and `npm run test:db` pass; new migration `under_contract` is applied and demo data reloaded.
-- 2026-12-11 Walked on the simulator as dana: list, Pasadena empty state, freezer page, Documents (receipt now listed before the manual), Ask Arctic and Sent. Next: walk as maria, then merge. The "4th coverage row after attaching the demo invoice" part of one E2E needs M9.
+- 2026-12-11 Walked on the simulator as dana: list, Pasadena empty state, freezer page, Documents (receipt now listed before the manual), Ask Arctic and Sent. The "4th coverage row after attaching the demo invoice" part of one E2E needs M9.
 - 2026-12-11 M3 done: the human walked the new-logger and removed-access flows on the simulator and confirmed they work.
 - Next: M4 equipment list, detail, documents, coverage.
 - 2026-12-10 M3: walked on the simulator as dana: Glendale vs All locations on every tab, Add a location button rules; the human added a location and joined new loggers. Left to confirm by a person (needs passwords): new logger sees only their location and no Team controls; a removed logger cannot sign in.
@@ -171,7 +172,7 @@ Tests:
 - [ ] E2E: the freezer card shows the 3 rows from SPEC 5.4 in order; after attaching the demo invoice a 4th row appears on top; no button named "Is this covered?" exists anywhere
 - [x] UNIT: money formatting (`$1,140`, `$415`)
 - [x] E2E: open freezer detail, see the three repairs in date order with the right amounts, "Parts covered until Dec 20"
-- [ ] E2E: maria sees Burbank list only; empty state text shows for a location with no equipment
+- [x] E2E: maria sees Burbank list only; empty state text shows for a location with no equipment
 - [x] E2E: "Ask Arctic Service Co." creates a stubbed outgoing message and shows `Sent`
 Done when: the seeded freezer detail matches SPEC 5.3 and 10 exactly.
 
