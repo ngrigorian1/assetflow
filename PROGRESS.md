@@ -33,7 +33,7 @@ Decisions (add as made):
 - (2026-12-11) The only AI model is `gpt-6-luna`, fixed in code. 30 AI calls per person per hour. The email domain and all keys stay out of the public repo
 - (2026-12-11) The AI proposes at most 3 upkeep jobs (was 8). M13 also covers the live service brief, nearby companies and coverage reading; the human approved what each one sends and returns (INTEGRATIONS 3.6 to 3.8)
 - (2026-12-11) The human redesigned Repairs: an "Open / Done" switch, with a progress bar on each open repair
-- (2026-12-11) Equipment photo reader may now name a brand from the machine's look ("Looks like a Hoshizaki ice machine", low confidence) when no label is readable. Model and serial are still never guessed; the confirm screen hints to retake a nameplate close-up when neither was read.
+- (2026-12-11) Equipment photo reader now uses web search to work out the brand and a likely model from what it sees ("Likely Indigo NXT series", low confidence, shown as "Check this"). Serial is never guessed; the confirm screen hints to retake a nameplate close-up unless an exact model and serial were read.
 - (2026-12-11) Company flow (pick screen): removed the big bottom "Back" button; the top-left arrow is the only back control.
 - (2026-12-11) M12: "Repair or replace?" only shows on machines with a stored replacement price (the demo freezer). Replacement prices are asked of the companies that have worked on the machine
 - (2026-12-11) The human removed the "Lowest price" / "Soonest visit" sort buttons on Compare prices. Finished repairs no longer show under "Open" in Repairs

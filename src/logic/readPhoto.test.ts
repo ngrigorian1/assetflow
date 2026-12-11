@@ -63,6 +63,18 @@ it('returns equipment in the shape the app expects, dropping bad values', async 
   expect(read).toMatchObject({ name: 'Mixer', purchasedOn: null, priceCents: null });
 });
 
+it('may search the web to work out a model that is not printed in the photos', async () => {
+  const fake = model({
+    machines: [
+      { ...blank, name: 'Manitowoc Indigo NXT ice machine', model: 'Likely Indigo NXT series' },
+    ],
+  });
+  const result = await handleRead(requests.equipment, fake);
+  expect(fake.ask.mock.calls[0]![0].tools).toEqual([{ type: 'web_search' }]);
+  expect(JSON.stringify(fake.ask.mock.calls[0]![0])).toContain('Likely');
+  expect(equipmentReadsSchema.parse(result.body)[0]).toMatchObject({ serial: null });
+});
+
 it('keeps at most 3 upkeep jobs', async () => {
   const job = {
     title: 'Clean it',

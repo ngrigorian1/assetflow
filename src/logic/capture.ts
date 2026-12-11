@@ -45,8 +45,9 @@ export function nameplateHint(draft: {
   model: string | null;
   serial: string | null;
 }): string | null {
-  if (draft.model || draft.serial) return null;
-  return 'We could not read a model or serial number. For those, retake with a close-up of the nameplate sticker, or type them in below.';
+  const exactModel = draft.model !== null && draft.model !== '' && !/^likely\b/i.test(draft.model);
+  if (exactModel && draft.serial) return null;
+  return 'We could not read the exact model or serial number. For those, retake with a close-up of the nameplate sticker, or type them in below.';
 }
 
 export const readingTitle = (count: number) =>

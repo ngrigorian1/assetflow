@@ -65,6 +65,7 @@ export const live: Integrations = {
       'read-photo',
       { task: 'equipment', files: await Promise.all(files.map(contents)) },
       equipmentReadsSchema,
+      SEARCH_TIMEOUT_MS,
     );
     onProgress?.({ percent: 100, stage: READ_STAGES[2] });
     return result;
