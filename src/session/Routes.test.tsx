@@ -31,6 +31,7 @@ const app = {
   '(tabs)/index': page('Home screen'),
   team: page('Team screen'),
   'add-location': page('Add location screen'),
+  'add-equipment': page('Add equipment screen'),
   'documents/[id]': page('Documents screen'),
   sent: page('Sent screen'),
   'dev-tools': page('Dev tools screen'),

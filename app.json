@@ -14,6 +14,19 @@
     "android": {
       "package": "app.assetflow.mobile"
     },
-    "plugins": ["expo-router", "expo-status-bar", "expo-font", "expo-splash-screen"]
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      "expo-splash-screen",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AssetFlow uses the photos you pick to read a machine's label or receipt.",
+          "cameraPermission": "AssetFlow uses the camera to photograph a machine's label or receipt.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
