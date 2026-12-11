@@ -19,7 +19,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M8 Job, offers, thread, approve, brief | done (2026-12-11), except walking the logger E2E on a phone |
 | M9 Invoices, price check, repair history, reviews | done (2026-12-11) |
 | M10 Upkeep engine, Schedule, technician flow | done (2026-12-11), except walking "booked" after approval |
-| M11 Home, notifications | done (2026-12-11), except walking the admin Home on a simulator |
+| M11 Home, notifications | done (2026-12-11) |
 | M12 Repair vs replace | not started |
 | M13 Real integrations (photo reader, Resend) | not started |
 | M14 Demo hardening and release build | not started |
@@ -67,6 +67,7 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". To get back to an unapproved upkeep request, tap its "Finding a technician" row. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M11 walked as dana: Home list and finished repairs, two simulated replies (pop-up seen, Home rows showed the new prices), notifications list, opening a reply landed on Compare prices. Tapping the pop-up itself is covered by a screen test only.
 - 2026-12-11 M11 built: new Home (one "needs you" list), notifications screen, bell badge, pop-ups. No database changes. `npm run check` and `npm run test:db` pass.
 - 2026-12-11 M11 walked on the simulator as maria (Home, bell, opening a notification, Repairs). The admin Home and a pop-up are covered by screen tests only. Next: M12.
 - 2026-12-11 M9 built: invoice email (demo), price check, logging paper invoices, visit reviews, past companies. Migration `20261211000600` applied. `npm run check` and `npm run test:db` pass. Next: M11.
