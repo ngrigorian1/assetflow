@@ -182,7 +182,7 @@ function AfterVisit({ job }: { job: Job }) {
     setComing(true);
     // The email takes a moment, and still arrives if this screen has been left.
     setTimeout(() => {
-      invoiceArrives({ userId: profile.id, client, toast, open }, job.requestId!).catch(() => {
+      invoiceArrives(client, job.requestId!).catch(() => {
         setComing(false);
         toast({ title: AUTH_ERRORS.offline });
       });

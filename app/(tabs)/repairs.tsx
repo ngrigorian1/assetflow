@@ -45,11 +45,11 @@ export default function Repairs() {
       }
       footer={<Button label="Report a problem" onPress={() => router.push('/report-problem')} />}
     >
-      <InvoiceAlerts place="repairs" />
+      <InvoiceAlerts />
       <Text accessibilityRole="header" style={styles.heading}>
         Open
       </Text>
-      <OpenReports place="repairs" />
+      <OpenReports />
       <Text accessibilityRole="header" style={styles.heading}>
         Done
       </Text>
