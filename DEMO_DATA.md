@@ -14,7 +14,7 @@ The database tests and the stubs still use the older, bigger data set from the d
 | Machine | Location | State |
 |---|---|---|
 | Ice machine, Hoshizaki KM-515MAJ | Burbank | Healthy. One past repair, warranty items on file. **Reported live in the demo ("not making ice")** |
-| Walk-in cooler, True TWT-48 | Burbank | Open repair, running warm, waiting for quotes. Two past repairs ($1,040); new one about $2,400 ("Repair or replace") |
+| Walk-in cooler, True TWT-48 | Burbank | Nothing open, so a repair can be reported live. Two past repairs ($1,040); new one about $2,400 ("Repair or replace") |
 | Stand mixer, Hobart HL200 | Burbank | Nothing open |
 | Fryer, Pitco SG14 | Glendale | Booked: Brightline, tomorrow 9 to 11 am, $240. Service brief ready |
 | Dishwasher, Hobart LXeR | Glendale | Fixed Dec 7 by Arctic ($275). Waiting to be reviewed |
@@ -22,10 +22,9 @@ The database tests and the stubs still use the older, bigger data set from the d
 ## Companies
 Only two: Arctic Service Co. (the usual) and Brightline Kitchen Repair. Their `.example` addresses can never receive email. Other companies appear only when the app searches the web.
 
-## Home for Dana ("Needs you", 3)
-1. Walk-in cooler is running warm
-2. How was Arctic?
-3. Your service brief is ready
+## Home for Dana ("Needs you", 2)
+1. How was Arctic?
+2. Your service brief is ready
 
 Nothing is overdue.
 
