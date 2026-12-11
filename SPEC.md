@@ -177,7 +177,7 @@ Prototype task set (use as seed): Clean condenser coils (every 3 months, Maria S
 - Row layout: left tile; middle title and a short grey sub (equipment · location, who); right date plus a status line, and a ⋮ "More options" button.
   - Left tile: an amber "!" tile for the SOONEST unbooked, uncovered technician occurrence of a task; an empty circle (aria-label "Mark done") for jobs the user can complete; a calendar icon otherwise.
   - Right: date, plus "N days late" (red) when overdue, or "In N days" (amber) only on the flagged technician row when it is within 3 days. Other rows show just the date.
-  - A technician occurrence the admin is currently getting quotes for reads "Finding a technician" and is not flagged.
+  - A technician occurrence the admin is currently getting quotes for reads "Finding a technician" and is not flagged. Tapping it opens that request (`Job`) again, to see the replies and approve one; its sub line is teal to show it can be tapped.
   - ⋮ opens a single line: "Find a technician" and "Skip this time" (flagged rows), "Remove task" (admin only).
 - Mark done: allowed for non-technician jobs that are due within 30 days (or overdue). Admin can mark any such job; a logger only their own. A toast says "Marked done" and the next repeat takes its place. Jobs further out cannot be marked done.
 - Covered jobs (e.g. Coolpoint agreement) are tagged "Covered by Coolpoint agreement" and are never flagged. Do not create a separate card for the agreement.

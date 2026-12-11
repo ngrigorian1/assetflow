@@ -201,6 +201,22 @@ describe('Schedule', () => {
     expect(screen.queryByText('Skip this time')).toBeNull();
   });
 
+  it('opens the request again from a job that is finding a technician', async () => {
+    seed({ ...gas, finding: true, requestId: 'req-gas' });
+    await show(<Schedule />);
+    await see('Fryer · Glendale · Finding a technician');
+    await fireEvent.press(screen.getByText('Gas line safety check'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/job/req-gas');
+  });
+
+  it('does not open anything from other jobs', async () => {
+    seed(gasket);
+    await show(<Schedule />);
+    await waitFor(() => expect(screen.getAllByText('Check door gasket')).toHaveLength(2));
+    await fireEvent.press(screen.getAllByText('Check door gasket')[0]!);
+    expect(mockRouter.push).not.toHaveBeenCalled();
+  });
+
   it('shows a booked repair visit', async () => {
     jest.mocked(getSchedule).mockResolvedValue({
       tasks: [],
