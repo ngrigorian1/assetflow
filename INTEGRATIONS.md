@@ -72,6 +72,7 @@ Run once when a receipt, warranty page or invoice is added (not on demand). Retu
 - Always return 200 quickly (process asynchronously) to avoid retries; be idempotent by message id.
 - Unmatched email: store it in an "unmatched" inbox visible to the admin in Documents with "Which machine is this for?".
 - Stub (built in M8): `ingest-email` accepts `POST { requestId, from, text }` from a signed-in admin, finds the first dollar amount, and saves it with the database function `record_reply` (the email, the offer, the recipient status and the admin's notification, all or nothing; a second reply from the same company is ignored). M13 replaces the sign-in with signature verification, which means `record_reply` must then also accept the service role.
+- Invoice stub (built in M9): "Simulate invoice email" (Dev tools) and "Demo: skip to repair day" call the database function `receive_invoice` from the app with a canned invoice (#2231, $35 over the approved estimate). `accept_invoice` then files the repair. M13 must call `receive_invoice` from the function, so it too will need to accept the service role.
 - The "Simulate reply" button and the automatic demo replies call `record_reply` from the app with the canned emails from DEMO_DATA.md, so they work without the function.
 
 ### 4.3 Emails the app sends (all through `sendEmail`)

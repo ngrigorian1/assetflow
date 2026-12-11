@@ -4,21 +4,21 @@ import { useState } from 'react';
 
 import { Button } from '@/components/Button';
 import { Header } from '@/components/Header';
+import { invoiceArrives } from '@/components/invoice/arrival';
 import { Screen } from '@/components/Screen';
 import { Toast } from '@/components/Toast';
 import { simulateNextReply } from '@/data/replies';
 import { canUseDevTools } from '@/logic/devTools';
 import { useProfile } from '@/session/SessionProvider';
+import { useToast } from '@/state/ToastProvider';
 
-const ACTIONS = [
-  { label: 'Simulate invoice email', arrives: 'Arrives in M9.' },
-  { label: 'Reset demo data', arrives: 'Arrives in M14.' },
-];
+const ACTIONS = [{ label: 'Reset demo data', arrives: 'Arrives in M14.' }];
 
 export default function DevTools() {
   const router = useRouter();
   const client = useQueryClient();
-  const { role } = useProfile();
+  const { role, id: userId } = useProfile();
+  const toast = useToast();
   const [note, setNote] = useState<{ title: string; sub: string } | null>(null);
 
   if (!canUseDevTools(process.env.EXPO_PUBLIC_DEMO, role)) return <Redirect href="/" />;
@@ -38,6 +38,25 @@ export default function DevTools() {
     }
   }
 
+  async function simulateInvoiceEmail() {
+    try {
+      const arrived = await invoiceArrives({
+        userId,
+        client,
+        toast,
+        open: (id) => router.push(`/invoice/${id}`),
+      });
+      setNote(
+        arrived ?? {
+          title: 'No invoice to simulate',
+          sub: 'Approve a price on a repair first.',
+        },
+      );
+    } catch {
+      setNote({ title: "Couldn't simulate an invoice", sub: 'Try again.' });
+    }
+  }
+
   return (
     <Screen
       header={
@@ -49,6 +68,7 @@ export default function DevTools() {
       footer={note ? <Toast {...note} onPress={() => setNote(null)} /> : undefined}
     >
       <Button label="Simulate reply" variant="secondary" onPress={simulateReply} />
+      <Button label="Simulate invoice email" variant="secondary" onPress={simulateInvoiceEmail} />
       {ACTIONS.map((action) => (
         <Button
           key={action.label}

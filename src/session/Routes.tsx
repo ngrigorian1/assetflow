@@ -47,6 +47,11 @@ export function Routes() {
         <Stack.Screen name="approved/[id]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="brief/[id]" />
         <Stack.Screen name="upkeep" />
+        <Stack.Screen name="invoice/[id]" />
+        <Stack.Screen name="price-check/[id]" />
+        <Stack.Screen name="log-repair/[id]" />
+        <Stack.Screen name="review/[id]" />
+        <Stack.Screen name="past-companies" />
         <Stack.Screen name="dev-tools" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'} redirectTo="/">

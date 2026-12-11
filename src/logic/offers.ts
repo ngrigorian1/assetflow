@@ -127,12 +127,10 @@ export const offersSubtitle = (replies: number, sort: Sort) =>
 
 export const REPAIR_STEPS = ['Reported', 'Quotes', 'Booked', 'Fixed'] as const;
 
-/** 1 reported, 2 request sent, 3 approved, 4 invoice attached. */
+/** 1 reported, 2 request sent, 3 approved (even once the invoice is in), 4 invoice attached. */
 export function repairStage(requestStatus: string | null): 1 | 2 | 3 | 4 {
   if (requestStatus === 'sent' || requestStatus === 'replied') return 2;
-  if (requestStatus === 'approved') return 3;
-  if (requestStatus === 'invoiced' || requestStatus === 'fixed' || requestStatus === 'closed') {
-    return 4;
-  }
+  if (requestStatus === 'approved' || requestStatus === 'invoiced') return 3;
+  if (requestStatus === 'fixed' || requestStatus === 'closed') return 4;
   return 1;
 }

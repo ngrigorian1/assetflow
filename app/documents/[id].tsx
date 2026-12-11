@@ -14,7 +14,7 @@ import { colors, radius, space, type } from '@/theme/tokens';
 
 export default function Documents() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const query = useMachine(id);
 
   return (
@@ -32,22 +32,30 @@ export default function Documents() {
           machine && machine.documents.length > 0 ? (
             <Card>
               {machine.documents.map((doc, index) => (
-                <Row
+                <View
                   key={doc.id}
-                  title={doc.title}
-                  sub={documentLine(doc) || undefined}
-                  left={
-                    <View style={styles.tile}>
-                      <FileText size={20} color={colors.navy} />
-                    </View>
+                  style={
+                    fresh && doc.id === machine.documents.find((d) => d.kind === 'invoice')?.id
+                      ? styles.fresh
+                      : null
                   }
-                  right={
-                    doc.amountCents !== null ? (
-                      <Text style={styles.amount}>{formatMoney(doc.amountCents)}</Text>
-                    ) : null
-                  }
-                  divided={index > 0}
-                />
+                >
+                  <Row
+                    title={doc.title}
+                    sub={documentLine(doc) || undefined}
+                    left={
+                      <View style={styles.tile}>
+                        <FileText size={20} color={colors.navy} />
+                      </View>
+                    }
+                    right={
+                      doc.amountCents !== null ? (
+                        <Text style={styles.amount}>{formatMoney(doc.amountCents)}</Text>
+                      ) : null
+                    }
+                    divided={index > 0}
+                  />
+                </View>
               ))}
             </Card>
           ) : null
@@ -62,6 +70,7 @@ export default function Documents() {
 }
 
 const styles = StyleSheet.create({
+  fresh: { backgroundColor: colors.mint100 },
   tile: {
     width: 40,
     height: 40,

@@ -1,5 +1,6 @@
-// "Sent": confirms something went out. `kind=mgr` is a logger's report reaching the
-// manager; without a kind it is an email to a company. More kinds arrive later.
+// "Sent": confirms something went out (SPEC 15.8). `kind=mgr` is a logger's report reaching
+// the manager, `diff` and `price` are questions about an invoice, and without a kind it is a
+// question about a machine's coverage.
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
@@ -25,7 +26,34 @@ type Params = {
 
 export default function Sent() {
   const params = useLocalSearchParams<Params>();
-  return params.kind === 'mgr' ? <ToManager reportId={params.report} /> : <ToCompany {...params} />;
+  if (params.kind === 'mgr') return <ToManager reportId={params.report} />;
+  if (params.kind === 'diff' || params.kind === 'price') return <AboutInvoice {...params} />;
+  return <ToCompany {...params} />;
+}
+
+function AboutInvoice({ kind, company, question, attached }: Params) {
+  const router = useRouter();
+  const price = kind === 'price';
+  const back = () => (!price && router.canGoBack() ? router.back() : router.dismissTo('/repairs'));
+  return (
+    <Screen
+      header={<Header title="" onBack={back} />}
+      footer={<Button label={price ? 'Back to Repairs' : 'Back to the invoice'} onPress={back} />}
+    >
+      <Message
+        title={price ? `Sent to ${company}` : `Asked ${company} about the difference`}
+        line={
+          price
+            ? "They'll reply by email. You'll see their answer in Repairs."
+            : 'They reply by email. Their answer shows up on this invoice.'
+        }
+        rows={[
+          ['Question', question],
+          ['Attached', attached],
+        ]}
+      />
+    </Screen>
+  );
 }
 
 function ToCompany({ company, question, attached, noun }: Params) {

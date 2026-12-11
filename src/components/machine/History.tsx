@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { partsTag, repairLine, type Repair } from '@/logic/equipment';
+import { estimateTag, partsTag, repairLine, type Repair } from '@/logic/equipment';
 import { formatMoney } from '@/logic/money';
 import { today } from '@/logic/today';
 import { colors, radius, space, type } from '@/theme/tokens';
@@ -13,7 +13,7 @@ export function History({ repairs }: { repairs: Repair[] }) {
         Service history
       </Text>
       {repairs.map((repair, index) => {
-        const tag = partsTag(repair, today());
+        const tags = [estimateTag(repair), partsTag(repair, today())].filter(Boolean);
         return (
           <View key={repair.id} style={styles.entry}>
             <View style={styles.rail}>
@@ -26,7 +26,11 @@ export function History({ repairs }: { repairs: Repair[] }) {
                 <Text style={styles.amount}>{formatMoney(repair.totalCents)}</Text>
               </View>
               <Text style={styles.sub}>{repairLine(repair)}</Text>
-              {tag ? <Text style={styles.tag}>{tag}</Text> : null}
+              {tags.map((tag) => (
+                <Text key={tag} style={styles.tag}>
+                  {tag}
+                </Text>
+              ))}
             </View>
           </View>
         );

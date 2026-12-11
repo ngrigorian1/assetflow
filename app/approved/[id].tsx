@@ -1,5 +1,5 @@
 // "Approved": telling everyone, then what was booked (SPEC 6.7, 15.6).
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronRight, FileText } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
+import { invoiceArrives } from '@/components/invoice/arrival';
 import { RepairSteps } from '@/components/job/RepairSteps';
 import { useJob } from '@/components/job/useJob';
 import { QueryState } from '@/components/QueryState';
@@ -15,11 +16,14 @@ import { StagedList } from '@/components/request/StagedList';
 import { Screen } from '@/components/Screen';
 import type { Job } from '@/data/jobs';
 import { getLocationManager } from '@/data/addEquipment';
+import { getInvoiceIdFor } from '@/data/invoices';
 import { getAssetFlowEmail } from '@/data/team';
+import { AUTH_ERRORS } from '@/logic/auth';
 import { formatMoney } from '@/logic/money';
 import { repairStage, shortName, type Offer } from '@/logic/offers';
 import { PACE } from '@/logic/pace';
 import { useProfile } from '@/session/SessionProvider';
+import { useToast } from '@/state/ToastProvider';
 import { colors, space, target, type } from '@/theme/tokens';
 
 const STAGES = 4;
@@ -148,7 +152,54 @@ function Booked({ job, offer }: { job: Job; offer: Offer }) {
         </Pressable>
       </Card>
       <Text style={styles.note}>We flag it if the final invoice is higher than the estimate.</Text>
+      <AfterVisit job={job} />
+    </>
+  );
+}
+
+/** Waiting for the invoice, or the way to it once it has arrived. */
+function AfterVisit({ job }: { job: Job }) {
+  const router = useRouter();
+  const client = useQueryClient();
+  const toast = useToast();
+  const profile = useProfile();
+  const [coming, setComing] = useState(false);
+  const arrived = job.status !== 'approved';
+  const invoice = useQuery({
+    queryKey: ['invoiceFor', profile.id, job.requestId],
+    enabled: arrived,
+    queryFn: () => getInvoiceIdFor(job.requestId!),
+  });
+  const open = (id: string) => router.push(`/invoice/${id}`);
+
+  if (arrived) {
+    return invoice.data ? (
+      <Button label="Review the invoice" variant="secondary" onPress={() => open(invoice.data!)} />
+    ) : null;
+  }
+
+  function skip() {
+    setComing(true);
+    // The email takes a moment, and still arrives if this screen has been left.
+    setTimeout(() => {
+      invoiceArrives({ userId: profile.id, client, toast, open }, job.requestId!).catch(() => {
+        setComing(false);
+        toast({ title: AUTH_ERRORS.offline });
+      });
+    }, PACE.visit);
+  }
+
+  return (
+    <>
       <Text style={styles.waiting}>Waiting for the invoice email</Text>
+      {process.env.EXPO_PUBLIC_DEMO === '1' ? (
+        <Button
+          label="Demo: skip to repair day"
+          variant="secondary"
+          disabled={coming}
+          onPress={skip}
+        />
+      ) : null}
     </>
   );
 }

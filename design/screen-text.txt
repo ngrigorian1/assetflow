@@ -105,3 +105,6 @@ Dispatch: Searching near {Location} / Within 15 miles of {address}.
 
 ## M8 additions (not in the canvas)
 Replied | Replied. Read the email. | See booking details | Get repair quotes | Couldn't approve. Try again. | Booked | To be arranged | No reply to simulate | Send a request to Coolpoint, Brightline or ProChill first. | Couldn't simulate a reply | Try again.
+
+## M9 additions (not in the canvas)
+Review the invoice | Say what was fixed. | Enter the cost, like 140 or 140.50. | No invoice to simulate | Approve a price on a repair first. | Couldn't simulate an invoice | No finished repairs yet. | Take a photo
