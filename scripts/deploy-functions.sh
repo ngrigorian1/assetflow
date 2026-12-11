@@ -8,4 +8,4 @@ ref=$({ grep -E '^EXPO_PUBLIC_SUPABASE_URL=' .env || true; } |
   sed -nE 's|.*https://([a-z0-9]+)\.supabase\.co.*|\1|p')
 [ -n "$ref" ] || { echo "Add EXPO_PUBLIC_SUPABASE_URL to .env first." >&2; exit 1; }
 
-npx --yes supabase@latest functions deploy join --project-ref "$ref" --no-verify-jwt --use-api
+npx --yes supabase@3 functions deploy join --project-ref "$ref" --no-verify-jwt --use-api
