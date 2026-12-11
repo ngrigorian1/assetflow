@@ -12,7 +12,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M1 Database, security, seed | done (2026-12-10) |
 | M2 Accounts, roles, sign-in, join code | done (2026-12-10) |
 | M3 App shell, locations, team | done (2026-12-11) |
-| M4 Equipment list, detail, documents, coverage | built, waiting for the simulator walk-through |
+| M4 Equipment list, detail, documents, coverage | walked as dana; maria walk-through left |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
 | M6 Report a problem, things to try, handoff | not started |
 | M7 Request service, providers, dispatch (email stub) | not started |
@@ -51,7 +51,7 @@ Blockers: none yet
 
 Log (newest first):
 - 2026-12-11 M4 built on branch `m4-equipment`: equipment list, machine page, Documents, "Ask Arctic" with the Sent screen. `npm run check` (122) and `npm run test:db` pass; new migration `under_contract` is applied and demo data reloaded.
-- Next: a person logs in on the simulator, walk the M4 flows, tick, merge. The "4th coverage row after attaching the demo invoice" part of one E2E needs M9.
+- 2026-12-11 Walked on the simulator as dana: list, Pasadena empty state, freezer page, Documents (receipt now listed before the manual), Ask Arctic and Sent. Next: walk as maria, then merge. The "4th coverage row after attaching the demo invoice" part of one E2E needs M9.
 - 2026-12-11 M3 done: the human walked the new-logger and removed-access flows on the simulator and confirmed they work.
 - Next: M4 equipment list, detail, documents, coverage.
 - 2026-12-10 M3: walked on the simulator as dana: Glendale vs All locations on every tab, Add a location button rules; the human added a location and joined new loggers. Left to confirm by a person (needs passwords): new logger sees only their location and no Team controls; a removed logger cannot sign in.
@@ -161,18 +161,18 @@ Done when: switching locations changes every tab's data; a logger can never reac
 ## M4 Equipment list, detail, documents, coverage
 Goal: view equipment and its history.
 Build:
-- [ ] Equipment list with empty states (both texts from SPEC 5.1), "Add equipment" button (logger only if `can_add_equipment`)
-- [ ] `Asset_Detail` per SPEC 5.3: totals computed from `repairs`, history list, parts warranty tag, buttons
-- [ ] `Documents` list per machine with files from storage and invoices from email
-- [ ] "Warranty and coverage" card on `Asset_Detail` per SPEC 5.4: reads `coverage_items` (written when a receipt or invoice is added, by the AI reader stub), NO on-demand check and NO "Is this covered?" button; admin link "Ask Arctic about the fan motor" sends the stub email. Table `coverage_items`.
+- [x] Equipment list with empty states (both texts from SPEC 5.1), "Add equipment" button (logger only if `can_add_equipment`)
+- [x] `Asset_Detail` per SPEC 5.3: totals computed from `repairs`, history list, parts warranty tag, buttons
+- [x] `Documents` list per machine with files from storage and invoices from email
+- [x] "Warranty and coverage" card on `Asset_Detail` per SPEC 5.4: reads `coverage_items` (written when a receipt or invoice is added, by the AI reader stub), NO on-demand check and NO "Is this covered?" button; admin link "Ask Arctic about the fan motor" sends the stub email. Table `coverage_items`.
 Tests:
 - [x] UNIT: `repairTotal(repairs)` ($1,140 for the seeded freezer: 140 + 415 + 585)
 - [x] UNIT: `warrantyStatus(item, today)` returns "10 days left" on 2026-12-10 for a Dec 20 end, "1 day left" the day before, and "Ended Dec 20, 2026" after
 - [ ] E2E: the freezer card shows the 3 rows from SPEC 5.4 in order; after attaching the demo invoice a 4th row appears on top; no button named "Is this covered?" exists anywhere
 - [x] UNIT: money formatting (`$1,140`, `$415`)
-- [ ] E2E: open freezer detail, see the three repairs in date order with the right amounts, "Parts covered until Dec 20"
+- [x] E2E: open freezer detail, see the three repairs in date order with the right amounts, "Parts covered until Dec 20"
 - [ ] E2E: maria sees Burbank list only; empty state text shows for a location with no equipment
-- [ ] E2E: "Ask Arctic Service Co." creates a stubbed outgoing message and shows `Sent`
+- [x] E2E: "Ask Arctic Service Co." creates a stubbed outgoing message and shows `Sent`
 Done when: the seeded freezer detail matches SPEC 5.3 and 10 exactly.
 
 ## M5 Add equipment

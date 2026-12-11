@@ -163,7 +163,8 @@ export async function getMachine(id: string): Promise<Machine | null> {
         date: f.document_date,
         amountCents: f.amount_cents,
       }))
-      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.kind.localeCompare(b.kind)),
+      // Newest first; on the same day the receipt comes before the manual.
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || b.kind.localeCompare(a.kind)),
   };
 }
 
