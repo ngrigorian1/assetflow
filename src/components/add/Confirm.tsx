@@ -14,7 +14,7 @@ import { getLocationManager, saveEquipment } from '@/data/addEquipment';
 import type { Location } from '@/data/locations';
 import type { EquipmentRead, UpkeepJob } from '@/integrations/types';
 import { AUTH_ERRORS } from '@/logic/auth';
-import { slotCaption, type Slots } from '@/logic/capture';
+import { nameplateHint, slotCaption, type Slots } from '@/logic/capture';
 import { today } from '@/logic/today';
 import { useProfile } from '@/session/SessionProvider';
 import { colors, radius, space, type } from '@/theme/tokens';
@@ -107,6 +107,9 @@ export function Confirm({
             </Text>
           </>
         )}
+        {!failed && nameplateHint(draft) ? (
+          <Text style={styles.hint}>{nameplateHint(draft)}</Text>
+        ) : null}
         {error ? <ErrorText>{error}</ErrorText> : null}
         <Button label="Yes, save it" onPress={save} disabled={saving || !draft.name} />
         <Button label="No, retake" variant="secondary" onPress={onRetake} disabled={saving} />
@@ -162,4 +165,5 @@ const styles = StyleSheet.create({
   },
   banner: { ...type.small, color: colors.tealDeep },
   ask: { ...type.title, color: colors.ink },
+  hint: { ...type.small, color: colors.slate600 },
 });
