@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus, Wrench } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/Card';
@@ -31,6 +31,14 @@ export function AdminTeam() {
         />
       </Card>
       <AssetFlowEmail />
+      <Card>
+        <Row
+          title="Repair companies"
+          sub="Your usual and approved list"
+          left={<Wrench size={22} color={colors.navy} />}
+          onPress={() => router.push('/providers')}
+        />
+      </Card>
       <NotifySettings />
       {process.env.EXPO_PUBLIC_DEMO === '1' ? (
         <Pressable

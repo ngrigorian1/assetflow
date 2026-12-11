@@ -37,6 +37,8 @@ const app = {
   'report-problem': page('Report screen'),
   'things-to-try/[id]': page('Things to try screen'),
   'request-service/[id]': page('Request service screen'),
+  'dispatch/[id]': page('Dispatch screen'),
+  providers: page('Providers screen'),
   'dev-tools': page('Dev tools screen'),
   'sign-in': page('Log in screen'),
   join: page('Join screen'),

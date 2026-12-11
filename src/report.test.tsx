@@ -82,6 +82,7 @@ jest.mock('@/data/reports', () => ({
 jest.mock('@/data/team', () => ({
   getAssetFlowEmail: jest.fn(async () => 'maplegrill@jobs.assetflow.example'),
 }));
+jest.mock('@/data/providers', () => ({ listProviders: jest.fn(async () => []) }));
 jest.mock('@/device/pickers', () => ({
   CameraError: class extends Error {},
   PICKER_ERRORS: { failed: 'failed' },
@@ -113,11 +114,13 @@ const report = (change: Partial<Report> = {}): Report => ({
   steps: steps(2),
   reportedBy: maria.id,
   machine: {
+    id: 'e-freezer',
     name: 'Walk-in freezer',
     kind: 'cold',
     model: 'WF-2200',
     serial: '40918-C',
     locationName: 'Burbank',
+    locationAddress: '4120 W Olive Ave',
     repairCount: 3,
     history: ['2026-10-03: Door gasket replaced', '2026-06-12: Evaporator fan motor'],
   },
@@ -317,6 +320,7 @@ describe('The handoff', () => {
         symptom: 0,
         detail: null,
         reportedBy: maria.id,
+        requested: false,
       },
     ]);
     await show(<Repairs />);
@@ -367,6 +371,7 @@ describe('The handoff', () => {
         symptom: 0,
         detail: null,
         reportedBy: maria.id,
+        requested: false,
       },
       {
         id: 'r2',
@@ -375,6 +380,7 @@ describe('The handoff', () => {
         symptom: 2,
         detail: null,
         reportedBy: 'someone-else',
+        requested: false,
       },
     ]);
     await show(<Home />);

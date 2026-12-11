@@ -8,7 +8,7 @@ import type { Step } from '@/logic/report';
 
 import { getSupabase } from './supabase';
 
-const LOCATION = 'location:locations!equipment_location_id_org_id_fkey(name)';
+const LOCATION = 'location:locations!equipment_location_id_org_id_fkey(name, address)';
 
 export type ReportableMachine = {
   id: string;
@@ -85,11 +85,13 @@ export type Report = {
   steps: Step[];
   reportedBy: string;
   machine: {
+    id: string;
     name: string;
     kind: MachineKind;
     model: string | null;
     serial: string | null;
     locationName: string;
+    locationAddress: string;
     repairCount: number;
     /** Past repairs, newest first. */
     history: string[];
@@ -103,11 +105,12 @@ type ReportRecord = {
   steps_done: Step[];
   reported_by: string;
   equipment: {
+    id: string;
     name: string;
     kind: MachineKind;
     model: string | null;
     serial: string | null;
-    location: { name: string } | null;
+    location: { name: string; address: string | null } | null;
     repairs: { issue: string; repaired_on: string }[];
   };
 };
@@ -118,7 +121,7 @@ export async function getReport(id: string): Promise<Report | null> {
     .from('problem_reports')
     .select(
       `id, symptom, detail, steps_done, reported_by,
-       equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, kind, model, serial,
+       equipment:equipment!problem_reports_equipment_id_org_id_fkey(id, name, kind, model, serial,
          ${LOCATION}, repairs!repairs_equipment_id_org_id_fkey(issue, repaired_on))`,
     )
     .eq('id', id)
@@ -133,11 +136,13 @@ export async function getReport(id: string): Promise<Report | null> {
     steps: row.steps_done,
     reportedBy: row.reported_by,
     machine: {
+      id: row.equipment.id,
       name: row.equipment.name,
       kind: row.equipment.kind,
       model: row.equipment.model,
       serial: row.equipment.serial,
       locationName: row.equipment.location?.name ?? '',
+      locationAddress: row.equipment.location?.address ?? '',
       repairCount: row.equipment.repairs.length,
       history: row.equipment.repairs
         .map((r) => `${r.repaired_on}: ${r.issue}`)
@@ -166,6 +171,8 @@ export type OpenReport = {
   symptom: Symptom;
   detail: string | null;
   reportedBy: string;
+  /** The companies have been emailed. */
+  requested: boolean;
 };
 
 /** Newest first. */
@@ -174,7 +181,8 @@ export async function listOpenReports(scope: string[] | null): Promise<OpenRepor
     .from('problem_reports')
     .select(
       `id, symptom, detail, reported_by,
-       equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, ${LOCATION})`,
+       equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, ${LOCATION}),
+       requests:repair_requests!repair_requests_report_id_fkey(status)`,
     )
     .eq('status', 'open')
     .order('created_at', { ascending: false });
@@ -187,6 +195,7 @@ export async function listOpenReports(scope: string[] | null): Promise<OpenRepor
     detail: string | null;
     reported_by: string;
     equipment: { name: string; location: { name: string } | null };
+    requests: { status: string }[];
   };
   return (data as unknown as Record[]).map((row) => ({
     id: row.id,
@@ -195,6 +204,7 @@ export async function listOpenReports(scope: string[] | null): Promise<OpenRepor
     symptom: row.symptom,
     detail: row.detail,
     reportedBy: row.reported_by,
+    requested: row.requests.some((r) => r.status !== 'draft' && r.status !== 'closed'),
   }));
 }
 
