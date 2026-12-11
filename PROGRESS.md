@@ -1,0 +1,355 @@
+# AssetFlow build progress
+
+Read `CLAUDE.md` first. Work one milestone at a time, top to bottom. A milestone is done only when ALL its tests pass and its "Done when" lines are true. Tick boxes only after running the test.
+
+Stack (decided, change only with the human): Expo (current SDK) with Expo Router, TypeScript strict, `@supabase/supabase-js`, TanStack Query for server data, `zustand` only if local UI state needs it, Manrope via `@expo-google-fonts/manrope`, `lucide-react-native` icons, `jest-expo` plus `@testing-library/react-native` for unit and component tests, SQL tests for row-level security (run with `supabase test db` if Docker is available, otherwise as scripts against a dev project), Maestro for end-to-end flows on a simulator.
+
+## Status
+
+| Milestone | Status |
+|---|---|
+| M0 Project setup | not started |
+| M1 Database, security, seed | not started |
+| M2 Accounts, roles, sign-in, join code | not started |
+| M3 App shell, locations, team | not started |
+| M4 Equipment list, detail, documents, coverage | not started |
+| M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
+| M6 Report a problem, things to try, handoff | not started |
+| M7 Request service, providers, dispatch (email stub) | not started |
+| M8 Job, offers, thread, approve, brief | not started |
+| M9 Invoices, price check, repair history, reviews | not started |
+| M10 Upkeep engine, Schedule, technician flow | not started |
+| M11 Home, notifications | not started |
+| M12 Repair vs replace | not started |
+| M13 Real integrations (photo reader, Resend) | not started |
+| M14 Demo hardening and release build | not started |
+
+Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
+
+Decisions (add as made):
+- Home layout: Option A "N things need you" (pending the human's confirmation, see SPEC section 8)
+- Platform target for the demo: iOS simulator and the human's phone through Expo Go (Mac available)
+- (2026-12-10) GitHub repo: ngrigorian1/assetflow (public)
+- (2026-12-10) Visit times are relative to the demo date: ProChill "Today, 4 to 6 pm", Brightline "Tomorrow, morning", Coolpoint "Sat, afternoon"
+- (2026-12-10) Company job counts are computed from repair records (Arctic shows 2 past jobs)
+- (2026-12-10) Remove access copy uses "They'll ... their"
+
+Blockers: none yet
+
+Log (newest first):
+- (empty)
+
+---
+
+## Test levels used below
+- UNIT: pure functions in `src/logic/`, run in Jest, no network. Use a fixed "today" of 2026-12-10 for date tests.
+- DB: SQL tests against the schema as each role (admin Dana, logger Maria at Burbank, a second logger at Glendale, signed-out).
+- E2E: Maestro flows in `e2e/`, run against a seeded local or dev database.
+- MANUAL: the human taps through on a phone and confirms. Agents say exactly what to tap.
+
+---
+
+## M0 Project setup
+Goal: an empty but correct app that builds, with the theme, fonts, navigation skeleton, and test tooling.
+Build:
+- [ ] SPEC AUDIT: open `design/App.canvas.html` in a browser, click through every screen as admin and as logger, and compare with `SPEC.md` and `DEMO_DATA.md`. Write every mismatch (wrong copy, missing state, missing screen, contradictions) to `SPEC_AUDIT.md` and fix `SPEC.md` where the canvas is clearly right. Ask the human about anything unclear. The spec was written from a long chat, so expect small errors.
+- [ ] Git setup per `CLAUDE.md` (repo, CI workflow, PR template, branch protection off for the owner so the agent can squash-merge)
+- [ ] Expo app with Expo Router, TypeScript strict, ESLint, Prettier
+- [ ] `src/theme/tokens.ts` copied from DESIGN_TOKENS.md, Manrope loaded, background `slate50`
+- [ ] Supabase client in `src/data/supabase.ts` reading `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`; `.env.example`; `.env` git-ignored
+- [ ] Reusable components: `Screen`, `Header` (back, title, subtitle), `Card`, `Row`, `Button` (primary, secondary), `Toast`, `BottomSheet`, `TabBar` placeholders, using only tokens
+- [ ] Scripts: `check`, `test:db`, `e2e`, `start`, `seed`
+- [ ] `src/integrations/` with `types.ts` (all types from INTEGRATIONS.md section 3 and 4 as zod schemas), `stub.ts` (fixed outputs from DEMO_DATA.md with realistic delays and staged progress), `live.ts` (calls Edge Functions, same signatures, not wired to keys yet) and `index.ts` switching on `EXPO_PUBLIC_INTEGRATIONS`. Every screen that needs reading or email calls ONLY this module from the start, so M13 changes nothing in the UI
+- [ ] Dev tools screen (only when `EXPO_PUBLIC_DEMO=1`, admin only): "Simulate reply", "Simulate invoice email", "Reset demo data"
+Tests:
+- [ ] UNIT: `Button` renders label, calls onPress, has accessibility role and a 44pt minimum height
+- [ ] UNIT: token file exports every color in DESIGN_TOKENS.md (snapshot the keys)
+- [ ] `npm run check` passes with zero warnings
+Done when: the app opens on a simulator to a blank "AssetFlow" screen using Manrope and the teal button, and `npm run check` is green.
+
+## M0b SPEC section 15 and 16 are binding
+Before any milestone, read SPEC sections 15 to 17; they hold exact copy, sequences and thresholds read from the canvas code. Section 16 lists prototype inconsistencies to resolve with the human.
+
+## M1 Database, security, seed
+Goal: every table in SPEC section 12 exists with row-level security and demo data.
+Build:
+- [ ] Migrations for all tables, enums, indexes, foreign keys; `org_id` on every table; storage buckets `equipment-files` (private) with policies
+- [ ] Helper SQL functions `current_org()`, `current_role()`, `current_location()` used by policies
+- [ ] `redeem_access_code(code, name, username, password)` database or Edge Function that creates a logger profile atomically and marks the code used (single use)
+- [ ] `seed.sql` implements `DEMO_DATA.md` exactly: organization Maple Grill; locations Burbank, Glendale, Pasadena (empty); users dana (admin), maria (logger, Burbank), james (James T., logger, Glendale, cannot add equipment); all machines (incl. Water heater, Kitchen exhaust fan, Kitchen hood, Dish machine, mixer) with categories and statuses per DEMO_DATA, repairs (freezer exactly 3), documents, providers (6), upkeep tasks (8), notifications; the unused access code `KQ7-4F2`; two open repairs (freezer running warm reported by Maria with 2 steps done; ice machine with the $70-over invoice)
+- [ ] `npm run seed` truncates and reseeds (used by "Reset demo data")
+Tests (DB):
+- [ ] signed-out cannot read any table
+- [ ] dana reads all rows in her org, both locations
+- [ ] maria reads Burbank equipment (freezer, mixer) and NOT Glendale equipment
+- [ ] james reads Glendale and NOT Burbank
+- [ ] maria cannot read `access_codes`, `service_agreements`, `quotes`, `providers` write operations, or other users' profiles
+- [ ] maria can insert a `problem_reports` row for Burbank; cannot insert one for Glendale
+- [ ] maria cannot update `profiles.role`, `org_id`, `location_id` of herself
+- [ ] a user in another organization (create a second org in the test) reads nothing from Maple Grill
+- [ ] `redeem_access_code`: valid code creates a logger in the right org and location; reusing it fails; a wrong code fails; a revoked code fails; a password under 8 characters fails; a username already taken fails
+- [ ] a disabled profile cannot read anything
+Done when: all DB tests pass, and `npm run seed` can be run twice in a row with the same result.
+
+## M2 Accounts, roles, sign-in, join
+Goal: people can sign in and see only what their role allows.
+Build:
+- [ ] Sign In screen exactly as SPEC 2.1 (username and password, "I have an access code")
+- [ ] Join screen with code validation and the "Burbank · Logger / Added by Dana R." confirmation line
+- [ ] Session persistence, sign out, route guard (signed-out goes to Sign In), profile loaded into a `useSession()` hook (role, orgId, locationId, name)
+- [ ] Demo hint line only when `EXPO_PUBLIC_DEMO=1`
+Tests:
+- [ ] UNIT: username to synthetic email mapping is deterministic and lowercases
+- [ ] UNIT: password rule (min 8) and username rule (letters, numbers, dot, underscore, min 3)
+- [ ] E2E: log in as dana, see Home; sign out returns to Sign In
+- [ ] E2E: log in as maria, then check the profile in the session has role logger and location Burbank
+- [ ] E2E: wrong password shows a clear error and stays on Sign In
+- [ ] E2E: join with `KQ7-4F2`, create account, land on Home as logger; trying the same code again shows "This code was already used" (or similar clear text)
+- [ ] E2E: a disabled user cannot sign in
+Done when: both roles can sign in on a phone, an invalid code never creates an account, and the Join confirmation line is correct.
+
+## M3 App shell, locations, team
+Goal: tabs, header, location switcher, add location, Team screen.
+Build:
+- [ ] Bottom tabs (Home, Equipment, Repairs, Schedule) per DESIGN_TOKENS
+- [ ] Add location needs short name AND street address (SPEC 15.4); both stored in `locations`; the address shows under the name in the switcher and under the access code in Team; the button text rules from SPEC 15.4; E2E: name only keeps the button dimmed with "Enter the address to continue"
+- [ ] Header with location title; admin taps it to open the switcher bottom sheet (All locations, each location, Add a location); logger header has no switcher
+- [ ] `Add_Location` (name required, address optional); new location appears in the switcher
+- [ ] Team screen: create access code for a chosen location (shows the code to copy and share), list team with "Remove access" and Undo toast, notification toggles, AssetFlow email display, "Reset demo data" in demo mode, Sign out; logger sees the short explanation and Sign out only
+- [ ] Location scope stored in app state and applied to all list queries
+Tests:
+- [ ] UNIT: `scopeFilter(role, locationId, switcherChoice)` returns the right location ids (admin all, admin one, logger always own)
+- [ ] DB: only admin can insert `access_codes` and `locations`
+- [ ] E2E: admin switches to Glendale, Equipment shows only Glendale machines; switches to All locations, shows both with location tags
+- [ ] E2E: admin creates a code for Burbank, a new logger joins with it and sees Burbank only
+- [ ] E2E: admin removes access for a logger, that logger cannot sign in; Undo restores
+- [ ] E2E: logger has no switcher and no Team controls
+Done when: switching locations changes every tab's data; a logger can never reach another location by any tap.
+
+## M4 Equipment list, detail, documents, coverage
+Goal: view equipment and its history.
+Build:
+- [ ] Equipment list with empty states (both texts from SPEC 5.1), "Add equipment" button (logger only if `can_add_equipment`)
+- [ ] `Asset_Detail` per SPEC 5.3: totals computed from `repairs`, history list, parts warranty tag, buttons
+- [ ] `Documents` list per machine with files from storage and invoices from email
+- [ ] "Warranty and coverage" card on `Asset_Detail` per SPEC 5.4: reads `coverage_items` (written when a receipt or invoice is added, by the AI reader stub), NO on-demand check and NO "Is this covered?" button; admin link "Ask Arctic about the fan motor" sends the stub email. Table `coverage_items`.
+Tests:
+- [ ] UNIT: `repairTotal(repairs)` ($1,140 for the seeded freezer: 140 + 415 + 585)
+- [ ] UNIT: `warrantyStatus(item, today)` returns "10 days left" on 2026-12-10 for a Dec 20 end, "1 day left" the day before, and "Ended Dec 20, 2026" after
+- [ ] E2E: the freezer card shows the 3 rows from SPEC 5.4 in order; after attaching the demo invoice a 4th row appears on top; no button named "Is this covered?" exists anywhere
+- [ ] UNIT: money formatting (`$1,140`, `$415`)
+- [ ] E2E: open freezer detail, see the three repairs in date order with the right amounts, "Parts covered until Dec 20"
+- [ ] E2E: maria sees Burbank list only; empty state text shows for a location with no equipment
+- [ ] E2E: "Ask Arctic Service Co." creates a stubbed outgoing message and shows `Sent`
+Done when: the seeded freezer detail matches SPEC 5.3 and 10 exactly.
+
+## M5 Add equipment
+Goal: capture, stub read, confirm, edit, upkeep.
+Build:
+- [ ] `Capture_Equipment`: camera or library, the "Choose from photos or files" link on its own centered line, at least 1 photo required, up to 3 extra, remove by tap, PDF allowed; upload to storage
+- [ ] Reading screen with a determinate progress bar and the 3 staged texts, driven by the `readEquipmentPhotos` stub (returns the KitchenAid data after about 3 seconds)
+- [ ] `Add_Equipment`: "Is this the {name}?", "Yes, save it", "No, retake" (returns to capture), editable details table (all 7 rows, edits persist across re-render), warranty row
+- [ ] Upkeep section "Keep it from breaking" with toggle, count of non-technician jobs, expandable list, edit panel right under the tapped job, frequency select with 6 options, remove job, amber "N job(s) needs a technician. See Schedule." note, no assignee picker
+- [ ] Save inserts equipment, files, and upkeep tasks (non-technician assigned to that location's manager; technician tasks unassigned)
+Tests:
+- [ ] UNIT: `splitUpkeep(jobs)` separates manager jobs from technician jobs; count text "1 job needs a technician" vs "2 jobs need a technician"
+- [ ] UNIT: frequency options list equals the 6 in SPEC and `nextDue(first, freq)` is correct for each
+- [ ] UNIT: cannot continue with zero photos; can with one
+- [ ] E2E: adding equipment works with exactly one piece of context that is a photo, and also with exactly one PDF file and no photo; with none, "Read and continue" does nothing
+- [ ] Manual device test: camera opens from the shutter and "Take a photo", "Choose from your photos" opens the library, "Choose a file" opens the system file picker (needs a real phone or simulator with photos)
+- [ ] E2E: add the mixer with one photo, edit Serial to W99999999, save; detail shows W99999999
+- [ ] E2E: toggle upkeep off, save: no upkeep tasks are created (DB assertion)
+- [ ] E2E: change "Clean the attachment hub" to Weekly, save: task stored as weekly
+- [ ] E2E: logger without permission does not see the Add button; with permission can add and the machine is in their location
+- [ ] E2E: "No, retake" returns to capture with photos kept
+Done when: adding the mixer end to end works and the new machine appears in the list and in Schedule.
+
+## M6 Report a problem, things to try, handoff
+Goal: the core logger-to-admin flow with the steps handed over.
+Build:
+- [ ] `Report_Problem`: machine select limited to the user's scope, 6 symptoms, required text for "Something else", detail field, "Send report"
+- [ ] `Troubleshooting` "Things to try": generated 4 items (machine-kind first item + 3 by symptom, from the stub `proposeThingsToTry`), loading state, tick to mark tried, "It's working now", "Still {symptom}. Tell my manager" (logger) or "Request service" (admin)
+- [ ] Saving the report stores `steps_done`; logger lands on `Sent` with "Steps you completed"
+- [ ] Admin Home/Repairs shows the new report; tapping it goes DIRECTLY to `Request_Service` (never to Things to try) with "Completed by Maria S."
+- [ ] Notification created for admin when a logger reports
+Tests:
+- [ ] UNIT: `thingsToTry(kind, symptom)` returns 4 items for every kind and symptom combination
+- [ ] UNIT: `stepsLabel(names, count)` gives "Completed by Maria S." / "Completed by you", "1 step" / "2 steps" / "None"
+- [ ] UNIT: "Something else" with empty text is rejected
+- [ ] DB: maria can only report on Burbank machines
+- [ ] E2E (regression for the fixed bug): as maria report the freezer "Running warm", tick 2 items, "Tell my manager"; as dana open that repair: you land on Request service, NOT Things to try, the row says "Completed by Maria S." and "2 steps", and the email preview lists exactly those 2 steps
+- [ ] E2E: dana reports a problem herself and sees "Completed by you"
+- [ ] E2E: back from Request service (taken over) goes to Home
+- [ ] E2E: maria's Home shows her open report as "Your manager has been told."
+Done when: the handoff regression test passes and nothing in the app says "checks" for these steps (add a grep test that fails if the string "checks tried" or "Quick checks" appears in `app/` or `src/`).
+
+## M7 Request service, providers, dispatch
+Goal: build and send the email request (send is a stub).
+Build:
+- [ ] `Request_Service` per SPEC 6.4 (ASAP / Pick a day, priority, company checklist, nearby toggle, "What we send" rows; steps row hidden for upkeep)
+- [ ] `Providers` screen: usual toggle, add company with email
+- [ ] `Dispatch`: preview with From/To/Subject/body from the email builder, edit email, "Change who gets it", Send
+- [ ] `src/logic/email.ts` `buildRequestEmail(...)` for repair and for upkeep
+- [ ] Send creates `repair_requests`, `request_recipients`, `messages` (out), calls `sendEmail` stub; status moves to sent
+Tests:
+- [ ] UNIT: repair email contains the machine, location, symptom, due line, priority line, "We already completed these steps:" list or the "No troubleshooting steps have been completed yet." line, repair history line only for the freezer, and the reply request sentence
+- [ ] UNIT: upkeep email contains "scheduled upkeep", the job, "The manufacturer recommends a technician for it.", and NO steps text
+- [ ] UNIT: subject lines ("Walk-in freezer repair, Burbank: quote request"; "Fryer gas line safety check, Glendale: quote request")
+- [ ] UNIT: "ASAP" never appears as "ASAP, today"
+- [ ] E2E: choose 2 companies, send; DB has 2 recipients and 2 outgoing messages, one per company, bodies identical in content, recipients not shown to each other
+- [ ] E2E: editing the email text persists into the sent message
+- [ ] E2E: adding a company in Providers makes it selectable next time
+- [ ] E2E: first-time admin with no provider history sees nearby search on (see SPEC 14.2) and can still send
+Done when: a request sent from the app produces the right rows and the stub logs the right emails.
+
+## M8 Job, offers, thread, approve, brief
+Goal: from sent request to approved booking.
+Build:
+- [ ] `Job` list with per-company status; `Offers` with Lowest price and Soonest sorting; empty state; `Thread` per company
+- [ ] Replies: Edge Function endpoint `ingest-email` (stub parser) plus an admin-only dev button "Simulate reply" that inserts a quote; offers appear live (Supabase realtime or refetch every few seconds)
+- [ ] Approve a company and a time: `Approved` sequence screen, creates a booking row and a Schedule entry, notifies, moves request to approved
+- [ ] `Visit_Brief` with tickable questions, content from the stub generator
+- [ ] Logger copy on `Job` and `Offers` as in SPEC
+Tests:
+- [ ] UNIT: `sortOffers(offers, 'lowest' | 'soonest')`
+- [ ] UNIT: `lowestPrice(offers)` and the "N prices in. Lowest is $X." sentence for 0, 1, many
+- [ ] DB: maria cannot read quotes or approve; dana can
+- [ ] E2E: after Send, simulate 2 replies; Offers shows both, Lowest picks the cheaper; approve one; Approved shows "{Company} is booked for {when}" and the estimate; Schedule contains the booking
+- [ ] E2E: logger sees waiting copy and no approve control
+- [ ] E2E: "Read the emails" opens the thread with the reply text
+Done when: the freezer repair can be taken from reported to booked in under 2 minutes by hand.
+
+## M9 Invoices, price check, repair history, reviews
+Goal: close the loop.
+Build:
+- [ ] Inbound invoice (stub): admin dev button "Simulate invoice email" creates an invoice matched by serial number to the approved request; `Invoice_Found` screen
+- [ ] `Price_Check` when invoice total is over the approved estimate: line comparison, difference text, "Ask {company} to explain" (stub email, `Sent`) and "Accept the invoice"
+- [ ] `Repair_Review` ("Check the invoice") and "Save repair" adds a `repairs` row and updates the machine total; `Log_Repair` (photo, stub read) and `Manual_Invoice` (form)
+- [ ] `Visit_Review`: five faces, notes, Save or Skip; rating shown next to the company in Request service next time
+- [ ] `Past_Companies` per SPEC 15.11: admin-only text link "See past companies" in the Repairs header; rows expand to note, worked on, contact; ratings from `company_reviews`; the Home review card appears only after the repair is finished (invoice attached), once per repair, even when the company already has an older rating
+Tests:
+- [ ] UNIT: `overBy(estimate, invoice)` ($70 for 240 vs 310); `flagInvoice` false when equal or lower
+- [ ] UNIT: line diff builder gives the Labor +$70 row and unchanged rows
+- [ ] DB: repairs insert only by admin or the logger at that location; totals update
+- [ ] E2E: simulate invoice $310 vs estimate $240: Price Check shows "The invoice is $70 higher than the quote."; Accept adds the repair; machine total increases by $310
+- [ ] E2E: review with 4 faces and a note; next Request service shows that rating on the company; Skip creates no review
+- [ ] E2E: Repairs header shows "See past companies" for admin only; the list order is Coolpoint, Arctic, Brightline; opening a row closes the previous; a new review replaces the old face and note; job count +1 after the demo invoice
+- [ ] E2E: the "How was {Short}?" card does not show before the invoice is attached and does show after, even if that company already has a rating
+- [ ] E2E: Manual invoice with an empty "What was fixed" is rejected; valid one saves
+Done when: an invoice over the estimate is flagged everywhere (Home and Repairs alerts) until accepted.
+
+## M10 Upkeep engine, Schedule, technician flow
+Goal: the Schedule behaviors from SPEC 7. This milestone is logic-heavy: write the pure functions and their unit tests FIRST.
+Build:
+- [ ] `src/logic/upkeep.ts`: `occurrences(tasks, exceptions, today, months=12)`, `flagSoonest(occurrences)`, `canMarkDone(occurrence, user, today)`, `visibleFor(user, occurrences)`, `groupByMonth`, `statusText(occurrence, today)`
+- [ ] Schedule tab: technician card (admin, within 3 days), "Coming up" first 3 rows, plain "See all" link, `Upkeep_All` grouped by month
+- [ ] Row UI per SPEC 7.2 (tile, date, status text, ⋮ menu, Mark done circle)
+- [ ] Mark done writes an exception; "Skip this time" and "Remove task"; toast "Marked done"
+- [ ] "Find a technician" opens Request service in upkeep mode; booking marks the occurrence booked
+Tests (UNIT, today = 2026-12-10 unless noted):
+- [ ] gasket (monthly, anchor Dec 8) shows "2 days late" and is completable by maria and by dana
+- [ ] a monthly task generates 12 occurrences across 12 months; a weekly task generates about 52; yearly generates 1; every 3 months generates 4
+- [ ] soonest unbooked, uncovered technician occurrence is the only one flagged; the next repeat of the same task is NOT flagged until the first is done, skipped, or booked
+- [ ] Gas line safety check Dec 13 is flagged and the card appears (3 days); on Dec 9 it is 4 days away so no card appears
+- [ ] ice machine service visit is covered by the Coolpoint agreement: tagged, never flagged, no card
+- [ ] hood cleaning is booked: not flagged
+- [ ] `canMarkDone`: false for technician jobs; false when more than 30 days away; true for 30 days or less; logger true only for own tasks; admin true for any manager task
+- [ ] skip removes only that occurrence and the next repeat becomes the soonest flagged
+- [ ] logger's `visibleFor` returns only tasks assigned to them
+- [ ] `Remove task` hidden for logger (component test)
+- [ ] when no technician job is within 3 days there is NO amber card (component test)
+- [ ] "See all" has no count in its text (component test)
+DB:
+- [ ] logger can write a `done` exception for own task, cannot for others' task or a technician task
+E2E:
+- [ ] admin Schedule shows the card for the Dec 13 gas check; "Find a technician" opens Request service with Fryer · Glendale, row label "Job", no steps row, upkeep email; completing dispatch leaves the occurrence booked
+- [ ] maria's Schedule shows only her jobs; Mark done removes the job and shows "Marked done"
+- [ ] "See all" opens Upkeep with month headers; back returns
+Done when: every unit test above passes with fixed dates and the Schedule matches SPEC 7 on a phone.
+
+## M11 Home and notifications
+Goal: Home per the chosen option (default Option A), notifications.
+Build:
+- [ ] `src/logic/attention.ts`: `needsYou(user, state)` returns ordered rows (invoice over quote, repair waiting for quotes or replies, overdue job, technician job within 3 days) with a count and a status line ("4 things need you" / "All caught up")
+- [ ] Home layout from SPEC section 8 for admin and for logger; Coming up shows 2 rows with "See all" going to Schedule
+- [ ] `Notifications` list with unread badge on the header bell; toasts for new events while the app is open
+Tests:
+- [ ] UNIT: ordering and count with the seeded data produce exactly: ice machine invoice $70 over, freezer waiting for quotes, door gasket 2 days late, gas line check in 3 days
+- [ ] UNIT: "All caught up" when none; singular "1 thing needs you"
+- [ ] UNIT: a logger's list contains only their own reports and their own overdue jobs
+- [ ] E2E: resolving each item removes it from the list and updates the count; accepting the invoice removes the invoice row
+- [ ] E2E: overdue shows in red text with a word ("2 days late"), not colour alone (accessibility label check)
+Done when: Home never shows two competing top cards and the count matches the list.
+
+## M12 Repair vs replace
+Build: `Repair_vs_Replace` per SPEC 5.5 (admin only), "Ask providers for replacement prices" sends the stub email; a logger cannot open it.
+Tests:
+- [ ] UNIT: `verdict(spent)` per SPEC 15.7: spent >= 1200 is replace, spent >= 1000 is close, otherwise keep. Boundaries 999, 1000, 1199, 1200. Freezer at start (1,140) is close; after the demo invoice (1,140 + estimate + 35) is replace. While a booking exists and the verdict is close, the line adds "If this repair lands near $X, you will be at $Y."
+- [ ] E2E: logger has no route; admin sees the numbers $2,400, $1,200, $1,140
+Done when: the freezer screen shows the numbers in SPEC 5.5.
+
+## M13 Real integrations (only after the human has the accounts)
+Prerequisite: the human confirms the AI model/API and creates the Resend account, sending domain, inbound address, and gives keys (stored as Edge Function secrets, never in git). Follow `INTEGRATIONS.md` exactly (contracts, fallbacks, tests); the frontend already supports it since M0, so only the Edge Functions and secrets change.
+Build:
+- [ ] Edge Function `read-photo` calls the AI model; replaces the stub for equipment, invoices, replies, upkeep proposals, things to try; same return types as the stubs; on any error fall back to a visible "We couldn't read this. Type it in" path (never a crash)
+- [ ] Edge Function `send-email` calls Resend from the single AssetFlow address with per-company copies; stores the provider message id
+- [ ] Inbound webhook `ingest-email` verifies the signature, matches replies to requests (subject token or reply-to address), attaches invoices to the right machine by serial number
+Tests:
+- [ ] UNIT: reply parser against 5 sample emails (price in different formats, parts included yes/no, relative dates)
+- [ ] UNIT: invoice matcher chooses the machine by serial, and returns "unmatched" without guessing when ambiguous
+- [ ] DB/Function: webhook rejects an invalid signature
+- [ ] MANUAL: send a real request to the human's own email; reply from it; the offer appears in the app
+Done when: one real round trip works end to end, and every stubbed path still works when the keys are absent.
+
+## M14 Demo hardening and release build
+Build:
+- [ ] "Reset demo data" in Team restores the seed in under 10 seconds; the demo date override (`EXPO_PUBLIC_DEMO_TODAY=2026-12-10`) makes every date match SPEC
+- [ ] Loading, empty, and error states on every list and every network call (no blank screens, no infinite spinners); airplane-mode behavior shows a clear message
+- [ ] Accessibility pass: 44pt targets, labels on icon buttons, text size at 14 or more, VoiceOver reads each row sensibly, dynamic type does not break the layout at the largest setting
+- [ ] App icon, name "AssetFlow", splash; build a development build or EAS build the human can install on a phone
+- [ ] Crash and error logging (Sentry optional)
+- [ ] README with setup steps and how to reset the demo
+Tests:
+- [ ] E2E: full demo script below passes twice in a row from a fresh seed
+- [ ] Unit test run is green; DB tests green; type check green
+- [ ] MANUAL: the human runs the demo script on their own phone on cellular data and on Wi-Fi
+
+### Demo script (the E2E flow, run top to bottom)
+1. Sign in as Dana. Home shows the "needs you" list and the freezer repair.
+2. Switch location to Glendale and back to All locations.
+3. Equipment: add the KitchenAid mixer with one photo, edit the serial, turn upkeep on, save.
+4. Sign out. Sign in as Maria (Burbank). Report the freezer "Running warm", tick two things to try, "Tell my manager".
+5. Sign out. Sign in as Dana. Open the freezer repair, land on Request service showing "Completed by Maria S. · 2 steps". Pick 2 companies, Send.
+6. Simulate two replies. Offers: Lowest price. Approve one. See it booked in Schedule.
+7. Simulate the invoice ($70 over). Price Check. Accept. Freezer history now includes it. Leave an optional review.
+8. Schedule: the Gas line safety check amber card. Find a technician, send. Mark the overdue gasket done.
+9. Team: create an access code for Burbank, join with it on a second device, confirm that logger sees only Burbank.
+10. Reset demo data.
+
+---
+
+## Parallel work map (two or more agents at once)
+Rules: one agent per milestone; one branch per milestone (`m<N>-short-name`); merge to main in small PRs; rebase on main before opening a PR. Files that many milestones touch and must be changed by ONE agent at a time, with a small PR merged quickly: database migrations (always add a NEW migration file with the next timestamp, never edit an old one), the root navigation or tab layout, `src/theme/tokens.ts`, `PROGRESS.md` (each agent edits only its own milestone's checkboxes), and `src/integrations/` interfaces.
+
+Order and dependencies:
+- Strictly first, in order, one agent: M0 setup, M1 database and seed, M2 accounts and roles, M3 app shell, locations, team.
+- After M3, these can run in parallel (they touch different screens and tables): M4 equipment list and detail with coverage; M6 report a problem and things to try; M10 upkeep engine and Schedule (needs the equipment table from M1 only, not the M4 screens); M11 notifications screen shell (needs only the notifications table).
+- M5 add equipment needs M4's equipment list and detail to land first (it navigates into the detail).
+- M7 request service and providers needs M4 and M6.
+- M8 job, offers, thread, approve needs M7.
+- M9 invoices, price check, repair history, reviews, past companies needs M8.
+- M12 repair or replace needs M9 (it uses repair totals).
+- M11 Home needs M6, M8, M9 and M10 to exist (it summarizes them); build its card components earlier but wire them last.
+- M13 real integrations can start as soon as M1 exists for the Edge Function plumbing, but switch the stubs to live only after M9 passes. Needs the human's accounts.
+- M14 demo hardening is last and single-agent.
+Suggested two-agent split: Agent A takes M4, then M5, then M7, M8, M9. Agent B takes M6, then M10, then M11, then M12. Both stop and sync after M3 (before splitting) and again before M14. If two agents need the same shared file, the second waits for the first PR to merge.
+
+## Regression checklist (re-run before every release and after any change to flows)
+- [ ] A logger can never see another location's data (DB tests)
+- [ ] Admin opening a logger's report never sees "Things to try" again; the steps row shows "Completed by {name}"
+- [ ] No user-facing text says "checks" for troubleshooting; "ASAP, today" appears nowhere
+- [ ] Upkeep: no amber card when no technician job is within 3 days; See all has no number; Mark done limited to 30 days; logger sees only their jobs
+- [ ] Every price shown is formatted as dollars with a comma for thousands
+- [ ] Sending an email twice (double tap) creates only one request
+- [ ] Signing out clears cached data so the next user cannot see the previous user's rows
+- [ ] App works with the stubs when no keys are set
