@@ -4,7 +4,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { REPAIR_STEPS } from '@/logic/offers';
 import { colors, space, type } from '@/theme/tokens';
 
-export function RepairSteps({ stage }: { stage: 1 | 2 | 3 | 4 }) {
+type Props = {
+  stage: 1 | 2 | 3 | 4;
+  /** Only the bar, for the Repairs list. */
+  compact?: boolean;
+};
+
+export function RepairSteps({ stage, compact }: Props) {
   const current = stage - 1;
   const finished = (index: number) => index < current || stage === 4;
   const label = `Step ${stage} of 4: ${REPAIR_STEPS[current]}`;
@@ -21,14 +27,18 @@ export function RepairSteps({ stage }: { stage: 1 | 2 | 3 | 4 }) {
           />
         ))}
       </View>
-      <View style={styles.row}>
-        {REPAIR_STEPS.map((name, index) => (
-          <Text key={name} style={[styles.name, index === current ? styles.nameCurrent : null]}>
-            {name}
-          </Text>
-        ))}
-      </View>
-      <Text style={styles.count}>{label}</Text>
+      {compact ? null : (
+        <>
+          <View style={styles.row}>
+            {REPAIR_STEPS.map((name, index) => (
+              <Text key={name} style={[styles.name, index === current ? styles.nameCurrent : null]}>
+                {name}
+              </Text>
+            ))}
+          </View>
+          <Text style={styles.count}>{label}</Text>
+        </>
+      )}
     </View>
   );
 }

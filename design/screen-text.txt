@@ -59,7 +59,7 @@ Documents | Walk-in freezer | Invoices that companies email to AssetFlow are att
 Join your team | Create your account with the code from your admin | Access code | Burbank · Logger | Added by Dana R. You will only see Burbank's equipment. | Your name | Choose a username | Choose a password | Create account
 
 ## Repairs
-Repairs | Ice machine invoice is $70 over the quote | Check it before you pay. | Open | Walk-in freezer | Burbank · Running warm | Done | Door heater strip and defrost | Walk-in freezer · Dec 10 | Door gasket replaced | Walk-in freezer · Oct 3 | $140 | Evaporator fan motor | Walk-in freezer · Jun 12 | $415 | Diagnostic and thermostat | Walk-in freezer · Feb 20 | $585 | Report a problem | Home | Equipment | Repairs | Schedule
+Repairs | Ice machine invoice is $70 over the quote | Check it before you pay. | Open · _ | Done | Open | Walk-in freezer | Burbank · Running warm | Done | Door heater strip and defrost | Walk-in freezer · Dec 10 | Door gasket replaced | Walk-in freezer · Oct 3 | $140 | Evaporator fan motor | Walk-in freezer · Jun 12 | $415 | Diagnostic and thermostat | Walk-in freezer · Feb 20 | $585 | Report a problem | Home | Equipment | Repairs | Schedule
 
 ## Price_Check
 Price check | Ice machine · Coolpoint Service | The invoice is $70 higher than the quote. | Quote | Invoice | Visit fee | $30 | $30 | Labor | $150 | $220 | Parts | $60 | $60 | Total | $240 | $310 | We flag any invoice that is higher than the quote you approved. | Ask Coolpoint to explain | Accept the invoice

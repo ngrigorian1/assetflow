@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
 import { InvoiceAlerts } from '@/components/invoice/InvoiceAlerts';
-import { OpenReports } from '@/components/report/OpenReports';
+import { OpenReports, useOpenReports } from '@/components/report/OpenReports';
 import { QueryState } from '@/components/QueryState';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
@@ -16,12 +17,20 @@ import { shortDate } from '@/logic/dates';
 import { formatMoney } from '@/logic/money';
 import { useProfile } from '@/session/SessionProvider';
 import { useLocationScope } from '@/state/LocationScope';
-import { colors, space, target, type } from '@/theme/tokens';
+import { colors, radius, space, target, type } from '@/theme/tokens';
+
+type Show = 'open' | 'done';
 
 export default function Repairs() {
   const router = useRouter();
   const profile = useProfile();
   const { title } = useLocationScope();
+  const [show, setShow] = useState<Show>('open');
+  const count = useOpenReports().data?.length;
+  const tabs: { key: Show; label: string }[] = [
+    { key: 'open', label: count ? `Open · ${count}` : 'Open' },
+    { key: 'done', label: 'Done' },
+  ];
   return (
     <Screen
       inTabs
@@ -46,14 +55,22 @@ export default function Repairs() {
       footer={<Button label="Report a problem" onPress={() => router.push('/report-problem')} />}
     >
       <InvoiceAlerts />
-      <Text accessibilityRole="header" style={styles.heading}>
-        Open
-      </Text>
-      <OpenReports />
-      <Text accessibilityRole="header" style={styles.heading}>
-        Done
-      </Text>
-      <Done />
+      <View accessibilityRole="tablist" style={styles.switch}>
+        {tabs.map((tab) => (
+          <Pressable
+            key={tab.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: show === tab.key }}
+            onPress={() => setShow(tab.key)}
+            style={[styles.option, show === tab.key ? styles.optionOn : null]}
+          >
+            <Text style={[styles.optionText, show === tab.key ? styles.optionTextOn : null]}>
+              {tab.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {show === 'open' ? <OpenReports /> : <Done />}
     </Screen>
   );
 }
@@ -94,7 +111,23 @@ function Done() {
 }
 
 const styles = StyleSheet.create({
-  heading: { ...type.subtitle, color: colors.ink },
+  switch: {
+    flexDirection: 'row',
+    gap: space.xs,
+    padding: space.xs,
+    borderRadius: radius.row,
+    backgroundColor: colors.slate200,
+  },
+  option: {
+    flex: 1,
+    minHeight: target.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.chip,
+  },
+  optionOn: { backgroundColor: colors.white },
+  optionText: { ...type.body, color: colors.slate600 },
+  optionTextOn: { ...type.button, color: colors.ink },
   past: { minHeight: target.min, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   pastText: { ...type.button, color: colors.tealDark },
   amount: { ...type.small, color: colors.ink },
