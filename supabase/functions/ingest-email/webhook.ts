@@ -115,7 +115,7 @@ function store(): InboundStore {
     },
     saveMessage,
     async readReply(text, machineName) {
-      return (await read({ task: 'reply', text, context: { machineName } })) as never;
+      return (await read({ task: 'reply', emailText: text, context: { machineName } })) as never;
     },
     async recordReply(match, text, reply, title) {
       const { request, company } = match;

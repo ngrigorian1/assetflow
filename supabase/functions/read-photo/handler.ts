@@ -365,7 +365,7 @@ function nearby(input: Record<string, unknown>): Job | null {
   return {
     search: true,
     instructions: `Search the web for companies that repair this kind of commercial restaurant equipment near the address. ${RULES}
-Find up to 3 real businesses within the radius that fit this machine and problem. Prefer ones that service this brand or type.
+Find up to 3 real businesses within the radius that fit this machine and problem. Each must be based in or plainly serve that area: leave out companies from other regions. Prefer ones that service this brand or type.
 Every company must have an email address that is actually published on its website or a public listing: look at contact pages. Never guess, build or invent an email address. Leave out a company with no published email.
 "rating" is its public star rating out of 5, or null. "distanceMiles" is your best estimate from the address. "source" is the web address where you found the email.`,
     content: [words({ address, radiusMiles, kindOfMachine: machineKind, alreadyHave: exclude })],
