@@ -57,6 +57,7 @@ Decisions (add as made):
 Blockers: none. (M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 Surprising: GitHub's check had been timing out now and then (also on `main` after PRs 8 and 9) because the first screen test in a file is slow on its server. Raised Jest's per-test limit from 5 to 20 seconds.
 - 2026-12-11 M7 done: Request service, Dispatch, Repair companies and the email builder. Walked on the simulator as dana: 2 saved companies with an edited email, then 3 nearby ones on a chosen day; the database has one identical email per company. New migration `one_open_request` is applied. Next is M8.
 - 2026-12-11 Things to try now sends the typed description and the machine's repair history to `proposeThingsToTry` (the human asked), ready for the real model in M13. The stub still returns the fixed lists, so nothing looks different.
 - 2026-12-11 M6 walked as dana (the human signed in): Maria's report opens straight on Request service with "Completed by Maria S." and "2 steps"; Back goes Home; dana's own report says "Completed by you". The one unticked box is the email preview, to close in M7. Next is M7.
