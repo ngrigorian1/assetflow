@@ -50,9 +50,20 @@ export function MemberList() {
           const permission = `Can add equipment · ${member.canAddEquipment ? 'On' : 'Off'}`;
           return (
             <View key={member.id} style={[styles.member, index > 0 ? styles.divided : null]}>
-              <View>
-                <Text style={styles.name}>{member.name}</Text>
-                <Text style={styles.sub}>Logger · {member.locationName}</Text>
+              <View style={styles.line}>
+                <View style={styles.grow}>
+                  <Text style={styles.name}>{member.name}</Text>
+                  <Text style={styles.sub}>Logger · {member.locationName}</Text>
+                </View>
+                {!member.removed && asking !== member.id ? (
+                  <Pressable
+                    onPress={() => setAsking(member.id)}
+                    accessibilityRole="button"
+                    style={styles.link}
+                  >
+                    <Text style={styles.removeText}>Remove access</Text>
+                  </Pressable>
+                ) : null}
               </View>
               {member.removed ? (
                 <View style={styles.line}>
@@ -79,25 +90,14 @@ export function MemberList() {
                   </View>
                 </>
               ) : (
-                <>
-                  <View style={styles.line}>
-                    <Text style={[styles.permission, styles.grow]}>{permission}</Text>
-                    <Toggle
-                      label={`${member.name} can add equipment`}
-                      value={member.canAddEquipment}
-                      onChange={(value) =>
-                        change.mutate(() => setCanAddEquipment(member.id, value))
-                      }
-                    />
-                  </View>
-                  <Pressable
-                    onPress={() => setAsking(member.id)}
-                    accessibilityRole="button"
-                    style={styles.removeLink}
-                  >
-                    <Text style={styles.removeText}>Remove access</Text>
-                  </Pressable>
-                </>
+                <View style={styles.line}>
+                  <Text style={[styles.permission, styles.grow]}>{permission}</Text>
+                  <Toggle
+                    label={`${member.name} can add equipment`}
+                    value={member.canAddEquipment}
+                    onChange={(value) => change.mutate(() => setCanAddEquipment(member.id, value))}
+                  />
+                </View>
               )}
             </View>
           );
@@ -123,7 +123,7 @@ function SmallButton({ label, onPress, tone }: SmallButtonProps) {
 
 const styles = StyleSheet.create({
   heading: { ...type.body, color: colors.ink, paddingHorizontal: space.xs },
-  member: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.sm },
+  member: { paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },
   divided: { borderTopWidth: 1, borderTopColor: colors.slate200 },
   name: { ...type.body, color: colors.ink },
   sub: { ...type.small, color: colors.slate500 },
@@ -131,14 +131,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   permission: { ...type.small, color: colors.slate700 },
   question: { ...type.body, color: colors.red700 },
-  // Still 44 tall to tap; the negative margins stop that height looking like a gap.
-  removeLink: {
-    alignSelf: 'flex-start',
-    minHeight: target.min,
-    justifyContent: 'center',
-    marginTop: -space.md,
-    marginBottom: -space.sm,
-  },
   removeText: { ...type.small, color: colors.red700 },
   buttons: { flexDirection: 'row', gap: space.sm },
   small: {
