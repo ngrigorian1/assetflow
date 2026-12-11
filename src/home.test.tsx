@@ -170,7 +170,7 @@ beforeEach(() => {
 describe('Home', () => {
   it('counts what needs the admin, and says late in words', async () => {
     await show(<Home />).view;
-    await see('4 things need you');
+    await see('4 things to take care of');
     expect(
       screen.getByRole('button', {
         name: 'Check the door gasket, Walk-in freezer · Burbank, 2 days late',
@@ -187,20 +187,20 @@ describe('Home', () => {
 
   it('opens the thing that was tapped', async () => {
     await show(<Home />).view;
-    await see('4 things need you');
+    await see('4 things to take care of');
     await fireEvent.press(screen.getByText('Ice machine invoice is $70 over the quote'));
     expect(mockRouter.push).toHaveBeenLastCalledWith('/price-check/i1');
-    await fireEvent.press(screen.getByText('Walk-in freezer: running warm'));
+    await fireEvent.press(screen.getByText('Walk-in freezer is running warm'));
     expect(mockRouter.push).toHaveBeenLastCalledWith('/request-service/r1');
   });
 
   it('drops the invoice once it is accepted', async () => {
     const { client, view } = show(<Home />);
     await view;
-    await see('4 things need you');
+    await see('4 things to take care of');
     jest.mocked(listOpenInvoices).mockResolvedValue([]);
     await act(() => client.invalidateQueries());
-    await see('3 things need you');
+    await see('3 things to take care of');
     expect(screen.queryByText('Ice machine invoice is $70 over the quote')).toBeNull();
   });
 
@@ -211,14 +211,12 @@ describe('Home', () => {
     jest
       .mocked(listFixedReports)
       .mockResolvedValue([
-        { ...freezerReport, requestId: 'q1', costCents: 21500, spentCents: 135500 },
+        { ...freezerReport, requestId: 'q1', repairedOn: '2026-12-10', costCents: 21500 },
       ]);
     await show(<Home />).view;
-    await see('All caught up');
-    expect(screen.getByText('Walk-in freezer is fixed')).toBeTruthy();
-    expect(
-      screen.getByText('The repair cost $215. You have spent $1,355 on this machine in total.'),
-    ).toBeTruthy();
+    await see('You’re all caught up');
+    await fireEvent.press(screen.getByRole('button', { name: 'Walk-in freezer is fixed, Today' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/job/q1');
   });
 
   it('thanks a logger for a report that was fixed', async () => {
@@ -227,7 +225,7 @@ describe('Home', () => {
     jest
       .mocked(listFixedReports)
       .mockResolvedValue([
-        { ...freezerReport, requestId: 'q1', costCents: 21500, spentCents: 135500 },
+        { ...freezerReport, requestId: 'q1', repairedOn: '2026-12-10', costCents: 21500 },
       ]);
     await show(<Home />).view;
     await see('Fixed. Thank you for reporting it.');

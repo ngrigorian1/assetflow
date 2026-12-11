@@ -1,4 +1,4 @@
-// What Home says needs you (SPEC 8, Option A): one list, most urgent first.
+// What Home says needs you (SPEC 8), most urgent first.
 import type { Symptom } from '@/integrations/types';
 
 import { machineNoun } from './coverageQuestion';
@@ -45,12 +45,12 @@ export type AttentionState = {
 
 export type Attention = {
   key: string;
+  /** Picks the icon. What went wrong does not change it. */
+  kind: 'invoice' | 'repair' | 'late' | 'technician' | 'review' | 'brief';
   title: string;
   sub: string;
   /** "2 days late", "In 3 days". */
   status?: string;
-  /** Red is late, amber is money or soon. */
-  tone?: 'late' | 'soon' | 'money';
   to: { pathname: string; params?: Record<string, string> };
 };
 
@@ -77,6 +77,29 @@ export function reportStage(request: AttentionReport['request'], forLogger: bool
 
 const WAITING = ['draft', 'sent', 'replied'];
 
+/** In the order of the symptom chips. Anything typed in is quoted as it is. */
+const PHRASES = [
+  'is running warm',
+  'won’t turn on',
+  'is leaking',
+  'is making an odd noise',
+  'is showing an error',
+];
+
+function repairTitle(r: AttentionReport): string {
+  const phrase = PHRASES[r.symptom];
+  return phrase
+    ? `${r.machineName} ${phrase}`
+    : `${r.machineName}: ${symptomText(r.symptom, r.detail)}`;
+}
+
+/** The admin reads how many prices are in; the amounts wait until the repair is opened. */
+function adminStage(request: AttentionReport['request']): string {
+  const priced = request?.prices.filter((price) => price !== null).length ?? 0;
+  if (priced && !request?.booking) return `${priced} ${priced === 1 ? 'price' : 'prices'} in`;
+  return reportStage(request, false);
+}
+
 function invoiceRow(invoice: AttentionInvoice): Attention | null {
   const to = {
     pathname: invoice.attached ? `/price-check/${invoice.id}` : `/invoice/${invoice.id}`,
@@ -84,15 +107,16 @@ function invoiceRow(invoice: AttentionInvoice): Attention | null {
   if (invoice.overByCents > 0) {
     return {
       key: `invoice-${invoice.id}`,
+      kind: 'invoice',
       title: alertTitle(invoice.machine.name, invoice.overByCents),
       sub: 'Check it before you pay.',
-      tone: 'money',
       to,
     };
   }
   if (invoice.attached) return null;
   return {
     key: `invoice-${invoice.id}`,
+    kind: 'invoice',
     title: 'An invoice arrived by email',
     sub: `Review it and attach it to the ${machineNoun(invoice.machine.name)}.`,
     to,
@@ -113,12 +137,14 @@ export function needsYou(user: Person, state: AttentionState) {
     .filter((r) =>
       isAdmin ? !r.request || WAITING.includes(r.request.status) : r.reportedBy === user.id,
     )
-    .map((r) => ({
+    .map((r): Attention => ({
       key: `report-${r.id}`,
-      title: isAdmin
-        ? `${r.machineName}: ${symptomText(r.symptom, r.detail).toLowerCase()}`
-        : `${r.machineName}: report open`,
-      sub: [isAdmin && showLocation ? r.locationName : null, reportStage(r.request, !isAdmin)]
+      kind: 'repair',
+      title: isAdmin ? repairTitle(r) : `${r.machineName}: report open`,
+      sub: [
+        isAdmin && showLocation ? r.locationName : null,
+        isAdmin ? adminStage(r.request) : reportStage(r.request, true),
+      ]
         .filter(Boolean)
         .join(' · '),
       to: {
@@ -136,32 +162,33 @@ export function needsYou(user: Person, state: AttentionState) {
   );
   const overdue: Attention[] = open
     .filter((o) => o.date < now)
-    .map((o) => ({
+    .map((o): Attention => ({
       key: o.key,
+      kind: 'late',
       title: o.task.title,
       sub: where(o.task.equipmentName, o.task.locationName),
       status: statusText(o, today) ?? undefined,
-      tone: 'late',
       to: { pathname: '/schedule' },
     }));
   const technician: Attention[] = isAdmin
     ? open
         .filter((o) => o.flagged && o.date >= now && daysUntil(o.date, today) <= SOON_DAYS)
-        .map((o) => ({
+        .map((o): Attention => ({
           key: o.key,
+          kind: 'technician',
           title: o.task.title,
           sub: `${where(o.task.equipmentName, o.task.locationName)} · Needs a technician`,
           status: statusText(o, today) ?? undefined,
-          tone: 'soon',
           to: { pathname: '/request-service/[id]', params: { id: o.task.id, upkeep: '1' } },
         }))
     : [];
 
   const reviews: Attention[] = isAdmin
-    ? state.reviews.map((r) => ({
+    ? state.reviews.map((r): Attention => ({
         key: `review-${r.requestId}`,
+        kind: 'review',
         title: `How was ${shortName(r.company)}?`,
-        sub: 'Rate the visit. It takes five seconds.',
+        sub: 'Rate their visit',
         to: { pathname: `/review/${r.requestId}` },
       }))
     : [];
@@ -170,8 +197,9 @@ export function needsYou(user: Person, state: AttentionState) {
   const briefs: Attention[] = isAdmin
     ? state.reports
         .filter((r) => r.request?.status === 'approved')
-        .map((r) => ({
+        .map((r): Attention => ({
           key: `brief-${r.id}`,
+          kind: 'brief',
           title: 'Your service brief is ready',
           sub: 'Read it before the technician arrives.',
           to: { pathname: `/brief/${r.request!.id}` },
@@ -183,6 +211,6 @@ export function needsYou(user: Person, state: AttentionState) {
 }
 
 export function statusLine(count: number): string {
-  if (count === 0) return 'All caught up';
-  return count === 1 ? '1 thing needs you' : `${count} things need you`;
+  if (count === 0) return 'You’re all caught up';
+  return `${count} ${count === 1 ? 'thing' : 'things'} to take care of`;
 }

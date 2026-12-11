@@ -2,7 +2,7 @@
 
 Source: the canvas prototype (`design/App.canvas.html`). Copy these into `src/theme/tokens.ts` (code at the bottom). Never hard-code hex values in screens; import from the theme.
 
-Mood: calm, trustworthy, practical. A busy restaurant manager uses this with one hand, often in a loud kitchen. Big touch targets, short text, strong contrast. Flat surfaces, hairline borders, no shadows, no gradients.
+Mood: calm, trustworthy, practical. A busy restaurant manager uses this with one hand, often in a loud kitchen. Big touch targets, short text, strong contrast. Flat surfaces, hairline borders, no gradients. One shadow only: the "Needs you" cards on Home.
 
 ## Color
 
@@ -67,6 +67,8 @@ Minimum text size is 14. Headings use weight 800, labels 700, body 500 or 600. S
 - Bottom sheets (location switcher, capture options): white, top radius 24, grab handle, dimmed backdrop.
 - Toast: dark `ink` fill, white text, radius 16, with optional "Undo".
 
+- Home: a dark `ink` top (greeting in `slate50`, status line in `mint200`) and a white sheet over it with a 28 top radius. "Needs you" cards: white, radius 20, 1px `slate100` border and the `lift` shadow. Icon tile 44 x 44: `mint100`/`tealDark` for repairs and briefs, `amber100`/`amber700` for ratings, invoices and technician jobs, `slate100`/`red700` for overdue. "Recently fixed" and "Coming up" sit straight on the sheet with no card.
+
 ## Icons
 Line icons, 2px stroke, 20 to 24 size, from `lucide-react-native` (or Tabler). Used: home, wrench, calendar, bell, camera, check, chevron, alert triangle, clock, receipt, mail, user, plus, more-vertical (⋮), arrow-left. Decorative icons are hidden from screen readers; icon-only buttons need an accessibility label ("Back", "More options", "Mark done").
 
@@ -88,7 +90,11 @@ export const colors = {
   red700: '#B91C1C', red600: '#DC2626',
 } as const;
 
-export const radius = { card: 20, row: 16, chip: 12, control: 8, pill: 26 } as const;
+export const lift = {
+  shadowColor: colors.ink, shadowOpacity: 0.1, shadowRadius: 14,
+  shadowOffset: { width: 0, height: 4 }, elevation: 3,
+} as const;
+export const radius = { sheet: 28, card: 20, row: 16, chip: 12, control: 8, pill: 26 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20 } as const;
 export const type = {
   display: { fontSize: 28, lineHeight: 34, fontFamily: 'Manrope_800ExtraBold' },

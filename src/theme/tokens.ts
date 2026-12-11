@@ -30,7 +30,16 @@ export const colors = {
 /** Dimmed backdrop behind bottom sheets (ink at 40%). */
 export const backdrop = 'rgba(15, 23, 42, 0.4)';
 
-export const radius = { card: 20, row: 16, chip: 12, control: 8, pill: 26 } as const;
+/** The one shadow in the app: it lifts Home's "Needs you" cards off the white page. */
+export const lift = {
+  shadowColor: colors.ink,
+  shadowOpacity: 0.1,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 3,
+} as const;
+
+export const radius = { sheet: 28, card: 20, row: 16, chip: 12, control: 8, pill: 26 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20 } as const;
 export const type = {
   display: { fontSize: 28, lineHeight: 34, fontFamily: 'Manrope_800ExtraBold' },
