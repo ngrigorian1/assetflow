@@ -1,0 +1,214 @@
+import { integrations } from '@/integrations';
+import type { Category, Coverage, Doc, Repair, StatusInput } from '@/logic/equipment';
+
+import { getSupabase } from './supabase';
+
+const LOCATION = 'location:locations!equipment_location_id_org_id_fkey(name)';
+
+export type MachineRow = StatusInput & {
+  id: string;
+  name: string;
+  category: Category;
+  locationName: string;
+};
+
+type ListRecord = {
+  id: string;
+  name: string;
+  category: Category;
+  warranty_ends_on: string | null;
+  next_service_on: string | null;
+  under_contract: boolean;
+  location: { name: string } | null;
+  problem_reports: { status: string }[];
+  upkeep_tasks: {
+    title: string;
+    first_due: string;
+    needs_technician: boolean;
+    removed_at: string | null;
+  }[];
+};
+
+/** `scope` comes from scopeFilter: null means every location. */
+export async function listMachines(scope: string[] | null): Promise<MachineRow[]> {
+  let query = getSupabase()
+    .from('equipment')
+    .select(
+      `id, name, category, warranty_ends_on, next_service_on, under_contract, ${LOCATION},
+       problem_reports!problem_reports_equipment_id_org_id_fkey(status),
+       upkeep_tasks!upkeep_tasks_equipment_id_org_id_fkey(title, first_due, needs_technician, removed_at)`,
+    )
+    .order('created_at');
+  if (scope) query = query.in('location_id', scope);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data as unknown as ListRecord[]).map((row) => ({
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    locationName: row.location?.name ?? '',
+    hasOpenRepair: row.problem_reports.some((report) => report.status === 'open'),
+    upkeep: row.upkeep_tasks
+      .filter((task) => !task.needs_technician && !task.removed_at)
+      .map((task) => ({ title: task.title, due: task.first_due })),
+    nextServiceOn: row.next_service_on,
+    underContract: row.under_contract,
+    warrantyEndsOn: row.warranty_ends_on,
+  }));
+}
+
+export type Company = { id: string; name: string; email: string };
+
+export type Machine = {
+  id: string;
+  name: string;
+  model: string | null;
+  serial: string | null;
+  area: string | null;
+  locationName: string;
+  priceCents: number | null;
+  repairs: (Repair & { company: Company | null })[];
+  coverage: Coverage[];
+  documents: Doc[];
+};
+
+type MachineRecord = {
+  id: string;
+  name: string;
+  model: string | null;
+  serial: string | null;
+  area: string | null;
+  price_cents: number | null;
+  location: { name: string } | null;
+  repairs: {
+    id: string;
+    issue: string;
+    repaired_on: string;
+    total_cents: number;
+    parts_cents: number | null;
+    labor_cents: number | null;
+    parts_warranty_until: string | null;
+    provider: Company | null;
+  }[];
+  coverage_items: {
+    id: string;
+    title: string;
+    covered: boolean;
+    ends_on: string | null;
+    detail: string;
+    position: number;
+  }[];
+  equipment_files: {
+    id: string;
+    kind: string;
+    title: string | null;
+    document_date: string | null;
+    amount_cents: number | null;
+  }[];
+};
+
+/** One machine with its history, or null if this person may not see it. */
+export async function getMachine(id: string): Promise<Machine | null> {
+  const { data, error } = await getSupabase()
+    .from('equipment')
+    .select(
+      `id, name, model, serial, area, price_cents, ${LOCATION},
+       repairs!repairs_equipment_id_org_id_fkey(id, issue, repaired_on, total_cents, parts_cents,
+         labor_cents, parts_warranty_until,
+         provider:providers!repairs_provider_id_org_id_fkey(id, name, email)),
+       coverage_items!coverage_items_equipment_id_org_id_fkey(id, title, covered, ends_on, detail, position),
+       equipment_files!equipment_files_equipment_id_org_id_fkey(id, kind, title, document_date, amount_cents)`,
+    )
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as unknown as MachineRecord;
+  return {
+    id: row.id,
+    name: row.name,
+    model: row.model,
+    serial: row.serial,
+    area: row.area,
+    locationName: row.location?.name ?? '',
+    priceCents: row.price_cents,
+    // Newest first.
+    repairs: row.repairs
+      .map((r) => ({
+        id: r.id,
+        issue: r.issue,
+        repairedOn: r.repaired_on,
+        totalCents: r.total_cents,
+        partsCents: r.parts_cents,
+        laborCents: r.labor_cents,
+        partsWarrantyUntil: r.parts_warranty_until,
+        companyName: r.provider?.name ?? null,
+        company: r.provider,
+      }))
+      .sort((a, b) => b.repairedOn.localeCompare(a.repairedOn)),
+    coverage: [...row.coverage_items]
+      .sort((a, b) => a.position - b.position)
+      .map((c) => ({
+        id: c.id,
+        title: c.title,
+        covered: c.covered,
+        endsOn: c.ends_on,
+        detail: c.detail,
+      })),
+    documents: row.equipment_files
+      .map((f) => ({
+        id: f.id,
+        kind: f.kind,
+        title: f.title ?? 'File',
+        date: f.document_date,
+        amountCents: f.amount_cents,
+      }))
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.kind.localeCompare(b.kind)),
+  };
+}
+
+export async function getInvoiceNumber(repairId: string): Promise<string | null> {
+  const { data, error } = await getSupabase()
+    .from('invoices')
+    .select('invoice_number')
+    .eq('repair_id', repairId)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.invoice_number ?? null;
+}
+
+/** Emails a company one question and keeps a copy. Admin only (the database enforces it). */
+export async function emailCompany(
+  orgId: string,
+  company: Company,
+  subject: string,
+  body: string,
+): Promise<void> {
+  const { messageId } = await integrations.sendEmail({
+    requestId: null,
+    to: company.email,
+    subject,
+    body,
+    kind: 'coverage_question',
+  });
+  const { error } = await getSupabase().from('messages').insert({
+    org_id: orgId,
+    provider_id: company.id,
+    direction: 'out',
+    subject,
+    body,
+    provider_message_id: messageId,
+  });
+  if (error) throw error;
+}
+
+export async function getBusinessName(orgId: string): Promise<string> {
+  const { data, error } = await getSupabase()
+    .from('organizations')
+    .select('name')
+    .eq('id', orgId)
+    .single();
+  if (error) throw error;
+  return data.name;
+}

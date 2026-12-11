@@ -189,6 +189,15 @@ insert into public.invoices
    '[{"label":"Visit fee","cents":3000},{"label":"Labor","cents":22000},{"label":"Parts","cents":6000}]',
    true, 7000, 'open');
 
+-- The fan motor invoice, already paid. "Ask Arctic about the fan motor" attaches it.
+insert into public.invoices
+  (id, org_id, equipment_id, provider_id, repair_id, invoice_number, invoice_date, total_cents,
+   lines, decision) values
+  ('f6000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001',
+   'e0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000001',
+   'f2000000-0000-4000-8000-000000000002', '4471', '2026-06-12', 41500,
+   '[{"label":"Parts","cents":11500},{"label":"Labor","cents":30000}]', 'accepted');
+
 -- Upkeep: 01 coils, 02 gasket, 03 defrost, 04 gas, 05 ice filter, 06 ice service,
 -- 07 hood, 08 descale.
 insert into public.upkeep_tasks
