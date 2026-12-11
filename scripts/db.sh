@@ -38,7 +38,14 @@ case "${1:-}" in
     echo "Database is up to date."
     ;;
   seed)
-    run -v demo_password="$DEMO_PASSWORD" -f supabase/seed.sql >/dev/null
+    # The sending domain stays out of the repository: it is read from .env.secrets.
+    domain=""
+    if [ -f .env.secrets ]; then
+      domain=$({ grep -E '^EMAIL_DOMAIN=' .env.secrets || true; } | head -1 | cut -d= -f2- |
+        tr -d "\"' ")
+    fi
+    run -v demo_password="$DEMO_PASSWORD" -v email_domain="${domain:-jobs.assetflow.example}" \
+      -f supabase/seed.sql >/dev/null
     echo "Demo data loaded."
     ;;
   test)
@@ -46,7 +53,7 @@ case "${1:-}" in
     # Each file runs in one transaction: load fresh demo data, test, roll back.
     seed_body=$(mktemp)
     trap 'rm -f "$seed_body"' EXIT
-    sed -e '/^begin;$/d' -e '/^commit;$/d' supabase/seed.sql >"$seed_body"
+    sed -e '/^begin;$/d' -e '/^commit;$/d' supabase/tests/seed.sql >"$seed_body"
     for file in supabase/tests/*.test.sql; do
       echo "== $(basename "$file")"
       if ! run -v demo_password="$DEMO_PASSWORD" -o /dev/null -c begin -f "$seed_body" \
