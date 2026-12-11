@@ -8,7 +8,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 
 | Milestone | Status |
 |---|---|
-| M0 Project setup | not started |
+| M0 Project setup | done (2026-12-10) |
 | M1 Database, security, seed | not started |
 | M2 Accounts, roles, sign-in, join code | not started |
 | M3 App shell, locations, team | not started |
@@ -37,7 +37,9 @@ Decisions (add as made):
 Blockers: none yet
 
 Log (newest first):
-- (empty)
+- 2026-12-10 M0 done: Expo SDK 58 app, theme, components, integration stubs, 26 tests, runs on the iPhone 16 simulator in Expo Go. Spec audit in `SPEC_AUDIT.md`; open questions in its section B.
+- Surprising: the canvas needs a `support.js` that is not in the repo; Expo 58 needs Node 22 (CI updated). `test:db` and `seed` only print a message until M1; `e2e` needs Maestro, which is not installed.
+- Next: M1 database, security and seed. Needs the Supabase project URL and anon key in `.env`, and answers to B3.
 
 ---
 
@@ -52,19 +54,19 @@ Log (newest first):
 ## M0 Project setup
 Goal: an empty but correct app that builds, with the theme, fonts, navigation skeleton, and test tooling.
 Build:
-- [ ] SPEC AUDIT: open `design/App.canvas.html` in a browser, click through every screen as admin and as logger, and compare with `SPEC.md` and `DEMO_DATA.md`. Write every mismatch (wrong copy, missing state, missing screen, contradictions) to `SPEC_AUDIT.md` and fix `SPEC.md` where the canvas is clearly right. Ask the human about anything unclear. The spec was written from a long chat, so expect small errors.
-- [ ] Git setup per `CLAUDE.md` (repo, CI workflow, PR template, branch protection off for the owner so the agent can squash-merge)
-- [ ] Expo app with Expo Router, TypeScript strict, ESLint, Prettier
-- [ ] `src/theme/tokens.ts` copied from DESIGN_TOKENS.md, Manrope loaded, background `slate50`
-- [ ] Supabase client in `src/data/supabase.ts` reading `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`; `.env.example`; `.env` git-ignored
-- [ ] Reusable components: `Screen`, `Header` (back, title, subtitle), `Card`, `Row`, `Button` (primary, secondary), `Toast`, `BottomSheet`, `TabBar` placeholders, using only tokens
-- [ ] Scripts: `check`, `test:db`, `e2e`, `start`, `seed`
-- [ ] `src/integrations/` with `types.ts` (all types from INTEGRATIONS.md section 3 and 4 as zod schemas), `stub.ts` (fixed outputs from DEMO_DATA.md with realistic delays and staged progress), `live.ts` (calls Edge Functions, same signatures, not wired to keys yet) and `index.ts` switching on `EXPO_PUBLIC_INTEGRATIONS`. Every screen that needs reading or email calls ONLY this module from the start, so M13 changes nothing in the UI
-- [ ] Dev tools screen (only when `EXPO_PUBLIC_DEMO=1`, admin only): "Simulate reply", "Simulate invoice email", "Reset demo data"
+- [x] SPEC AUDIT: open `design/App.canvas.html` in a browser, click through every screen as admin and as logger, and compare with `SPEC.md` and `DEMO_DATA.md`. Write every mismatch (wrong copy, missing state, missing screen, contradictions) to `SPEC_AUDIT.md` and fix `SPEC.md` where the canvas is clearly right. Ask the human about anything unclear. The spec was written from a long chat, so expect small errors.
+- [x] Git setup per `CLAUDE.md` (repo, CI workflow, PR template, branch protection off for the owner so the agent can squash-merge)
+- [x] Expo app with Expo Router, TypeScript strict, ESLint, Prettier
+- [x] `src/theme/tokens.ts` copied from DESIGN_TOKENS.md, Manrope loaded, background `slate50`
+- [x] Supabase client in `src/data/supabase.ts` reading `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`; `.env.example`; `.env` git-ignored
+- [x] Reusable components: `Screen`, `Header` (back, title, subtitle), `Card`, `Row`, `Button` (primary, secondary), `Toast`, `BottomSheet`, `TabBar` placeholders, using only tokens
+- [x] Scripts: `check`, `test:db`, `e2e`, `start`, `seed`
+- [x] `src/integrations/` with `types.ts` (all types from INTEGRATIONS.md section 3 and 4 as zod schemas), `stub.ts` (fixed outputs from DEMO_DATA.md with realistic delays and staged progress), `live.ts` (calls Edge Functions, same signatures, not wired to keys yet) and `index.ts` switching on `EXPO_PUBLIC_INTEGRATIONS`. Every screen that needs reading or email calls ONLY this module from the start, so M13 changes nothing in the UI
+- [x] Dev tools screen (only when `EXPO_PUBLIC_DEMO=1`, admin only): "Simulate reply", "Simulate invoice email", "Reset demo data"
 Tests:
-- [ ] UNIT: `Button` renders label, calls onPress, has accessibility role and a 44pt minimum height
-- [ ] UNIT: token file exports every color in DESIGN_TOKENS.md (snapshot the keys)
-- [ ] `npm run check` passes with zero warnings
+- [x] UNIT: `Button` renders label, calls onPress, has accessibility role and a 44pt minimum height
+- [x] UNIT: token file exports every color in DESIGN_TOKENS.md (snapshot the keys)
+- [x] `npm run check` passes with zero warnings
 Done when: the app opens on a simulator to a blank "AssetFlow" screen using Manrope and the teal button, and `npm run check` is green.
 
 ## M0b SPEC section 15 and 16 are binding

@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "AssetFlow",
+    "slug": "assetflow",
+    "scheme": "assetflow",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.assetflow.mobile"
+    },
+    "android": {
+      "package": "app.assetflow.mobile"
+    },
+    "plugins": ["expo-router", "expo-status-bar", "expo-font", "expo-splash-screen"]
+  }
+}
