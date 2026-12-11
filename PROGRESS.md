@@ -16,7 +16,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M5 Add equipment (capture, stub read, confirm, upkeep) | done (2026-12-11), except the camera test on a real phone |
 | M6 Report a problem, things to try, handoff | done (2026-12-11) |
 | M7 Request service, providers, dispatch (email stub) | done (2026-12-11), except the first-time admin E2E (needs a brand-new organization) |
-| M8 Job, offers, thread, approve, brief | not started |
+| M8 Job, offers, thread, approve, brief | built (2026-12-11), except uploading `ingest-email` and the Schedule and logger E2Es |
 | M9 Invoices, price check, repair history, reviews | not started |
 | M10 Upkeep engine, Schedule, technician flow | not started |
 | M11 Home, notifications | not started |
@@ -28,7 +28,9 @@ Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M
 
 Decisions (add as made):
 - (2026-12-11) M7: the email mentions repair history for any machine that has past repairs (SPEC 6.5 "if known"), not only the freezer as the design does
-- (2026-12-11) M7: after Send the app goes to the Repairs tab, where the row reads "Waiting for replies". M8 must send it to `Job` instead, and open `Job` when a sent repair is tapped (today it says "Arrives in M8.")
+- (2026-12-11) M8: after Send the app opens `Job`, with the Repairs tab underneath
+- (2026-12-11) M8: the admin alone sees prices, emails, the booking screen and the service brief. Loggers see who was asked and who replied (agent's reading of SPEC 6.6, which gives loggers no prices)
+- (2026-12-11) M8: the wording of the approval and thank-you emails, and "Couldn't approve. Try again.", were written by the agent, for the human to confirm
 - (2026-12-11) M7: "Pick a day" is a list of days, so no extra date-picker library is needed
 - (2026-12-11) M7: Request service accepts an upkeep job (`/request-service/{taskId}?upkeep=1`); M10 adds the button that opens it
 - Home layout: Option A "N things need you" (pending the human's confirmation, see SPEC section 8)
@@ -57,6 +59,8 @@ Decisions (add as made):
 Blockers: none. (M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M8 built: Job, Compare prices, emails, Approve, service brief, automatic demo replies and "Simulate reply". New migration `replies_and_approval` is applied. Walked on the simulator as dana: send to 6, three replies, read the emails, approve Brightline, brief, Home shows the booking.
+- Left: upload `ingest-email` (`npm run deploy:functions`, asks to confirm), and see the booking on Schedule once M10 (being built in a second session) is merged. Next is M9.
 - 2026-12-11 Surprising: GitHub's check had been timing out now and then (also on `main` after PRs 8 and 9) because the first screen test in a file is slow on its server. Raised Jest's per-test limit from 5 to 20 seconds.
 - 2026-12-11 M7 done: Request service, Dispatch, Repair companies and the email builder. Walked on the simulator as dana: 2 saved companies with an edited email, then 3 nearby ones on a chosen day; the database has one identical email per company. New migration `one_open_request` is applied. Next is M8.
 - 2026-12-11 Things to try now sends the typed description and the machine's repair history to `proposeThingsToTry` (the human asked), ready for the real model in M13. The stub still returns the fixed lists, so nothing looks different.
@@ -255,20 +259,21 @@ Done when: a request sent from the app produces the right rows and the stub logs
 ## M8 Job, offers, thread, approve, brief
 Goal: from sent request to approved booking.
 Build:
-- [ ] `Job` list with per-company status; `Offers` with Lowest price and Soonest sorting; empty state; `Thread` per company
+- [x] `Job` list with per-company status; `Offers` with Lowest price and Soonest sorting; empty state; `Thread` per company
 - [ ] Replies: Edge Function endpoint `ingest-email` (stub parser) plus an admin-only dev button "Simulate reply" that inserts a quote; offers appear live (Supabase realtime or refetch every few seconds)
-- [ ] Approve a company and a time: `Approved` sequence screen, creates a booking row and a Schedule entry, notifies, moves request to approved
-- [ ] `Visit_Brief` with tickable questions, content from the stub generator
-- [ ] Logger copy on `Job` and `Offers` as in SPEC
-- [ ] After Send, and when a sent repair is tapped, open `Job` (M7 leaves it on the Repairs tab)
+- [x] Approve a company and a time: `Approved` sequence screen, creates a booking row and a Schedule entry, notifies, moves request to approved
+- [x] `Visit_Brief` with tickable questions, content from the stub generator
+- [x] Logger copy on `Job` and `Offers` as in SPEC
+- [x] After Send, and when a sent repair is tapped, open `Job` (M7 leaves it on the Repairs tab)
 Tests:
-- [ ] UNIT: `sortOffers(offers, 'lowest' | 'soonest')`
-- [ ] UNIT: `lowestPrice(offers)` and the "N prices in. Lowest is $X." sentence for 0, 1, many
-- [ ] DB: maria cannot read quotes or approve; dana can
+- [x] UNIT: `sortOffers(offers, 'lowest' | 'soonest')`
+- [x] UNIT: `lowestPrice(offers)` and the "N prices in. Lowest is $X." sentence for 0, 1, many
+- [x] DB: maria cannot read quotes or approve; dana can
 - [ ] E2E: after Send, simulate 2 replies; Offers shows both, Lowest picks the cheaper; approve one; Approved shows "{Company} is booked for {when}" and the estimate; Schedule contains the booking
 - [ ] E2E: logger sees waiting copy and no approve control
-- [ ] E2E: "Read the emails" opens the thread with the reply text
+- [x] E2E: "Read the emails" opens the thread with the reply text
 Done when: the freezer repair can be taken from reported to booked in under 2 minutes by hand.
+Still open: `ingest-email` is written and unit tested but not uploaded (the Supabase tool asks the human to confirm: run `npm run deploy:functions`). The first E2E needs the Schedule screen from M10 to show the booking (the booking row itself was checked in the database). The logger E2E is covered by screen tests but was not walked on a phone.
 
 ## M9 Invoices, price check, repair history, reviews
 Goal: close the loop.

@@ -40,6 +40,12 @@ export function Routes() {
         {/* No swipe back: leaving while the emails are going out is not allowed. */}
         <Stack.Screen name="dispatch/[id]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="providers" />
+        <Stack.Screen name="job/[id]" />
+        <Stack.Screen name="offers/[id]" />
+        <Stack.Screen name="thread/[id]" />
+        {/* No swipe back to the offers: the choice has been made. */}
+        <Stack.Screen name="approved/[id]" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="brief/[id]" />
         <Stack.Screen name="dev-tools" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'} redirectTo="/">

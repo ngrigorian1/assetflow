@@ -102,3 +102,6 @@ Repairs header link: See past companies. Screen Past_Companies: Companies we hav
 Asset detail: Warranty and coverage / Read from your receipt and invoices when they were added. / Replacement fan motor (parts) / Covered until Dec 20, 2026 · 10 days left / Labor on that repair / Not covered. The invoice lists no labor guarantee. / Manufacturer warranty / Ended Jun 30, 2026, per the receipt / Ask Arctic about the fan motor. (The Is this covered? button is removed.)
 Add location: Short name / Street address / We use the address to find repair companies near this location. / Enter the address to continue.
 Dispatch: Searching near {Location} / Within 15 miles of {address}.
+
+## M8 additions (not in the canvas)
+Replied | Replied. Read the email. | See booking details | Get repair quotes | Couldn't approve. Try again. | Booked | To be arranged | No reply to simulate | Send a request to Coolpoint, Brightline or ProChill first. | Couldn't simulate a reply | Try again.

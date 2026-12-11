@@ -5,5 +5,14 @@ const prettierConfig = require('eslint-config-prettier');
 module.exports = defineConfig([
   expoConfig,
   prettierConfig,
-  { ignores: ['dist/*', 'design/*', '.expo/*', 'coverage/*', 'supabase/functions/*/index.ts'] },
+  {
+    ignores: [
+      '.claude/**',
+      'dist/*',
+      'design/*',
+      '.expo/*',
+      'coverage/*',
+      'supabase/functions/*/index.ts',
+    ],
+  },
 ]);

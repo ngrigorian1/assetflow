@@ -171,8 +171,14 @@ export type OpenReport = {
   symptom: Symptom;
   detail: string | null;
   reportedBy: string;
-  /** The companies have been emailed. */
-  requested: boolean;
+  /** The companies have been emailed. Null until then. */
+  request: {
+    id: string;
+    status: string;
+    /** Empty for a logger, who never sees prices. */
+    prices: (number | null)[];
+    booking: { company: string; visit: string | null } | null;
+  } | null;
 };
 
 /** Newest first. */
@@ -182,7 +188,10 @@ export async function listOpenReports(scope: string[] | null): Promise<OpenRepor
     .select(
       `id, symptom, detail, reported_by,
        equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, ${LOCATION}),
-       requests:repair_requests!repair_requests_report_id_fkey(status)`,
+       requests:repair_requests!repair_requests_report_id_fkey(id, status,
+         quotes!quotes_request_id_org_id_fkey(price_cents),
+         bookings!bookings_request_id_fkey(visit_text,
+           provider:providers!bookings_provider_id_org_id_fkey(name)))`,
     )
     .eq('status', 'open')
     .order('created_at', { ascending: false });
@@ -195,17 +204,35 @@ export async function listOpenReports(scope: string[] | null): Promise<OpenRepor
     detail: string | null;
     reported_by: string;
     equipment: { name: string; location: { name: string } | null };
-    requests: { status: string }[];
+    requests: {
+      id: string;
+      status: string;
+      quotes: { price_cents: number | null }[];
+      bookings: { visit_text: string | null; provider: { name: string } | null }[];
+    }[];
   };
-  return (data as unknown as Record[]).map((row) => ({
-    id: row.id,
-    machineName: row.equipment.name,
-    locationName: row.equipment.location?.name ?? '',
-    symptom: row.symptom,
-    detail: row.detail,
-    reportedBy: row.reported_by,
-    requested: row.requests.some((r) => r.status !== 'draft' && r.status !== 'closed'),
-  }));
+  return (data as unknown as Record[]).map((row) => {
+    const sent = row.requests.find((r) => r.status !== 'draft' && r.status !== 'closed');
+    const booking = sent?.bookings[0];
+    return {
+      id: row.id,
+      machineName: row.equipment.name,
+      locationName: row.equipment.location?.name ?? '',
+      symptom: row.symptom,
+      detail: row.detail,
+      reportedBy: row.reported_by,
+      request: sent
+        ? {
+            id: sent.id,
+            status: sent.status,
+            prices: sent.quotes.map((q) => q.price_cents),
+            booking: booking
+              ? { company: booking.provider?.name ?? '', visit: booking.visit_text }
+              : null,
+          }
+        : null,
+    };
+  });
 }
 
 /** A person's name. Admins can read the team; loggers can read only themselves. */

@@ -172,3 +172,58 @@ export const FREEZER_COVERAGE: CoverageItem[] = [
     detail: 'Ended Jun 30, 2026, per the receipt',
   },
 ];
+
+export type DemoReply = {
+  /** The company's address. Only these three answer in the demo. */
+  email: string;
+  /** How long after sending the reply arrives. */
+  afterMs: number;
+  text: string;
+  /** Their answer to AssetFlow's follow-up about parts and guarantee. */
+  followUp: string | null;
+};
+
+/** In arrival order. `weekday` is two days after today, e.g. "Saturday". */
+export const demoReplyEmails = (weekday: string): DemoReply[] => [
+  {
+    email: 'service@coolpoint.example',
+    afterMs: 4000,
+    text: `We can be there ${weekday} afternoon. $230 flat, with parts up to $100 included.`,
+    followUp: 'Parts up to $100 included. 30-day labor guarantee.',
+  },
+  {
+    email: 'dispatch@brightline.example',
+    afterMs: 8000,
+    text: 'We can send a technician tomorrow morning. $30 visit fee plus $150 for the first hour. Parts are extra.',
+    followUp: 'Parts extra. 90-day labor guarantee.',
+  },
+  {
+    email: 'hello@prochillburbank.example',
+    afterMs: 12000,
+    text: 'We have a technician free this afternoon, 4 to 6 pm. $60 call-out plus $150 for the first hour.',
+    followUp: null,
+  },
+];
+
+/** For a machine the demo has no story about. */
+export const GENERAL_BRIEF = {
+  typical: {
+    lowCents: 20000,
+    highCents: 50000,
+    area: 'your area',
+    note: 'Parts and extra time are what move the total. This is an estimate from similar repairs, not a quote.',
+  },
+  history: [],
+  watchFor: [
+    {
+      title: 'The visit fee',
+      detail: 'Ask whether the visit fee is credited toward the repair if you approve it.',
+    },
+  ],
+  questions: [
+    'What specifically caused the problem?',
+    'Has this part been repaired before?',
+    'Does the estimate include all parts, labor and any return visit?',
+    'What guarantee comes with the finished repair?',
+  ],
+};
