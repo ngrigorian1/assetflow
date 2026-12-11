@@ -12,7 +12,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M1 Database, security, seed | done (2026-12-10) |
 | M2 Accounts, roles, sign-in, join code | done (2026-12-10) |
 | M3 App shell, locations, team | done (2026-12-11) |
-| M4 Equipment list, detail, documents, coverage | not started |
+| M4 Equipment list, detail, documents, coverage | built, waiting for the simulator walk-through |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | not started |
 | M6 Report a problem, things to try, handoff | not started |
 | M7 Request service, providers, dispatch (email stub) | not started |
@@ -39,6 +39,8 @@ Decisions (add as made):
 - (2026-12-10) M3: "Tell me when" switches are saved on the phone, per person (no database table). Access codes are random and skip look-alike characters (0, O, 1, I, L)
 - (2026-12-10) M3: the tabs show plain location-filtered lists until M4 (Equipment), M6 to M9 (Repairs), M10 (Schedule) and M11 (Home and the notifications bell). Team gets its "Repair companies" row in M7 with the Providers screen
 - (2026-12-10) Team also leaves off "Admin accounts are set up by your business owner when they subscribe, not here." (same experimental line removed from Sign In)
+- (2026-12-11) M4: a database function tells everyone "under contract" without showing the agreement; the fan motor invoice (#4471) is now seeded
+- (2026-12-11) M4: "Add equipment" (M5), "Log a repair" (M9) and "Repair or replace?" (M12) say "Not connected yet" until those milestones
 - (2026-12-10) Sign In has no "Admin accounts are set up..." line and no demo-account hint; it shows the logo
 - (2026-12-10) Sign-in and join error wording is listed in SPEC 2.1
 - (2026-12-10) Any change the human makes to behavior or wording is written into the instruction files in the same PR (rule in CLAUDE.md)
@@ -48,6 +50,8 @@ Decisions (add as made):
 Blockers: none yet
 
 Log (newest first):
+- 2026-12-11 M4 built on branch `m4-equipment`: equipment list, machine page, Documents, "Ask Arctic" with the Sent screen. `npm run check` (122) and `npm run test:db` pass; new migration `under_contract` is applied and demo data reloaded.
+- Next: a person logs in on the simulator, walk the M4 flows, tick, merge. The "4th coverage row after attaching the demo invoice" part of one E2E needs M9.
 - 2026-12-11 M3 done: the human walked the new-logger and removed-access flows on the simulator and confirmed they work.
 - Next: M4 equipment list, detail, documents, coverage.
 - 2026-12-10 M3: walked on the simulator as dana: Glendale vs All locations on every tab, Add a location button rules; the human added a location and joined new loggers. Left to confirm by a person (needs passwords): new logger sees only their location and no Team controls; a removed logger cannot sign in.
@@ -162,10 +166,10 @@ Build:
 - [ ] `Documents` list per machine with files from storage and invoices from email
 - [ ] "Warranty and coverage" card on `Asset_Detail` per SPEC 5.4: reads `coverage_items` (written when a receipt or invoice is added, by the AI reader stub), NO on-demand check and NO "Is this covered?" button; admin link "Ask Arctic about the fan motor" sends the stub email. Table `coverage_items`.
 Tests:
-- [ ] UNIT: `repairTotal(repairs)` ($1,140 for the seeded freezer: 140 + 415 + 585)
-- [ ] UNIT: `warrantyStatus(item, today)` returns "10 days left" on 2026-12-10 for a Dec 20 end, "1 day left" the day before, and "Ended Dec 20, 2026" after
+- [x] UNIT: `repairTotal(repairs)` ($1,140 for the seeded freezer: 140 + 415 + 585)
+- [x] UNIT: `warrantyStatus(item, today)` returns "10 days left" on 2026-12-10 for a Dec 20 end, "1 day left" the day before, and "Ended Dec 20, 2026" after
 - [ ] E2E: the freezer card shows the 3 rows from SPEC 5.4 in order; after attaching the demo invoice a 4th row appears on top; no button named "Is this covered?" exists anywhere
-- [ ] UNIT: money formatting (`$1,140`, `$415`)
+- [x] UNIT: money formatting (`$1,140`, `$415`)
 - [ ] E2E: open freezer detail, see the three repairs in date order with the right amounts, "Parts covered until Dec 20"
 - [ ] E2E: maria sees Burbank list only; empty state text shows for a location with no equipment
 - [ ] E2E: "Ask Arctic Service Co." creates a stubbed outgoing message and shows `Sent`
