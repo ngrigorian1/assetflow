@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`keeps the same color names 1`] = `
+[
+  "ink",
+  "slate700",
+  "slate600",
+  "slate500",
+  "slate400",
+  "slate300",
+  "slate200",
+  "slate100",
+  "slate50",
+  "white",
+  "teal",
+  "tealDark",
+  "tealDeep",
+  "mint50",
+  "mint100",
+  "mint200",
+  "navy",
+  "amber500",
+  "amber50",
+  "amber100",
+  "amber700",
+  "amber800",
+  "amber900",
+  "red700",
+  "red600",
+]
+`;

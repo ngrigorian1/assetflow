@@ -1,0 +1,4 @@
+# The app opens to the AssetFlow screen. Runs against Expo Go on the iOS simulator.
+appId: host.exp.Exponent
+---
+- assertVisible: 'AssetFlow'

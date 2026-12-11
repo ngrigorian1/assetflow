@@ -1,0 +1,78 @@
+/**
+ * Calls our Supabase Edge Functions. The functions and their keys arrive in M13;
+ * until then every call fails and screens show their manual fallback.
+ */
+import type { z } from 'zod';
+
+import { getSupabase } from '@/data/supabase';
+
+import {
+  briefSchema,
+  coverageItemsSchema,
+  emailResultSchema,
+  equipmentReadsSchema,
+  foundCompaniesSchema,
+  invoiceReadSchema,
+  quoteReadSchema,
+  READ_STAGES,
+  tryItemsSchema,
+  upkeepJobsSchema,
+  type Integrations,
+} from './types';
+
+export const TIMEOUT_MS = 30_000;
+
+export class IntegrationError extends Error {}
+
+async function call<T extends z.ZodType>(
+  fn: 'read-photo' | 'send-email',
+  body: Record<string, unknown>,
+  schema: T,
+): Promise<z.infer<T>> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new IntegrationError(`${fn} timed out`)), TIMEOUT_MS);
+  });
+  try {
+    const { data, error } = await Promise.race([
+      getSupabase().functions.invoke(fn, { body }),
+      timeout,
+    ]);
+    if (error) throw new IntegrationError(`${fn} failed`);
+    const parsed = schema.safeParse(data);
+    if (!parsed.success) throw new IntegrationError(`${fn} returned an unexpected shape`);
+    return parsed.data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const live: Integrations = {
+  async readEquipmentPhotos(files, onProgress) {
+    onProgress?.({ percent: 10, stage: READ_STAGES[0] });
+    const result = await call('read-photo', { task: 'equipment', files }, equipmentReadsSchema);
+    onProgress?.({ percent: 100, stage: READ_STAGES[2] });
+    return result;
+  },
+  proposeUpkeep: (equipment) => call('read-photo', { task: 'upkeep', equipment }, upkeepJobsSchema),
+  proposeThingsToTry: (machineKind, symptom, machineName, history) =>
+    call(
+      'read-photo',
+      { task: 'thingsToTry', machineKind, symptom, machineName, history },
+      tryItemsSchema,
+    ),
+  readInvoice: (file) => call('read-photo', { task: 'invoice', file }, invoiceReadSchema),
+  readEmailReply: (emailText, context) =>
+    call('read-photo', { task: 'reply', emailText, context }, quoteReadSchema),
+  generateServiceBrief: (request, history) =>
+    call('read-photo', { task: 'brief', request, history }, briefSchema),
+  findNearbyCompanies: (address, machineKind, radiusMiles, excludeEmails) =>
+    call(
+      'read-photo',
+      { task: 'nearby', address, machineKind, radiusMiles, excludeEmails },
+      foundCompaniesSchema,
+    ),
+  readCoverage: (document, equipment) =>
+    call('read-photo', { task: 'coverage', document, equipment }, coverageItemsSchema),
+  sendEmail: (email) => call('send-email', { ...email }, emailResultSchema),
+};
