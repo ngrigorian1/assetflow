@@ -18,10 +18,10 @@ const replies = (weekday: string): DemoReply[] => [
     },
   },
   {
-    text: `We have an opening ${weekday} afternoon. $225 covers the visit, cleaning the water line and the first hour of labor. Parts up to $60 are included. 30-day labor guarantee.`,
+    text: `We have an opening ${weekday} afternoon. $225 covers the visit, labor and cleaning the water line. Parts up to $60 are included. 30-day labor guarantee.`,
     read: {
       priceCents: 22500,
-      feeText: 'Visit and first hour included',
+      feeText: 'Visit and labor included',
       earliestVisit: `${weekday} afternoon`,
       partsIncluded: 'up_to_amount',
       terms: '30-day labor guarantee',
@@ -47,6 +47,17 @@ const replies = (weekday: string): DemoReply[] => [
       earliestVisit: `${weekday} morning`,
       partsIncluded: 'no',
       terms: '60-day labor guarantee',
+      needsHumanReading: false,
+    },
+  },
+  {
+    text: 'We can come tomorrow afternoon. $260 including the $80 visit, labor and a new water filter. 90-day labor guarantee.',
+    read: {
+      priceCents: 26000,
+      feeText: '$80 visit included',
+      earliestVisit: 'Tomorrow afternoon',
+      partsIncluded: 'up_to_amount',
+      terms: '90-day labor guarantee',
       needsHumanReading: false,
     },
   },

@@ -54,12 +54,18 @@ export default function JobScreen() {
         />
       );
     } else {
+      const waiting = job.status === 'sent' || job.status === 'replied';
       footer = (
-        <Button
-          label={compareLabel(job.offers)}
-          disabled={!priced(job.offers).length}
-          onPress={() => router.push(`/offers/${job.requestId}`)}
-        />
+        <>
+          <Button
+            label={compareLabel(job.offers)}
+            disabled={!priced(job.offers).length}
+            onPress={() => router.push(`/offers/${job.requestId}`)}
+          />
+          {isDemo() && waiting && job.companies.some((c) => !c.replied) ? (
+            <SimulateReplies requestId={job.requestId} />
+          ) : null}
+        </>
       );
     }
   }
@@ -157,9 +163,6 @@ function Body({ job, isAdmin }: { job: Job; isAdmin: boolean }) {
       ) : null}
       {isAdmin && waiting ? (
         <Text style={styles.note}>Replies you get by email are read for you.</Text>
-      ) : null}
-      {isAdmin && waiting && isDemo() && replied < job.companies.length ? (
-        <SimulateReplies requestId={job.requestId!} />
       ) : null}
       {!isAdmin && waiting ? (
         <Text style={styles.note}>

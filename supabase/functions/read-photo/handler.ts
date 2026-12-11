@@ -389,6 +389,7 @@ Every company must have an email address that is actually published on its websi
           const email = str(c.email)?.toLowerCase();
           const distance = c.distanceMiles;
           if (!name || !email || !EMAIL.test(email) || seen.has(email)) return [];
+          if (typeof distance === 'number' && distance > radiusMiles) return [];
           seen.add(email);
           const phone = str(c.phone);
           const rating = c.rating;
