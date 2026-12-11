@@ -26,7 +26,7 @@ This is the exact data the canvas prototype uses. `supabase/seed.sql` must produ
 | Date | Issue | Company | Cost | Detail |
 |---|---|---|---|---|
 | Oct 3, 2026 | Door gasket replaced | Arctic Service Co. | $140 | parts $40, labor $100 |
-| Jun 12, 2026 | Evaporator fan motor | Arctic Service Co. | $415 | parts $115, labor $300, parts warranty until Dec 20, 2026 |
+| Jun 12, 2026 | Evaporator fan motor | Arctic Service Co. | $415 | parts $115, labor $300, parts warranty until Dec 20, 2026, invoice #4471 |
 | Feb 20, 2026 | Diagnostic and thermostat | Coolpoint Service | $585 | |
 
 Documents list for the freezer: Invoice door gasket (Oct 3, 2026, $140); Invoice fan motor (Jun 12, 2026, $415); Invoice diagnostic (Feb 20, 2026, $585); Purchase receipt (Mar 14, 2024, warranty details, $1,300); Equipment manual (added Mar 14, 2024).

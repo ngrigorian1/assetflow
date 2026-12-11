@@ -83,7 +83,7 @@ insert into t.expected values
   ('messages', 1, 0, 0),
   ('bookings', 2, 1, 1),
   ('repairs', 5, 3, 2),
-  ('invoices', 1, 0, 0),
+  ('invoices', 2, 0, 0),
   ('company_reviews', 3, 0, 0),
   ('notifications', 2, 1, 0);
 select t.login('dana');

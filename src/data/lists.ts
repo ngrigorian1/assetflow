@@ -8,18 +8,6 @@ type Machine = { name: string; location_id: string; location: { name: string } |
 const MACHINE = 'name, location_id, location:locations!equipment_location_id_org_id_fkey(name)';
 
 /** `scope` comes from scopeFilter: null means every location. */
-export async function listEquipment(scope: string[] | null): Promise<ListRow[]> {
-  let query = getSupabase().from('equipment').select(`id, ${MACHINE}`).order('created_at');
-  if (scope) query = query.in('location_id', scope);
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data as unknown as (Machine & { id: string })[]).map((row) => ({
-    id: row.id,
-    title: row.name,
-    locationName: row.location?.name ?? '',
-  }));
-}
-
 /** Machines with a problem reported and still open. */
 export async function listOpenRepairs(scope: string[] | null): Promise<ListRow[]> {
   let query = getSupabase()
