@@ -252,3 +252,73 @@ export async function getAdminName(): Promise<string | null> {
   if (error) throw error;
   return data as string | null;
 }
+
+export type FixedReport = {
+  id: string;
+  machineName: string;
+  locationName: string;
+  symptom: Symptom;
+  detail: string | null;
+  reportedBy: string;
+  requestId: string;
+  /** What the repair cost, and everything spent on that machine so far. */
+  costCents: number;
+  spentCents: number;
+};
+
+/** Reports whose repair was done on or after `since` ("2026-12-03"), newest first. */
+export async function listFixedReports(
+  scope: string[] | null,
+  since: string,
+): Promise<FixedReport[]> {
+  let query = getSupabase()
+    .from('problem_reports')
+    .select(
+      `id, symptom, detail, reported_by,
+       equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, ${LOCATION},
+         repairs!repairs_equipment_id_org_id_fkey(total_cents)),
+       requests:repair_requests!repair_requests_report_id_fkey(id, status,
+         repairs!repairs_request_id_fkey(repaired_on, total_cents))`,
+    )
+    .eq('status', 'closed')
+    .order('created_at', { ascending: false });
+  if (scope) query = query.in('location_id', scope);
+  const { data, error } = await query;
+  if (error) throw error;
+  type Record = {
+    id: string;
+    symptom: Symptom;
+    detail: string | null;
+    reported_by: string;
+    equipment: {
+      name: string;
+      location: { name: string } | null;
+      repairs: { total_cents: number }[];
+    };
+    requests: {
+      id: string;
+      status: string;
+      repairs: { repaired_on: string; total_cents: number }[];
+    }[];
+  };
+  return (data as unknown as Record[]).flatMap((row) => {
+    for (const request of row.requests) {
+      const repair = request.repairs.find((r) => r.repaired_on >= since);
+      if (request.status !== 'fixed' || !repair) continue;
+      return [
+        {
+          id: row.id,
+          machineName: row.equipment.name,
+          locationName: row.equipment.location?.name ?? '',
+          symptom: row.symptom,
+          detail: row.detail,
+          reportedBy: row.reported_by,
+          requestId: request.id,
+          costCents: repair.total_cents,
+          spentCents: row.equipment.repairs.reduce((sum, r) => sum + r.total_cents, 0),
+        },
+      ];
+    }
+    return [];
+  });
+}

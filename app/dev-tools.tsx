@@ -10,15 +10,13 @@ import { Toast } from '@/components/Toast';
 import { simulateNextReply } from '@/data/replies';
 import { canUseDevTools } from '@/logic/devTools';
 import { useProfile } from '@/session/SessionProvider';
-import { useToast } from '@/state/ToastProvider';
 
 const ACTIONS = [{ label: 'Reset demo data', arrives: 'Arrives in M14.' }];
 
 export default function DevTools() {
   const router = useRouter();
   const client = useQueryClient();
-  const { role, id: userId } = useProfile();
-  const toast = useToast();
+  const { role } = useProfile();
   const [note, setNote] = useState<{ title: string; sub: string } | null>(null);
 
   if (!canUseDevTools(process.env.EXPO_PUBLIC_DEMO, role)) return <Redirect href="/" />;
@@ -40,12 +38,7 @@ export default function DevTools() {
 
   async function simulateInvoiceEmail() {
     try {
-      const arrived = await invoiceArrives({
-        userId,
-        client,
-        toast,
-        open: (id) => router.push(`/invoice/${id}`),
-      });
+      const arrived = await invoiceArrives(client);
       setNote(
         arrived ?? {
           title: 'No invoice to simulate',

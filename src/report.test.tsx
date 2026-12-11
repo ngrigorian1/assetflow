@@ -63,6 +63,10 @@ let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: () => {},
+}));
+jest.mock('@/data/upkeep', () => ({
+  getSchedule: jest.fn(async () => ({ tasks: [], exceptions: [], visits: [] })),
 }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -76,6 +80,7 @@ jest.mock('@/data/reports', () => ({
   getReport: jest.fn(),
   saveSteps: jest.fn(),
   listOpenReports: jest.fn(),
+  listFixedReports: jest.fn(async () => []),
   getPersonName: jest.fn(async () => 'Maria S.'),
   getAdminName: jest.fn(async () => 'Dana R.'),
 }));

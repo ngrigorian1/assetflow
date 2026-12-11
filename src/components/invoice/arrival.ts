@@ -1,28 +1,13 @@
-// Demo only: the invoice email arriving, with a toast if the admin asked to be told.
+// Demo only: the invoice email arriving. The notification watcher does the pop-up.
 import type { QueryClient } from '@tanstack/react-query';
 
 import { simulateInvoice, type Arrived } from '@/data/invoices';
-import { loadPrefs } from '@/data/preferences';
-import type { ToastMessage } from '@/state/ToastProvider';
 
 export async function invoiceArrives(
-  options: {
-    userId: string;
-    client: QueryClient;
-    toast: (message: ToastMessage) => void;
-    open: (invoiceId: string) => void;
-  },
+  client: QueryClient,
   requestId?: string,
 ): Promise<Arrived | null> {
   const arrived = await simulateInvoice(requestId);
-  if (!arrived) return null;
-  void options.client.invalidateQueries();
-  if ((await loadPrefs(options.userId)).invoice) {
-    options.toast({
-      title: arrived.title,
-      sub: arrived.sub,
-      onPress: () => options.open(arrived.invoiceId),
-    });
-  }
+  if (arrived) void client.invalidateQueries();
   return arrived;
 }
