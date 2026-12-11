@@ -14,7 +14,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M3 App shell, locations, team | done (2026-12-11) |
 | M4 Equipment list, detail, documents, coverage | done (2026-12-11), except one E2E that needs M9 |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | done (2026-12-11), except the camera test on a real phone |
-| M6 Report a problem, things to try, handoff | not started |
+| M6 Report a problem, things to try, handoff | built; admin side still to walk on the simulator as dana; email preview test waits for M7 |
 | M7 Request service, providers, dispatch (email stub) | not started |
 | M8 Job, offers, thread, approve, brief | not started |
 | M9 Invoices, price check, repair history, reviews | not started |
@@ -41,6 +41,8 @@ Decisions (add as made):
 - (2026-12-10) Team also leaves off "Admin accounts are set up by your business owner when they subscribe, not here." (same experimental line removed from Sign In)
 - (2026-12-11) M4: a database function tells everyone "under contract" without showing the agreement; the fan motor invoice (#4471) is now seeded
 - (2026-12-11) M4: "Add equipment" (M5), "Log a repair" (M9) and "Repair or replace?" (M12) say "Not connected yet" until those milestones
+- (2026-12-11) M6: Back from Things to try leaves the report form behind, so one problem is never sent twice
+- (2026-12-11) M6: notification sub lines for each symptom were written by the agent (SPEC 9), for the human to confirm
 - (2026-12-11) M5: admin on "All locations" picks the location on the confirm screen; a location with no logger gets unassigned upkeep jobs (human's choice)
 - (2026-12-10) Sign In has no "Admin accounts are set up..." line and no demo-account hint; it shows the logo
 - (2026-12-10) Sign-in and join error wording is listed in SPEC 2.1
@@ -48,9 +50,11 @@ Decisions (add as made):
 - (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
 - (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
-Blockers: none. (M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
+Blockers: M6 admin flows need a person to sign in as dana on the simulator (agents cannot type passwords into the hosted database). (M6 handoff E2E "the email preview lists exactly those 2 steps" waits for the email builder in M7. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M6 built: Report a problem, Things to try, "Your manager has been told", open reports on Home and Repairs, and the first part of Request service ("What we send"; Continue arrives in M7). New migration `report_problem` is applied. `npm run check` and `npm run test:db` pass.
+- Walked on the simulator as maria: report with a photo, 2 steps, confirmation, Home, Repairs, report from a machine page, "Something else", "It's working now". Fixed: the keyboard covered "Send report". Next: walk the admin side as dana, then M7.
 - 2026-12-11 The reading progress bar now glides between steps (the human found the jumps choppy). Camera is still untested: the simulator has none.
 - 2026-12-11 M5 done: capture, reading, confirm and upkeep screens; one database function (`add_equipment`) saves everything. Walked on the simulator as maria: photo library, file picker opens, retake keeps photos, edited serial and weekly job saved, shows in the list and Schedule. The PDF-only and upkeep-off cases are covered by screen and database tests. Fixed: Back after saving went to Home. Next is M6.
 - Not built, for M13: asking which machine when one PDF covers several, and reading coverage from an uploaded receipt (the stub only knows the freezer).
@@ -204,26 +208,27 @@ Done when: adding the mixer end to end works and the new machine appears in the 
 ## M6 Report a problem, things to try, handoff
 Goal: the core logger-to-admin flow with the steps handed over.
 Build:
-- [ ] `Report_Problem`: machine select limited to the user's scope, 6 symptoms, required text for "Something else", detail field, "Send report"
-- [ ] `Troubleshooting` "Things to try": generated 4 items (machine-kind first item + 3 by symptom, from the stub `proposeThingsToTry`), loading state, tick to mark tried, "It's working now", "Still {symptom}. Tell my manager" (logger) or "Request service" (admin)
-- [ ] Saving the report stores `steps_done`; logger lands on `Sent` with "Steps you completed"
-- [ ] Admin Home/Repairs shows the new report; tapping it goes DIRECTLY to `Request_Service` (never to Things to try) with "Completed by Maria S."
-- [ ] Notification created for admin when a logger reports
+- [x] `Report_Problem`: machine select limited to the user's scope, 6 symptoms, required text for "Something else", detail field, "Send report"
+- [x] `Troubleshooting` "Things to try": generated 4 items (machine-kind first item + 3 by symptom, from the stub `proposeThingsToTry`), loading state, tick to mark tried, "It's working now", "Still a problem. Tell my manager" (logger) or "Still a problem. Request service" (admin)
+- [x] Saving the report stores `steps_done`; logger lands on `Sent` with "Steps you completed"
+- [x] Admin Home/Repairs shows the new report; tapping it goes DIRECTLY to `Request_Service` (never to Things to try) with "Completed by Maria S."
+- [x] Notification created for admin when a logger reports
 Tests:
-- [ ] UNIT: `thingsToTry(kind, symptom)` returns 4 items for every kind and symptom combination
-- [ ] UNIT: `stepsLabel(names, count)` gives "Completed by Maria S." / "Completed by you", "1 step" / "2 steps" / "None"
-- [ ] UNIT: "Something else" with empty text is rejected
-- [ ] DB: maria can only report on Burbank machines
+- [x] UNIT: `thingsToTry(kind, symptom)` returns 4 items for every kind and symptom combination
+- [x] UNIT: `stepsLabel(names, count)` gives "Completed by Maria S." / "Completed by you", "1 step" / "2 steps" / "None"
+- [x] UNIT: "Something else" with empty text is rejected
+- [x] DB: maria can only report on Burbank machines
 - [ ] E2E (regression for the fixed bug): as maria report the freezer "Running warm", tick 2 items, "Tell my manager"; as dana open that repair: you land on Request service, NOT Things to try, the row says "Completed by Maria S." and "2 steps", and the email preview lists exactly those 2 steps
 - [ ] E2E: dana reports a problem herself and sees "Completed by you"
 - [ ] E2E: back from Request service (taken over) goes to Home
-- [ ] E2E: maria's Home shows her open report as "Your manager has been told."
+- [x] E2E: maria's Home shows her open report as "Your manager has been told."
 Done when: the handoff regression test passes and nothing in the app says "checks" for these steps (add a grep test that fails if the string "checks tried" or "Quick checks" appears in `app/` or `src/`).
 
 ## M7 Request service, providers, dispatch
 Goal: build and send the email request (send is a stub).
 Build:
-- [ ] `Request_Service` per SPEC 6.4 (ASAP / Pick a day, priority, company checklist, nearby toggle, "What we send" rows; steps row hidden for upkeep)
+- [ ] `Request_Service` per SPEC 6.4 (ASAP / Pick a day, company checklist, nearby toggle; steps row hidden for upkeep). M6 already built the header and "What we send" rows
+- [ ] Close the M6 handoff E2E: the email preview lists exactly the 2 steps the logger completed
 - [ ] `Providers` screen: usual toggle, add company with email
 - [ ] `Dispatch`: preview with From/To/Subject/body from the email builder, edit email, "Change who gets it", Send
 - [ ] `src/logic/email.ts` `buildRequestEmail(...)` for repair and for upkeep

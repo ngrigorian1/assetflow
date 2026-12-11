@@ -1,27 +1,27 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Header } from '@/components/Header';
-import { ScopedList } from '@/components/ScopedList';
+import { OpenReports } from '@/components/report/OpenReports';
 import { Screen } from '@/components/Screen';
-import { listOpenRepairs } from '@/data/lists';
 import { useLocationScope } from '@/state/LocationScope';
 import { colors, type } from '@/theme/tokens';
 
-/** Open reports only for now. The full tab arrives with M6 to M9. */
+/** Open reports only for now. The rest of the tab arrives with M7 to M9. */
 export default function Repairs() {
+  const router = useRouter();
   const { title } = useLocationScope();
   return (
-    <Screen inTabs header={<Header title="Repairs" subtitle={title} />}>
+    <Screen
+      inTabs
+      header={<Header title="Repairs" subtitle={title} />}
+      footer={<Button label="Report a problem" onPress={() => router.push('/report-problem')} />}
+    >
       <Text accessibilityRole="header" style={styles.heading}>
         Open
       </Text>
-      <ScopedList
-        name="repairs"
-        load={listOpenRepairs}
-        empty={(location) =>
-          location ? `No repairs in progress at ${location}.` : 'No repairs in progress.'
-        }
-      />
+      <OpenReports place="repairs" />
     </Screen>
   );
 }

@@ -105,7 +105,8 @@ This is the core flow. States of one repair: reported, things tried, service req
 Available from Home, Repairs and equipment. Fields:
 - "Which machine?" limited to machines at the user's location (admin: the location scope they are in).
 - Symptom chips, in this order (map to `sym` 0 to 5): Running warm, Won't turn on, Leaking, Odd noise, Error on display, Other. The chip says "Other"; everywhere else that symptom is written "Something else" (summary rows, emails). Chips are single-select; the first is selected by default. Below the chips: an optional photo box ("Add a photo" / "Photo added. Tap to remove"). "Something else" requires a written description ("Describe the problem (required)"); other symptoms have "More detail (optional)" with hint "Since when, what you have tried, any error codes".
-- Button "Send report". Hint "Your manager is notified right away."
+- Button "Send report". Hint "Your manager is notified right away." The report is saved (and the admin notified) as soon as it is tapped.
+- "Report a problem" on a machine's page opens this screen with that machine already chosen. The photo box offers "Take a photo" and "Choose from your photos". The description field's keyboard has a "Done" key.
 - If a location has no equipment: "No equipment at {location} yet. Add equipment first, then you can report problems."
 
 ### 6.2 Things to try (`Troubleshooting`)
@@ -113,7 +114,8 @@ Formerly called "checks". NEVER use the word "checks" for these. User-facing wor
 - Title "Things to try". Banner "Keep it safe. Never open a panel or touch wiring. If something smells like burning, stop and call your manager."
 - Text "Suggested for this problem. Tap each one you have tried, and we pass them on to the repair company." Footer text "What you try goes with the request."
 - Four items: the first depends on the machine kind (cold: "Check the door is fully closed"; ice: "Check the water supply valve is open"; fryer: "Check the power switch and breaker"; mixer: "Check the bowl and attachment are locked in"), the other three depend on the symptom. Each item has a short sub line. Tap to mark as tried (check circle). A short "Thinking about your {machine}" loading state precedes the list (generated list; stub is fine).
-- Two outcomes: "It's working now" (closes the report), or the button "Still a problem. Tell my manager" for a logger, "Still a problem. Request service" for an admin.
+- Back from this screen returns to where the report was started, not to the form, because the report has already been sent.
+- Two outcomes: "It's working now" (closes the report and goes Home), or the button "Still a problem. Tell my manager" for a logger, "Still a problem. Request service" for an admin.
 - Wording for counts everywhere else: "N steps" / "None", labelled "Completed by {name}" or "Completed by you". In emails: "We already completed these steps:" and "No troubleshooting steps have been completed yet." Home line example: "You completed 2 steps and it is still warm."
 
 ### 6.3 Handoff from logger to admin (IMPORTANT, a known bug was fixed here)
@@ -192,6 +194,7 @@ PENDING DESIGN DECISION: the human disliked this Home (three differently styled 
 
 ## 9. Notifications
 `Notifications`: empty state "Nothing new. Replies from repair companies and invoices we find will show up here." Each notification has a title, a sub line, an unread dot, a relative time ("2h ago", "Yesterday") and opens the related screen. Seed examples: "Maria S. reported a problem / Walk-in freezer is running warm" (admin), "Maintenance due Friday / Clean condenser coils · Burbank" (admin), "Clean condenser coils on Friday" (logger). Kinds: company replied ("{Company} replied: $230" with "Sat afternoon · $230 flat"), invoice found, maintenance due, a manager reports a problem. Notifications are filtered by role and location.
+A logger's report notifies the admins: title "{Name} reported a problem", sub line by symptom: "{Machine} is running warm", "{Machine} won't turn on", "{Machine} is leaking", "{Machine} is making an odd noise", "{Machine} is showing an error", or for Something else "{Machine}: {what they typed}". An admin's own report notifies nobody.
 "Tell me when" has four toggles in Team, all on by default: "A repair company replies", "An invoice is found", "Maintenance is due", "A manager reports a problem". While the app is open, an admin (never a logger) sees a toast for a new event of an enabled kind: title and sub line, auto-dismiss after about 5 seconds, tap opens the related screen. Push notifications are optional and come last; the in-app list is enough for the demo. The toggles are saved on the phone, separately for each person.
 
 ## 10. Locations

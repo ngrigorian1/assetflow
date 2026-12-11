@@ -1,4 +1,6 @@
-// "Sent": confirms an email went to a company. Other kinds arrive with later milestones.
+// "Sent": confirms something went out. `kind=mgr` is a logger's report reaching the
+// manager; without a kind it is an email to a company. More kinds arrive later.
+import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
@@ -6,44 +8,102 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
+import { QueryState } from '@/components/QueryState';
 import { Screen } from '@/components/Screen';
+import { getAdminName, getReport } from '@/data/reports';
+import { doneCount, stepsCount, symptomText } from '@/logic/report';
 import { colors, space, type } from '@/theme/tokens';
 
-export default function Sent() {
-  const router = useRouter();
-  const { company, question, attached, noun } = useLocalSearchParams<{
-    company: string;
-    question: string;
-    attached: string;
-    noun: string;
-  }>();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/equipment'));
+type Params = {
+  kind?: string;
+  report: string;
+  company: string;
+  question: string;
+  attached: string;
+  noun: string;
+};
 
+export default function Sent() {
+  const params = useLocalSearchParams<Params>();
+  return params.kind === 'mgr' ? <ToManager reportId={params.report} /> : <ToCompany {...params} />;
+}
+
+function ToCompany({ company, question, attached, noun }: Params) {
+  const router = useRouter();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/equipment'));
   return (
     <Screen
       header={<Header title="" onBack={back} />}
       footer={<Button label={`Back to the ${noun}`} onPress={back} />}
     >
+      <Message
+        title={`Sent to ${company}`}
+        line={`They'll reply by email. Their answer will show up on the ${noun}'s page.`}
+        rows={[
+          ['Question', question],
+          ['Attached', attached],
+        ]}
+      />
+    </Screen>
+  );
+}
+
+function ToManager({ reportId }: { reportId: string }) {
+  const router = useRouter();
+  const home = () => router.dismissTo('/');
+  const query = useQuery({
+    queryKey: ['sentReport', reportId],
+    queryFn: async () => {
+      const [report, admin] = await Promise.all([getReport(reportId), getAdminName()]);
+      return { report, admin };
+    },
+  });
+  return (
+    <Screen
+      header={<Header title="" onBack={home} />}
+      footer={<Button label="Back to home" onPress={home} />}
+    >
+      <QueryState query={query}>
+        {({ report, admin }) => {
+          if (!report) return null;
+          // "Dana R." is called Dana.
+          const first = admin?.split(' ')[0] ?? 'Your manager';
+          const symptom = symptomText(report.symptom, report.detail);
+          return (
+            <Message
+              title="Your manager has been told"
+              line={`${first} will see it right away and choose a repair person. You can follow along on the Repairs tab.`}
+              rows={[
+                ['Problem', `${report.machine.name}: ${symptom.toLowerCase()}`],
+                ['Steps you completed', stepsCount(doneCount(report.steps))],
+              ]}
+            />
+          );
+        }}
+      </QueryState>
+    </Screen>
+  );
+}
+
+function Message({ title, line, rows }: { title: string; line: string; rows: string[][] }) {
+  return (
+    <>
       <View style={styles.tick}>
         <Check size={32} color={colors.ink} />
       </View>
       <Text accessibilityRole="header" style={styles.title}>
-        Sent to {company}
+        {title}
       </Text>
-      <Text style={styles.line}>
-        {`They'll reply by email. Their answer will show up on the ${noun}'s page.`}
-      </Text>
+      <Text style={styles.line}>{line}</Text>
       <Card>
-        <View style={styles.row}>
-          <Text style={styles.label}>Question</Text>
-          <Text style={styles.value}>{question}</Text>
-        </View>
-        <View style={[styles.row, styles.divided]}>
-          <Text style={styles.label}>Attached</Text>
-          <Text style={styles.value}>{attached}</Text>
-        </View>
+        {rows.map(([label, value], index) => (
+          <View key={label} style={[styles.row, index > 0 ? styles.divided : null]}>
+            <Text style={styles.label}>{label}</Text>
+            <Text style={styles.value}>{value}</Text>
+          </View>
+        ))}
       </Card>
-    </Screen>
+    </>
   );
 }
 
