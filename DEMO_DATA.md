@@ -30,7 +30,7 @@ This is the exact data the canvas prototype uses. `supabase/seed.sql` must produ
 | Feb 20, 2026 | Diagnostic and thermostat | Coolpoint Service | $585 | |
 
 Documents list for the freezer: Invoice door gasket (Oct 3, 2026, $140); Invoice fan motor (Jun 12, 2026, $415); Invoice diagnostic (Feb 20, 2026, $585); Purchase receipt (Mar 14, 2024, warranty details, $1,300); Equipment manual (added Mar 14, 2024).
-Repair or replace: a new freezer costs about $2,400; half is $1,200; next repair about $400.
+Repair or replace: a new freezer costs about $2,400; half is $1,200; next repair about $400. Stored on the freezer (`replacement_cents`, `next_repair_cents`); no other machine has them.
 
 ## Other repair history (made-up demo details, approved 2026-12-10)
 | Date | Equipment | Issue | Company | Cost | Detail |

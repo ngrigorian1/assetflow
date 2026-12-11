@@ -1,6 +1,7 @@
 // Everything the equipment screens work out from the stored records.
 import { daysUntil, longDate, monthYear, shortDate } from './dates';
 import { formatMoney } from './money';
+import { verdict } from './replace';
 
 export const CATEGORIES = [
   { key: 'refrigeration_ice', label: 'Refrigeration and ice' },
@@ -71,9 +72,7 @@ export function spendShare(spentCents: number, priceCents: number) {
 
 /** The chip on the "Repair or replace?" row (SPEC 15.7). */
 export function repairOrReplaceChip(spentCents: number): string {
-  if (spentCents >= 120_000) return 'Replace soon';
-  if (spentCents >= 100_000) return 'Getting close';
-  return 'Admin';
+  return { replace: 'Replace soon', close: 'Getting close', keep: 'Admin' }[verdict(spentCents)];
 }
 
 /** "10 days left", "1 day left", or "Ended Dec 20, 2026". */

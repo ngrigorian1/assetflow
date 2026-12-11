@@ -52,6 +52,7 @@ export function Routes() {
         <Stack.Screen name="log-repair/[id]" />
         <Stack.Screen name="review/[id]" />
         <Stack.Screen name="past-companies" />
+        <Stack.Screen name="replace/[id]" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="dev-tools" />
       </Stack.Protected>

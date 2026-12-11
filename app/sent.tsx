@@ -1,6 +1,6 @@
 // "Sent": confirms something went out (SPEC 15.8). `kind=mgr` is a logger's report reaching
-// the manager, `diff` and `price` are questions about an invoice, and without a kind it is a
-// question about a machine's coverage.
+// the manager, `diff` and `price` are questions about an invoice, `replace` asks for the price
+// of a new machine, and without a kind it is a question about a machine's coverage.
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
@@ -22,13 +22,36 @@ type Params = {
   question: string;
   attached: string;
   noun: string;
+  /** The AssetFlow address it went out from. */
+  from: string;
 };
 
 export default function Sent() {
   const params = useLocalSearchParams<Params>();
   if (params.kind === 'mgr') return <ToManager reportId={params.report} />;
   if (params.kind === 'diff' || params.kind === 'price') return <AboutInvoice {...params} />;
+  if (params.kind === 'replace') return <Replacement {...params} />;
   return <ToCompany {...params} />;
+}
+
+function Replacement({ question, from }: Params) {
+  const router = useRouter();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/equipment'));
+  return (
+    <Screen
+      header={<Header title="" onBack={back} />}
+      footer={<Button label="Back to the verdict" onPress={back} />}
+    >
+      <Message
+        title="Asked for replacement prices"
+        line="They reply by email. You can compare a new machine against more repairs."
+        rows={[
+          ['Request', question],
+          ['Sent from', from],
+        ]}
+      />
+    </Screen>
+  );
 }
 
 function AboutInvoice({ kind, company, question, attached }: Params) {

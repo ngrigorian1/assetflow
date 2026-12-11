@@ -33,6 +33,9 @@ Mood: calm, trustworthy, practical. A busy restaurant manager uses this with one
 | `amber900` | #78350F | Strong text on amber |
 | `red700` | #B91C1C | Overdue ("N days late"), errors |
 | `red600` | #DC2626 | Destructive buttons |
+| `red50`, `red300`, `red800`, `red900` | #FEF2F2, #FCA5A5, #991B1B, #7F1D1D | "Replace" verdict card: fill, border, small line, text |
+| `teal900` | #134E4A | Text on the mint "Keep repairing" verdict card |
+| `sky400` | #38BDF8 | Third segment of the repair spending bar |
 
 Status rules: amber means "needs you soon", red means overdue or an error, teal means done or primary. Never rely on colour alone: pair with a word or an icon.
 
@@ -88,6 +91,8 @@ export const colors = {
   amber500: '#F59E0B', amber50: '#FFFBEB', amber100: '#FEF3C7',
   amber700: '#B45309', amber800: '#92400E', amber900: '#78350F',
   red700: '#B91C1C', red600: '#DC2626',
+  red50: '#FEF2F2', red300: '#FCA5A5', red800: '#991B1B', red900: '#7F1D1D',
+  teal900: '#134E4A', sky400: '#38BDF8',
 } as const;
 
 export const lift = {

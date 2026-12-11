@@ -38,6 +38,7 @@ insert into public.access_codes (code, org_id, location_id, created_by) values
 
 -- Equipment: 01 freezer, 02 mixer, 03 hood, 04 dish machine, 05 water heater (Burbank);
 -- 06 exhaust fan, 07 prep fridge, 08 ice machine, 09 fryer (Glendale).
+-- Only the freezer has a replacement price (set just after the machines are added).
 insert into public.equipment
   (id, org_id, location_id, name, model, serial, type, category, kind, area,
    purchased_on, store, price_cents, warranty_ends_on, next_service_on, created_at)
@@ -67,6 +68,10 @@ from (values
   ('09', 2, 'Fryer', null, null, null, 'cooking', 'fryer', null,
    null, null, null, '2025-12-31', null)
 ) as v(n, loc, name, model, serial, type, category, kind, area, bought, store, price, warranty, service);
+
+update public.equipment
+   set replacement_cents = 240000, next_repair_cents = 40000
+ where id = 'e0000000-0000-4000-8000-000000000001';
 
 -- Freezer documents. The files themselves are uploaded by later milestones.
 insert into public.equipment_files

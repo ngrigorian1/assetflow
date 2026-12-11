@@ -80,6 +80,9 @@ export type Machine = {
   area: string | null;
   locationName: string;
   priceCents: number | null;
+  /** What a new one costs, and the likely next repair. Null if nobody has priced it. */
+  replacementCents: number | null;
+  nextRepairCents: number | null;
   repairs: (Repair & { company: Company | null })[];
   coverage: Coverage[];
   documents: Doc[];
@@ -92,6 +95,8 @@ type MachineRecord = {
   serial: string | null;
   area: string | null;
   price_cents: number | null;
+  replacement_cents: number | null;
+  next_repair_cents: number | null;
   location: { name: string } | null;
   repairs: {
     id: string;
@@ -127,7 +132,7 @@ export async function getMachine(id: string): Promise<Machine | null> {
   const { data, error } = await getSupabase()
     .from('equipment')
     .select(
-      `id, name, model, serial, area, price_cents, ${LOCATION},
+      `id, name, model, serial, area, price_cents, replacement_cents, next_repair_cents, ${LOCATION},
        repairs!repairs_equipment_id_org_id_fkey(id, issue, repaired_on, total_cents, parts_cents,
          labor_cents, parts_warranty_until, company_name,
          provider:providers!repairs_provider_id_org_id_fkey(id, name, email),
@@ -148,6 +153,8 @@ export async function getMachine(id: string): Promise<Machine | null> {
     area: row.area,
     locationName: row.location?.name ?? '',
     priceCents: row.price_cents,
+    replacementCents: row.replacement_cents,
+    nextRepairCents: row.next_repair_cents,
     // Newest first.
     repairs: row.repairs
       .map((r) => ({
@@ -196,19 +203,36 @@ export async function getInvoiceNumber(repairId: string): Promise<string | null>
   return data?.invoice_number ?? null;
 }
 
+/** The approved price of a repair on this machine that has no accepted invoice yet. */
+export async function getBookedEstimate(equipmentId: string): Promise<number | null> {
+  const db = getSupabase();
+  const requests = await db
+    .from('repair_requests')
+    .select('chosen_quote_id')
+    .eq('equipment_id', equipmentId)
+    .in('status', ['approved', 'invoiced']);
+  if (requests.error) throw requests.error;
+  const chosen = requests.data.flatMap((r) => (r.chosen_quote_id ? [r.chosen_quote_id] : []));
+  if (!chosen.length) return null;
+  const quotes = await db.from('quotes').select('price_cents').in('id', chosen);
+  if (quotes.error) throw quotes.error;
+  return quotes.data.reduce((sum, q) => sum + (q.price_cents ?? 0), 0) || null;
+}
+
 /** Emails a company one question and keeps a copy. Admin only (the database enforces it). */
 export async function emailCompany(
   orgId: string,
   company: Company,
   subject: string,
   body: string,
+  kind: 'coverage_question' | 'replacement_request' = 'coverage_question',
 ): Promise<void> {
   const { messageId } = await integrations.sendEmail({
     requestId: null,
     to: company.email,
     subject,
     body,
-    kind: 'coverage_question',
+    kind,
   });
   const { error } = await getSupabase().from('messages').insert({
     org_id: orgId,
