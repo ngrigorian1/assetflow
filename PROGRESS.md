@@ -27,6 +27,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) The human removed the "Lowest price" / "Soonest visit" sort buttons on Compare prices. Finished repairs no longer show under "Open" in Repairs
 - (2026-12-11) Home redesigned with the human from mockups (SPEC 8, replaces the plain Option A list): dark greeting top, white sheet, "Needs you" cards with a soft shadow, then "Recently fixed" and "Coming up" as plain lines. No prices on Home. Marking a job done now happens on Schedule, not Home
 - (2026-12-11) M11: a finished repair stays on Home and in Repairs "Open" for 7 days. A repair leaves the admin's "needs you" list once a company is booked
 - (2026-12-11) M11: one watcher looks for new notifications every 5 seconds and does every pop-up, so replies and invoices no longer pop up from their own screens
@@ -68,6 +69,7 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". To get back to an unapproved upkeep request, tap its "Finding a technician" row. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 Fixed: finished repairs showed as open and still offered "Compare prices" and "Approve". Removed the sort buttons.
 - 2026-12-11 Built the new Home design. `npm run check` passes; no database changes. Walked as dana on the simulator; the logger version is covered by screen tests only.
 - 2026-12-11 M11 walked as dana: Home list and finished repairs, two simulated replies (pop-up seen, Home rows showed the new prices), notifications list, opening a reply landed on Compare prices. Tapping the pop-up itself is covered by a screen test only.
 - 2026-12-11 M11 built: new Home (one "needs you" list), notifications screen, bell badge, pop-ups. No database changes. `npm run check` and `npm run test:db` pass.

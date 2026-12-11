@@ -2,7 +2,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { ErrorText } from '@/components/ErrorText';
@@ -19,16 +19,10 @@ import {
   shortName,
   sortOffers,
   type Offer,
-  type Sort,
 } from '@/logic/offers';
 import { today } from '@/logic/today';
 import { useProfile } from '@/session/SessionProvider';
-import { colors, radius, space, target, type } from '@/theme/tokens';
-
-const SORTS: { key: Sort; label: string }[] = [
-  { key: 'lowest', label: 'Lowest price' },
-  { key: 'soonest', label: 'Soonest visit' },
-];
+import { colors, radius, space, type } from '@/theme/tokens';
 
 export default function Offers() {
   const router = useRouter();
@@ -38,7 +32,6 @@ export default function Offers() {
   const isAdmin = profile.role === 'admin';
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useJob(id);
-  const [sort, setSort] = useState<Sort>('lowest');
   const [approving, setApproving] = useState('');
   const [failed, setFailed] = useState(false);
 
@@ -63,9 +56,7 @@ export default function Offers() {
       header={
         <Header
           title="Compare prices"
-          subtitle={
-            query.data && isAdmin ? offersSubtitle(query.data.offers.length, sort) : undefined
-          }
+          subtitle={query.data && isAdmin ? offersSubtitle(query.data.offers.length) : undefined}
           onBack={back}
         />
       }
@@ -73,28 +64,15 @@ export default function Offers() {
       <QueryState query={query}>
         {(job) => {
           if (!job) return null;
-          const offers = sortOffers(job.offers, sort, today());
+          const offers = sortOffers(job.offers, 'lowest', today());
+          // Prices can be approved only until a company is booked or the repair is done.
+          const open = !job.booking && (job.status === 'sent' || job.status === 'replied');
           const cheapest = lowestPrice(offers);
           const soonest = sortOffers(priced(job.offers), 'soonest', today())[0]?.quoteId;
           const several = priced(offers).length > 1;
           const waiting = job.companies.filter((c) => !c.replied);
           return (
             <>
-              {isAdmin ? (
-                <View style={styles.sorts}>
-                  {SORTS.map((option) => (
-                    <Pressable
-                      key={option.key}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: sort === option.key }}
-                      onPress={() => setSort(option.key)}
-                      style={[styles.chip, sort === option.key ? styles.chipOn : null]}
-                    >
-                      <Text style={styles.chipText}>{option.label}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              ) : null}
               {failed ? <ErrorText>{"Couldn't approve. Try again."}</ErrorText> : null}
               {isAdmin && !offers.length ? (
                 <View style={styles.empty}>
@@ -128,7 +106,7 @@ export default function Offers() {
                   {offer.visit ? <Text style={styles.visit}>{offer.visit}</Text> : null}
                   {offer.fee ? <Text style={styles.text}>{offer.fee}</Text> : null}
                   {offer.terms ? <Text style={styles.text}>{offer.terms}</Text> : null}
-                  {isAdmin && offer.priceCents !== null && !job.booking ? (
+                  {isAdmin && offer.priceCents !== null && open ? (
                     <Button
                       label={`Approve ${shortName(offer.company)}`}
                       variant={index === 0 ? 'primary' : 'secondary'}
@@ -138,12 +116,12 @@ export default function Offers() {
                   ) : null}
                 </View>
               ))}
-              {!isAdmin ? (
+              {!isAdmin && open ? (
                 <Text style={styles.text}>
                   Your manager will pick a provider and approve the repair.
                 </Text>
               ) : null}
-              {waiting.length && !job.booking ? (
+              {waiting.length && open ? (
                 <Text style={styles.text}>
                   {`Still waiting: ${waiting.map((c) => shortName(c.name)).join(', ')}`}
                 </Text>
@@ -164,18 +142,6 @@ export default function Offers() {
 }
 
 const styles = StyleSheet.create({
-  sorts: { flexDirection: 'row', gap: space.sm },
-  chip: {
-    minHeight: target.min,
-    justifyContent: 'center',
-    paddingHorizontal: space.lg,
-    borderRadius: radius.chip,
-    borderWidth: 1,
-    borderColor: colors.slate300,
-    backgroundColor: colors.white,
-  },
-  chipOn: { borderColor: colors.tealDark, borderWidth: 2, backgroundColor: colors.mint50 },
-  chipText: { ...type.body, color: colors.ink },
   empty: { gap: space.xs, paddingVertical: space.xl },
   card: {
     backgroundColor: colors.white,

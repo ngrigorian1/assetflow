@@ -120,10 +120,8 @@ export function compareLabel(offers: Offer[]): string {
   return `Compare ${n} ${n === 1 ? 'price' : 'prices'}`;
 }
 
-export const offersSubtitle = (replies: number, sort: Sort) =>
-  `${replies} ${replies === 1 ? 'reply' : 'replies'} · sorted by ${
-    sort === 'lowest' ? 'lowest price' : 'soonest visit'
-  }`;
+export const offersSubtitle = (replies: number) =>
+  `${replies} ${replies === 1 ? 'reply' : 'replies'} · sorted by lowest price`;
 
 export const REPAIR_STEPS = ['Reported', 'Quotes', 'Booked', 'Fixed'] as const;
 

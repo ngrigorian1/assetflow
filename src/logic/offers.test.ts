@@ -92,8 +92,8 @@ test('button and header wording', () => {
   expect(compareLabel([])).toBe('Waiting for the first reply');
   expect(compareLabel([cool])).toBe('Compare 1 price');
   expect(compareLabel([cool, bright, unread])).toBe('Compare 2 prices');
-  expect(offersSubtitle(1, 'lowest')).toBe('1 reply · sorted by lowest price');
-  expect(offersSubtitle(2, 'soonest')).toBe('2 replies · sorted by soonest visit');
+  expect(offersSubtitle(1)).toBe('1 reply · sorted by lowest price');
+  expect(offersSubtitle(2)).toBe('2 replies · sorted by lowest price');
 });
 
 test('short forms match the demo data', () => {

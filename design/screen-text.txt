@@ -26,7 +26,7 @@ Good morning, | Good afternoon, | Good evening, | _ things to take care of | 1 t
 Schedule | Find a technician | Skip this time | Coming up | ! | Find a technician | Skip this time | Remove task | Home | Equipment | Repairs | Schedule
 
 ## Offers
-Compare prices | No replies yet | We will tell you the moment one arrives. | Lowest price | Soonest | Your manager will pick a provider and approve the repair. | Still waiting: _ | Read the emails | Home | Equipment | Repairs | Schedule
+Compare prices | No replies yet | We will tell you the moment one arrives. | Lowest price | Soonest | This repair is done. | Your manager will pick a provider and approve the repair. | Still waiting: _ | Read the emails | Home | Equipment | Repairs | Schedule
 
 ## Repair_Review
 Check the invoice | Read from your photo | $140 added. Repairs now total $1,140. | Issue | Door gasket replaced | Technician | Arctic Service Co. | Date | Oct 3, 2026 | Cost | $140.00 | Parts $40, labor $100 | Warranty | None written on the invoice | Save repair
