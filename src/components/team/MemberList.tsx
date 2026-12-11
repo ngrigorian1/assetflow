@@ -55,7 +55,7 @@ export function MemberList() {
                   <Text style={styles.name}>{member.name}</Text>
                   <Text style={styles.sub}>Logger · {member.locationName}</Text>
                 </View>
-                {!member.removed && asking !== member.id ? (
+                {asking !== member.id ? (
                   <Pressable
                     onPress={() => setAsking(member.id)}
                     accessibilityRole="button"
@@ -65,21 +65,7 @@ export function MemberList() {
                   </Pressable>
                 ) : null}
               </View>
-              {member.removed ? (
-                <View style={styles.line}>
-                  <Text style={[styles.sub, styles.grow]}>
-                    Access removed. They cannot sign in.
-                  </Text>
-                  <Pressable
-                    onPress={() => restore(member)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Undo removing ${member.name}`}
-                    style={styles.link}
-                  >
-                    <Text style={styles.linkText}>Undo</Text>
-                  </Pressable>
-                </View>
-              ) : asking === member.id ? (
+              {asking === member.id ? (
                 <>
                   <Text style={styles.question}>
                     {`Remove ${first}'s access? They'll be signed out and their sign-up code stops working.`}
@@ -146,5 +132,4 @@ const styles = StyleSheet.create({
   danger: { backgroundColor: colors.red700, borderColor: colors.red700 },
   dangerText: { color: colors.white },
   link: { minHeight: target.min, minWidth: target.min, justifyContent: 'center' },
-  linkText: { ...type.button, color: colors.tealDark },
 });

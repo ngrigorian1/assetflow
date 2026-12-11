@@ -9,16 +9,17 @@ export type Member = {
   name: string;
   locationName: string;
   canAddEquipment: boolean;
-  removed: boolean;
 };
 
+/** Loggers who still have access. Removed people are left out. */
 export async function listLoggers(): Promise<Member[]> {
   const { data, error } = await getSupabase()
     .from('profiles')
     .select(
-      'id, display_name, can_add_equipment, disabled, location:locations!profiles_location_id_org_id_fkey(name)',
+      'id, display_name, can_add_equipment, location:locations!profiles_location_id_org_id_fkey(name)',
     )
     .eq('role', 'logger')
+    .eq('disabled', false)
     .order('created_at')
     .order('display_name');
   if (error) throw error;
@@ -27,7 +28,6 @@ export async function listLoggers(): Promise<Member[]> {
     name: row.display_name,
     locationName: (row.location as unknown as { name: string } | null)?.name ?? '',
     canAddEquipment: row.can_add_equipment,
-    removed: row.disabled,
   }));
 }
 

@@ -97,7 +97,6 @@ const maria = {
   name: 'Maria S.',
   locationName: 'Burbank',
   canAddEquipment: true,
-  removed: false,
 };
 
 beforeEach(() => {
@@ -206,16 +205,16 @@ describe('Team', () => {
     ).toBeTruthy();
     expect(setRemoved).not.toHaveBeenCalled();
 
-    jest.mocked(listLoggers).mockResolvedValue([{ ...maria, removed: true }]);
+    jest.mocked(listLoggers).mockResolvedValue([]);
     await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(screen.getByText('Maria S. removed')).toBeTruthy());
     expect(setRemoved).toHaveBeenCalledWith('u-maria', true);
-    await waitFor(() =>
-      expect(screen.getByText('Access removed. They cannot sign in.')).toBeTruthy(),
-    );
+    // They leave the list; Undo is only in the pop-up.
+    await waitFor(() => expect(screen.queryByText('Maria S.')).toBeNull());
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Undo removing Maria S.' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(setRemoved).toHaveBeenCalledWith('u-maria', false));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 });
 
