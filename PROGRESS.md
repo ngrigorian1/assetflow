@@ -27,6 +27,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) The human chose to word "Things to try" as fixes with a clear end result, emailed in the past tense. Yes/no questions and answer choices were considered and rejected.
 - (2026-12-11) The human asked for a demo mode (`EXPO_PUBLIC_DEMO=1`) with "DEMO: Simulate sending emails" and "DEMO: Simulate replies" buttons; the normal buttons stay real. Replies no longer arrive on their own.
 - (2026-12-11) New small demo data (5 machines, 2 companies). The old data set moved to `supabase/tests/` for the database tests.
 - (2026-12-11) The only AI model is `gpt-6-luna`, fixed in code. 30 AI calls per person per hour. The email domain and all keys stay out of the public repo
@@ -75,6 +76,7 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". To get back to an unapproved upkeep request, tap its "Finding a technician" row. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 Things to try reworded as fixes (AI instructions, fixed lists, request email). Tried against the real model.
 - 2026-12-11 M13 built and deployed: all AI jobs, real sending and receiving, demo mode, new demo data. AI jobs tried for real; the ice machine demo walked on the simulator as Dana. Next: verify the MX record, then try one real email round trip.
 - 2026-12-11 M13a written: `read-photo` function, hourly limit (migration applied), `ai` mode. Next: upload secrets and deploy (needs the human's OK), then try with real photos.
 - 2026-12-11 Upkeep proposals capped at 3; added the three missing AI jobs to the M13 checklist.

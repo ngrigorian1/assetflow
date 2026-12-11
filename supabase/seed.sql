@@ -134,10 +134,10 @@ insert into public.problem_reports
   ('f3000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001',
    'b0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000002', 0,
    'c0000000-0000-4000-8000-000000000002',
-   '[{"title":"Check the door is fully closed","done":true},
-     {"title":"Clear anything blocking the vents","done":true},
-     {"title":"Wait 30 minutes, then read the display","done":false},
-     {"title":"Note when it started","done":false}]',
+   '[{"title":"Shut the door all the way","tried":"Made sure the door shuts all the way","done":true},
+     {"title":"Move anything blocking the vents","tried":"Moved everything away from the vents","done":true},
+     {"title":"Wipe the dust off the air vents","done":false},
+     {"title":"Keep the door shut for 30 minutes","done":false}]',
    'open', now() - interval '2 hours');
 
 -- 2. Booked: Brightline comes tomorrow for the fryer. The service brief is ready.
@@ -147,8 +147,8 @@ insert into public.problem_reports
   ('f3000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001',
    'b0000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000004', 5,
    'Pilot light keeps going out', 'c0000000-0000-4000-8000-000000000003',
-   '[{"title":"Check the gas valve is fully open","done":true},
-     {"title":"Relight the pilot using the label instructions","done":true}]',
+   '[{"title":"Open the gas valve all the way","tried":"Opened the gas valve all the way","done":true},
+     {"title":"Relight the pilot using the label steps","tried":"Relit the pilot using the label steps","done":true}]',
    'open', now() - interval '1 day');
 insert into public.repair_requests
   (id, org_id, equipment_id, report_id, sent_at, status, approved_at, created_at) values

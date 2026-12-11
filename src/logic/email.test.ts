@@ -10,7 +10,7 @@ const freezer: RepairEmail = {
   senderName: 'Dana R.',
   symptom: 0,
   detail: null,
-  completedSteps: ['Check the door is fully closed', 'Clear anything blocking the vents'],
+  completedSteps: ['Made sure the door shuts all the way', 'Moved everything away from the vents'],
   stepsBy: 'Maria S.',
   repairCount: 3,
   lastRepairOn: '2026-10-03',
@@ -23,7 +23,7 @@ describe('the repair email', () => {
         'Hello,',
         'Our walk-in freezer in Burbank (Model WF-2200, serial 40918-C) has a problem: running warm. We need someone as soon as possible.',
         'Please send your best price.',
-        'Maria S., our location manager, already completed these steps:\n• Check the door is fully closed\n• Clear anything blocking the vents',
+        'Maria S., our location manager, already tried these, and it is still not fixed:\n• Made sure the door shuts all the way\n• Moved everything away from the vents',
         'Repair history is attached (3 repairs, last on Oct 3).',
         'Please reply with your price, your earliest visit, and whether parts are included.',
         'Thank you,\nDana R.',
@@ -33,7 +33,9 @@ describe('the repair email', () => {
 
   it('says "We" when the sender did the steps', () => {
     const { body } = buildRequestEmail({ ...freezer, stepsBy: null });
-    expect(body).toContain('We already completed these steps:\n• Check the door is fully closed');
+    expect(body).toContain(
+      'We already tried these, and it is still not fixed:\n• Made sure the door shuts all the way',
+    );
   });
 
   it('says so when no steps were done', () => {

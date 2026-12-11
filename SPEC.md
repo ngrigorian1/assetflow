@@ -113,15 +113,15 @@ Available from Home, Repairs and equipment. Fields:
 Formerly called "checks". NEVER use the word "checks" for these. User-facing wording:
 - Title "Things to try". Banner "Keep it safe. Never open a panel or touch wiring. If something smells like burning, stop and call your manager."
 - Text "Suggested for this problem. Tap each one you have tried, and we pass them on to the repair company." Footer text "What you try goes with the request."
-- Four items: the first depends on the machine kind (cold: "Check the door is fully closed"; ice: "Check the water supply valve is open"; fryer: "Check the power switch and breaker"; mixer: "Check the bowl and attachment are locked in"), the other three depend on the symptom. Each item has a short sub line. Tap to mark as tried (check circle). A short "Thinking about your {machine}" loading state precedes the list (generated list; stub is fine).
+- Four items. Each is a fix with a clear end result ("Open the water supply valve all the way", never "Check the water supply" or "Note when it started"), so a ticked item tells the repair company what state things are in. Each has a short sub line, and a past-tense form for the email ("Opened the water supply valve all the way"). The AI writes them for the machine and problem; the fixed lists used by the stub and as the fallback are in `src/integrations/fixtures.ts`. Tap to mark as tried (check circle). A short "Thinking about your {machine}" loading state precedes the list.
 - Back from this screen returns to where the report was started, not to the form, because the report has already been sent.
 - Two outcomes: "It's working now" (closes the report and goes Home), or the button "Still a problem. Tell my manager" for a logger, "Still a problem. Request service" for an admin.
-- Wording for counts everywhere else: "N steps" / "None", labelled "Completed by {name}" or "Completed by you". In emails: "We already completed these steps:" and "No troubleshooting steps have been completed yet." Home line example: "You completed 2 steps and it is still warm."
+- Wording for counts everywhere else: "N steps" / "None", labelled "Completed by {name}" or "Completed by you". In emails, the past-tense forms are listed under "We already tried these, and it is still not fixed:", or "No troubleshooting steps have been completed yet." Home line example: "You completed 2 steps and it is still warm."
 
 ### 6.3 Handoff from logger to admin (IMPORTANT, a known bug was fixed here)
 - A logger's report (with the steps they completed saved with the report) creates a repair for the admin. The logger sees `Sent`: "Your manager has been told", "Dana will see it right away and choose a repair person. You can follow along on the Repairs tab." with the row "Steps you completed".
 - When the admin opens that repair (from the Home card, the Repairs list, or a notification), they go DIRECTLY to `Request_Service`. They are NOT shown "Things to try" again, because the logger has already done them and may be at another location.
-- On Request service the row reads "Completed by Maria S." with the count, and the email says "Maria S., our location manager, already completed these steps:" followed by the list. If the admin made the report themselves it reads "Completed by you".
+- On Request service the row reads "Completed by Maria S." with the count, and the email says "Maria S., our location manager, already tried these, and it is still not fixed:" followed by the list. If the admin made the report themselves it reads "Completed by you".
 - Back from Request service for a taken-over repair goes to Home (not to Things to try). For scheduled upkeep it goes to Schedule.
 
 ### 6.4 Request service (`Request_Service`)

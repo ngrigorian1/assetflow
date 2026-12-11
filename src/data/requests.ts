@@ -53,7 +53,7 @@ async function repairJob(id: string, profile: Profile): Promise<ServiceJob | nul
     from,
     symptom: report.symptom,
     detail: report.detail,
-    completedSteps: report.steps.filter((s) => s.done).map((s) => s.title),
+    completedSteps: report.steps.filter((s) => s.done).map((s) => s.tried ?? s.title),
     stepsBy,
   };
 }

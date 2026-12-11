@@ -98,7 +98,7 @@ const job: ServiceJob = {
   from: 'maplegrill@jobs.assetflow.example',
   symptom: 0,
   detail: null,
-  completedSteps: ['Check the door is fully closed', 'Clear anything blocking the vents'],
+  completedSteps: ['Made sure the door shuts all the way', 'Moved everything away from the vents'],
   stepsBy: 'Maria S.',
 };
 
@@ -225,10 +225,10 @@ describe('Dispatch', () => {
     expect(screen.getByText('2 companies, sent separately')).toBeTruthy();
     expect(screen.getByText('Brightline Refrigeration and Arctic Service Co.')).toBeTruthy();
     expect(screen.getByText('Walk-in freezer repair, Burbank: quote request')).toBeTruthy();
-    const body = screen.getByText(/already completed these steps/).props.children as string;
+    const body = screen.getByText(/already tried these/).props.children as string;
     expect(body.split('\n').filter((line) => line.startsWith('•'))).toEqual([
-      '• Check the door is fully closed',
-      '• Clear anything blocking the vents',
+      '• Made sure the door shuts all the way',
+      '• Moved everything away from the vents',
     ]);
   });
 
@@ -288,7 +288,7 @@ describe('Dispatch', () => {
     await press('Edit email');
     await fireEvent.changeText(screen.getByLabelText('Email message'), 'Something else');
     await press('Start over');
-    expect(screen.getByText(/already completed these steps/)).toBeTruthy();
+    expect(screen.getByText(/already tried these/)).toBeTruthy();
   });
 
   it('says so when nothing could be sent, and offers to try again', async () => {

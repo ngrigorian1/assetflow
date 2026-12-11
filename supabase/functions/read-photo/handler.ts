@@ -197,10 +197,11 @@ function thingsToTry(input: Record<string, unknown>): Job | null {
     return null;
   }
   return {
-    instructions: `A restaurant worker reports a problem with a machine. Suggest exactly 4 things they can safely try before a repair company is called. ${RULES}
-The first is the most likely simple cause. Use the past repairs and their notes to choose.
+    instructions: `A restaurant worker reports a problem with a machine. Suggest exactly 4 things they can safely do that might fix it, before a repair company is called. ${RULES}
+The first is the most likely simple cause. Use what they reported and the past repairs to choose.
 Never tell them to open a panel, touch wiring, or handle refrigerant or gas.
-"title" is a short instruction (under 40 characters). "sub" is one short line explaining it (under 70 characters). Plain words. Never use the word "checks".`,
+Every step is a fix with a clear end result, so that ticking it says exactly what state things are now in. Good: "Open the water supply valve all the way", "Clear any ice piled against the bin sensor". Bad: "Check the water supply", "Look for a full bin", "Note when it started". Never a step that only looks, listens or writes something down.
+"title" is the instruction (under 50 characters). "sub" is one short line saying how or why (under 70 characters). "tried" is the same step in the past tense, as the repair company will read it after it was done and the problem remained: "Opened the water supply valve all the way". It must be true whatever the person found. Plain words. Never use the word "checks".`,
     content: [
       words({
         machine: machineName,
@@ -210,11 +211,11 @@ Never tell them to open a panel, touch wiring, or handle refrigerant or gas.
         pastRepairs: Array.isArray(history) ? history.slice(0, 10) : [],
       }),
     ],
-    schema: object({ items: list(object({ title: text, sub: text })) }),
+    schema: object({ items: list(object({ title: text, sub: text, tried: text })) }),
     tidy(answer) {
       const items = rows(answer.items)
-        .map((i) => ({ title: str(i.title), sub: str(i.sub) }))
-        .filter((i) => i.title && i.sub);
+        .map((i) => ({ title: str(i.title), sub: str(i.sub), tried: str(i.tried) }))
+        .filter((i) => i.title && i.sub && i.tried);
       if (items.length < 4) throw new Error('too few');
       return items.slice(0, 4);
     },

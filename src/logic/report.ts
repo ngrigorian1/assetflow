@@ -1,5 +1,5 @@
 // Reporting a problem: symptoms, the things to try, and the wording around them.
-import { FIRST_TRY, SYMPTOM_TRIES } from '@/integrations/fixtures';
+import { FIRST_TRY, ICE_TRIES, SYMPTOM_TRIES } from '@/integrations/fixtures';
 import type { MachineKind, Symptom, TryItem } from '@/integrations/types';
 
 /** In order: a chip's position is the number saved with the report. */
@@ -23,8 +23,9 @@ export function symptomText(symptom: Symptom, detail: string | null): string {
   return typed.length > SHORT ? `${typed.slice(0, SHORT)}…` : typed;
 }
 
-/** The fixed lists: the first item by kind of machine, three more by symptom. */
+/** The fixed lists: the first fix by kind of machine, three more by symptom. */
 export function thingsToTry(kind: MachineKind, symptom: Symptom): TryItem[] {
+  if (kind === 'ice' && symptom === OTHER) return ICE_TRIES;
   return [FIRST_TRY[kind], ...SYMPTOM_TRIES[symptom]];
 }
 
@@ -33,7 +34,7 @@ export const needsDescription = (symptom: Symptom) => symptom === OTHER;
 export const canSendReport = (symptom: Symptom, detail: string) =>
   !needsDescription(symptom) || detail.trim().length > 0;
 
-export type Step = { title: string; done: boolean };
+export type Step = { title: string; done: boolean; tried?: string };
 
 export const doneCount = (steps: Step[]) => steps.filter((s) => s.done).length;
 
