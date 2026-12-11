@@ -81,12 +81,7 @@ export function MemberList() {
               ) : (
                 <>
                   <View style={styles.line}>
-                    <View style={styles.grow}>
-                      <Text style={styles.permission}>{permission}</Text>
-                      <Text style={styles.hint}>
-                        Lets them photograph and add new equipment at their location.
-                      </Text>
-                    </View>
+                    <Text style={[styles.permission, styles.grow]}>{permission}</Text>
                     <Toggle
                       label={`${member.name} can add equipment`}
                       value={member.canAddEquipment}
@@ -95,13 +90,13 @@ export function MemberList() {
                       }
                     />
                   </View>
-                  <View style={styles.buttons}>
-                    <SmallButton
-                      label="Remove access"
-                      tone="warn"
-                      onPress={() => setAsking(member.id)}
-                    />
-                  </View>
+                  <Pressable
+                    onPress={() => setAsking(member.id)}
+                    accessibilityRole="button"
+                    style={styles.removeLink}
+                  >
+                    <Text style={styles.removeText}>Remove access</Text>
+                  </Pressable>
                 </>
               )}
             </View>
@@ -112,28 +107,16 @@ export function MemberList() {
   );
 }
 
-type SmallButtonProps = { label: string; onPress: () => void; tone?: 'warn' | 'danger' };
+type SmallButtonProps = { label: string; onPress: () => void; tone?: 'danger' };
 
 function SmallButton({ label, onPress, tone }: SmallButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={[
-        styles.small,
-        tone === 'warn' ? styles.warn : null,
-        tone === 'danger' ? styles.danger : null,
-      ]}
+      style={[styles.small, tone === 'danger' ? styles.danger : null]}
     >
-      <Text
-        style={[
-          styles.smallText,
-          tone === 'warn' ? styles.warnText : null,
-          tone === 'danger' ? styles.dangerText : null,
-        ]}
-      >
-        {label}
-      </Text>
+      <Text style={[styles.smallText, tone === 'danger' ? styles.dangerText : null]}>{label}</Text>
     </Pressable>
   );
 }
@@ -147,8 +130,9 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flex: 1 },
   permission: { ...type.small, color: colors.slate700 },
-  hint: { ...type.small, color: colors.slate500 },
   question: { ...type.body, color: colors.red700 },
+  removeLink: { alignSelf: 'flex-start', minHeight: target.min, justifyContent: 'center' },
+  removeText: { ...type.small, color: colors.red700 },
   buttons: { flexDirection: 'row', gap: space.sm },
   small: {
     minHeight: target.min,
@@ -160,8 +144,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   smallText: { ...type.body, color: colors.ink },
-  warn: { borderColor: colors.red600 },
-  warnText: { color: colors.red700 },
   danger: { backgroundColor: colors.red700, borderColor: colors.red700 },
   dangerText: { color: colors.white },
   link: { minHeight: target.min, minWidth: target.min, justifyContent: 'center' },
