@@ -55,10 +55,10 @@ export const live: Integrations = {
     return result;
   },
   proposeUpkeep: (equipment) => call('read-photo', { task: 'upkeep', equipment }, upkeepJobsSchema),
-  proposeThingsToTry: (machineKind, symptom, machineName, history) =>
+  proposeThingsToTry: (machineKind, symptom, machineName, history, detail) =>
     call(
       'read-photo',
-      { task: 'thingsToTry', machineKind, symptom, machineName, history },
+      { task: 'thingsToTry', machineKind, symptom, machineName, history, detail },
       tryItemsSchema,
     ),
   readInvoice: (file) => call('read-photo', { task: 'invoice', file }, invoiceReadSchema),

@@ -44,7 +44,7 @@ function Steps({ report, onBack }: { report: Report; onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const items = useQuery({
     queryKey: ['thingsToTry', report.id],
-    queryFn: () => loadThingsToTry(report.machine.kind, report.symptom, report.machine.name),
+    queryFn: () => loadThingsToTry(report),
     staleTime: Infinity,
   });
 
