@@ -1,4 +1,4 @@
-import { Switch } from 'react-native';
+import { StyleSheet, Switch } from 'react-native';
 
 import { colors } from '@/theme/tokens';
 
@@ -8,6 +8,7 @@ export function Toggle({ label, value, onChange }: Props) {
   return (
     <Switch
       accessibilityLabel={label}
+      style={styles.toggle}
       value={value}
       onValueChange={onChange}
       trackColor={{ true: colors.teal, false: colors.slate400 }}
@@ -15,3 +16,6 @@ export function Toggle({ label, value, onChange }: Props) {
     />
   );
 }
+
+// A switch pins itself to the top of its row unless told otherwise.
+const styles = StyleSheet.create({ toggle: { alignSelf: 'center' } });
