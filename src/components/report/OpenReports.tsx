@@ -7,10 +7,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/Card';
 import { QueryState } from '@/components/QueryState';
-import { listFixedReports, listOpenReports, type OpenReport } from '@/data/reports';
+import { listOpenReports, type OpenReport } from '@/data/reports';
 import { reportStage } from '@/logic/attention';
-import { fixedSince } from '@/logic/fixed';
-import { formatMoney } from '@/logic/money';
 import { symptomText } from '@/logic/report';
 import { useProfile } from '@/session/SessionProvider';
 import { useLocationScope } from '@/state/LocationScope';
@@ -26,11 +24,6 @@ export function OpenReports() {
     queryFn: () => listOpenReports(scope),
   });
 
-  const fixed = useQuery({
-    queryKey: ['fixedReports', profile.id, scope],
-    queryFn: () => listFixedReports(scope, fixedSince()),
-  });
-
   function open(report: OpenReport) {
     // The steps are already done, so the admin goes straight to asking for service.
     if (report.request) router.push(`/job/${report.request.id}`);
@@ -41,8 +34,7 @@ export function OpenReports() {
   return (
     <QueryState query={query}>
       {(reports) => {
-        const done = fixed.data ?? [];
-        if (!reports.length && !done.length) {
+        if (!reports.length) {
           return (
             <Text style={styles.empty}>
               {selected || !isAdmin
@@ -51,28 +43,15 @@ export function OpenReports() {
             </Text>
           );
         }
-        const rows = [
-          ...reports.map((report) => ({
-            report,
-            stage: stageLine(report.request, isAdmin),
-            onPress: () => open(report),
-          })),
-          // Finished in the last week. A logger never gets prices.
-          ...done.map((report) => ({
-            report,
-            stage: isAdmin ? `Fixed · ${formatMoney(report.costCents)}` : 'Fixed',
-            onPress: () => router.push(`/job/${report.requestId}`),
-          })),
-        ];
-        return rows.map(({ report, stage, onPress }) => (
+        return reports.map((report) => (
           <Card key={report.id}>
-            <Pressable onPress={onPress} accessibilityRole="button" style={styles.row}>
+            <Pressable onPress={() => open(report)} accessibilityRole="button" style={styles.row}>
               <View style={styles.text}>
                 <Text style={styles.title}>{report.machineName}</Text>
                 <Text style={styles.sub}>
                   {`${report.locationName} · ${symptomText(report.symptom, report.detail)}`}
                 </Text>
-                <Text style={styles.stage}>{stage}</Text>
+                <Text style={styles.stage}>{stageLine(report.request, isAdmin)}</Text>
               </View>
               <ChevronRight size={20} color={colors.slate400} />
             </Pressable>

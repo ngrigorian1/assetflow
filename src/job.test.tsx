@@ -192,18 +192,35 @@ describe('Job', () => {
   });
 });
 
+describe('A finished repair', () => {
+  const fixed: Job = { ...booked, status: 'fixed', booking: null };
+
+  it('no longer asks anyone to compare prices', async () => {
+    jest.mocked(getJob).mockResolvedValue(fixed);
+    await show(<JobScreen />);
+    await see('This repair is done.');
+    expect(screen.queryByText(/Compare/)).toBeNull();
+  });
+
+  it('has nothing to approve', async () => {
+    jest.mocked(getJob).mockResolvedValue(fixed);
+    await show(<Offers />);
+    await see('Coolpoint Service');
+    expect(screen.queryByText(/^Approve /)).toBeNull();
+    expect(screen.queryByText(/Still waiting/)).toBeNull();
+  });
+});
+
 describe('Compare prices', () => {
   const buttons = () =>
     screen.getAllByText(/^Approve /).map((node) => node.props.children as string);
 
-  it('puts the cheapest first, or the soonest', async () => {
+  it('puts the cheapest first, with nothing to re-sort', async () => {
     await show(<Offers />);
     await see('2 replies · sorted by lowest price');
     expect(buttons()).toEqual(['Approve Brightline', 'Approve Coolpoint']);
     expect(screen.getByText('Still waiting: Arctic')).toBeTruthy();
-    await press('Soonest visit');
-    await see('2 replies · sorted by soonest visit');
-    expect(buttons()).toEqual(['Approve Brightline', 'Approve Coolpoint']);
+    expect(screen.queryByText('Soonest visit')).toBeNull();
   });
 
   it('approves the tapped company and moves on', async () => {

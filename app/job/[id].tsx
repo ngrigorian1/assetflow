@@ -32,7 +32,8 @@ export default function JobScreen() {
   const job = query.data;
 
   let footer = null;
-  if (job && isAdmin) {
+  // A finished repair has nothing left to do.
+  if (job && isAdmin && repairStage(job.status) < 4) {
     if (!job.requestId) {
       footer = (
         <Button
@@ -86,7 +87,9 @@ function Body({ job, isAdmin }: { job: Job; isAdmin: boolean }) {
         <View style={styles.progress}>
           <RepairSteps stage={repairStage(job.status)} />
           <Text style={styles.summary}>
-            {jobSummary({ isAdmin, sent: job.companies.length, replied, offers: job.offers })}
+            {repairStage(job.status) === 4
+              ? 'This repair is done.'
+              : jobSummary({ isAdmin, sent: job.companies.length, replied, offers: job.offers })}
           </Text>
         </View>
       </Card>
