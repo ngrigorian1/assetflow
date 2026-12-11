@@ -39,6 +39,9 @@ it('uses the stub unless live mode is asked for', () => {
   expect(pickIntegrations(undefined)).toBe(stub);
   expect(pickIntegrations('stub')).toBe(stub);
   expect(pickIntegrations('live')).toBe(live);
+  // "ai" mode: real reading, pretend email.
+  expect(pickIntegrations('ai').readInvoice).toBe(live.readInvoice);
+  expect(pickIntegrations('ai').sendEmail).toBe(stub.sendEmail);
 });
 
 it('gives stub and live the same functions', () => {

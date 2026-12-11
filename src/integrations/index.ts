@@ -3,8 +3,19 @@ import { live } from './live';
 import { stub } from './stub';
 import type { Integrations } from './types';
 
+/** The AI jobs that are built. Everything else, email included, is still pretend. */
+export const aiOnly: Integrations = {
+  ...stub,
+  readEquipmentPhotos: live.readEquipmentPhotos,
+  proposeUpkeep: live.proposeUpkeep,
+  proposeThingsToTry: live.proposeThingsToTry,
+  readInvoice: live.readInvoice,
+  readEmailReply: live.readEmailReply,
+};
+
 export function pickIntegrations(mode: string | undefined): Integrations {
-  return mode === 'live' ? live : stub;
+  if (mode === 'live') return live;
+  return mode === 'ai' ? aiOnly : stub;
 }
 
 export const integrations = pickIntegrations(process.env.EXPO_PUBLIC_INTEGRATIONS);

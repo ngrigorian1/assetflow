@@ -1,15 +1,15 @@
 # AssetFlow integrations contract
 
-Two outside services: an AI model that reads photos and documents (the human wrote "GPT Luna"; confirm the exact model and API before M13), and Resend for email. The app must be fully built against these contracts from day one, using stubs. When the human adds keys, only the inside of the Edge Functions changes. No screen changes.
+Two outside services: OpenAI `gpt-6-luna`, which reads photos and documents, and Resend for email. The app must be fully built against these contracts from day one, using stubs. When the human adds keys, only the inside of the Edge Functions changes. No screen changes.
 
 ## 1. The switch
-- `EXPO_PUBLIC_INTEGRATIONS=stub|live` (default `stub`).
+- `EXPO_PUBLIC_INTEGRATIONS=stub|ai|live` (default `stub`). `ai` uses the real model for reading equipment, upkeep proposals, things to try, invoices and replies, and keeps the stubs for everything else, email included.
 - `src/integrations/index.ts` exports the functions below. In `stub` mode they return fixed data after a short delay; in `live` mode they call Supabase Edge Functions. Same input and output types in both modes, in `src/integrations/types.ts`.
 - Edge Functions live in `supabase/functions/`. They read secrets from Supabase secrets (never from the app).
 - If `live` mode fails for any reason, the screen shows the manual fallback described per feature. It never crashes or spins forever (30 second timeout).
 
 ## 2. What the human must create (do not block the build on this)
-1. An AI provider account and API key for the photo/document model. Confirm the model name. Save as secret `AI_API_KEY` (and `AI_MODEL`).
+1. An OpenAI API key, saved as secret `AI_API_KEY`. The model is `gpt-6-luna` and nothing else, ever: it is fixed in the code, not a setting (the human's rule). Keys and the sending domain are kept in the git-ignored `.env.secrets` and uploaded to Supabase secrets; this repository is public, so never write the real domain or any key in it.
 2. A Resend account and API key: secret `RESEND_API_KEY`.
 3. A sending domain verified in Resend (DNS records SPF, DKIM, return path) so mail can come from the AssetFlow address, for example `jobs.<your-domain>`. Sender used for all companies: `AssetFlow for {Business name} <{slug}@jobs.<domain>>`; Reply-To is a per-request address (below).
 4. An inbound route in Resend that forwards incoming mail on `*@jobs.<domain>` to the webhook URL of the `ingest-email` function; the webhook signing secret saved as `RESEND_WEBHOOK_SECRET`.

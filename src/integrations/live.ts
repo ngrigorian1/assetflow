@@ -1,7 +1,8 @@
 /**
- * Calls our Supabase Edge Functions. The functions and their keys arrive in M13;
- * until then every call fails and screens show their manual fallback.
+ * Calls our Supabase Edge Functions, which hold the keys. A task that is not built yet
+ * fails, and the screen shows its manual fallback.
  */
+import { File } from 'expo-file-system';
 import type { z } from 'zod';
 
 import { getSupabase } from '@/data/supabase';
@@ -17,12 +18,19 @@ import {
   READ_STAGES,
   tryItemsSchema,
   upkeepJobsSchema,
+  type FileRef,
   type Integrations,
 } from './types';
 
 export const TIMEOUT_MS = 30_000;
 
 export class IntegrationError extends Error {}
+
+/** A photo or PDF on the phone, as the function takes it. */
+const contents = async (file: FileRef) => ({
+  data: await new File(file.path).base64(),
+  mimeType: file.mimeType ?? 'image/jpeg',
+});
 
 async function call<T extends z.ZodType>(
   fn: 'read-photo' | 'send-email',
@@ -50,7 +58,11 @@ async function call<T extends z.ZodType>(
 export const live: Integrations = {
   async readEquipmentPhotos(files, onProgress) {
     onProgress?.({ percent: 10, stage: READ_STAGES[0] });
-    const result = await call('read-photo', { task: 'equipment', files }, equipmentReadsSchema);
+    const result = await call(
+      'read-photo',
+      { task: 'equipment', files: await Promise.all(files.map(contents)) },
+      equipmentReadsSchema,
+    );
     onProgress?.({ percent: 100, stage: READ_STAGES[2] });
     return result;
   },
@@ -61,7 +73,8 @@ export const live: Integrations = {
       { task: 'thingsToTry', machineKind, symptom, machineName, history, detail },
       tryItemsSchema,
     ),
-  readInvoice: (file) => call('read-photo', { task: 'invoice', file }, invoiceReadSchema),
+  readInvoice: async (file) =>
+    call('read-photo', { task: 'invoice', file: await contents(file) }, invoiceReadSchema),
   readEmailReply: (emailText, context) =>
     call('read-photo', { task: 'reply', emailText, context }, quoteReadSchema),
   generateServiceBrief: (request, history) =>
