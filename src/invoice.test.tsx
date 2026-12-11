@@ -185,9 +185,31 @@ test('the admin sees the invoice alert and "See past companies"', async () => {
   expect(mockRouter.push).toHaveBeenCalledWith('/price-check/i1');
 });
 
+test('Open shows first, and Done switches to the finished repairs', async () => {
+  jest.mocked(listDoneRepairs).mockResolvedValue([
+    {
+      id: 'd1',
+      issue: 'Door gasket replaced',
+      machineId: 'freezer',
+      machineName: 'Walk-in freezer',
+      repairedOn: '2026-10-03',
+      totalCents: 14000,
+    },
+  ]);
+  await wrap(<Repairs />);
+  expect(screen.queryByText('Door gasket replaced')).toBeNull();
+  await fireEvent.press(screen.getByText('Done'));
+  expect(await screen.findByText('Walk-in freezer · Oct 3')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Door gasket replaced'));
+  expect(mockRouter.push).toHaveBeenCalledWith('/equipment/freezer');
+  // The alert stays put whichever list is showing.
+  expect(screen.getByText('Ice machine invoice is $70 over the quote')).toBeTruthy();
+});
+
 test('a logger sees neither', async () => {
   mockProfile = maria;
   await wrap(<Repairs />);
+  await fireEvent.press(screen.getByText('Done'));
   expect(await screen.findByText('No finished repairs at Burbank yet.')).toBeTruthy();
   expect(screen.queryByText('See past companies')).toBeNull();
   expect(screen.queryByText('Check it before you pay.')).toBeNull();

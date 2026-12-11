@@ -1,28 +1,36 @@
-// Open problem reports on the Repairs tab, with a line that says how far along each one is
-// (SPEC 15.6).
+// Open problem reports on the Repairs tab, each with a progress bar and a line that says how
+// far along it is (SPEC 15.6).
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/Card';
+import { RepairSteps } from '@/components/job/RepairSteps';
 import { QueryState } from '@/components/QueryState';
 import { listOpenReports, type OpenReport } from '@/data/reports';
 import { reportStage } from '@/logic/attention';
+import { repairStage } from '@/logic/offers';
 import { symptomText } from '@/logic/report';
 import { useProfile } from '@/session/SessionProvider';
 import { useLocationScope } from '@/state/LocationScope';
 import { colors, space, target, type } from '@/theme/tokens';
 
-export function OpenReports() {
-  const router = useRouter();
+export function useOpenReports() {
   const profile = useProfile();
-  const { scope, selected } = useLocationScope();
-  const isAdmin = profile.role === 'admin';
-  const query = useQuery({
+  const { scope } = useLocationScope();
+  return useQuery({
     queryKey: ['openReports', profile.id, scope],
     queryFn: () => listOpenReports(scope),
   });
+}
+
+export function OpenReports() {
+  const router = useRouter();
+  const profile = useProfile();
+  const { selected } = useLocationScope();
+  const isAdmin = profile.role === 'admin';
+  const query = useOpenReports();
 
   function open(report: OpenReport) {
     // The steps are already done, so the admin goes straight to asking for service.
@@ -47,10 +55,13 @@ export function OpenReports() {
           <Card key={report.id}>
             <Pressable onPress={() => open(report)} accessibilityRole="button" style={styles.row}>
               <View style={styles.text}>
-                <Text style={styles.title}>{report.machineName}</Text>
-                <Text style={styles.sub}>
-                  {`${report.locationName} · ${symptomText(report.symptom, report.detail)}`}
-                </Text>
+                <View>
+                  <Text style={styles.title}>{report.machineName}</Text>
+                  <Text style={styles.sub}>
+                    {`${report.locationName} · ${symptomText(report.symptom, report.detail)}`}
+                  </Text>
+                </View>
+                <RepairSteps compact stage={repairStage(report.request?.status ?? null)} />
                 <Text style={styles.stage}>{stageLine(report.request, isAdmin)}</Text>
               </View>
               <ChevronRight size={20} color={colors.slate400} />
@@ -76,7 +87,7 @@ const styles = StyleSheet.create({
     minHeight: target.rowWithSub,
     padding: space.lg,
   },
-  text: { flex: 1 },
+  text: { flex: 1, gap: space.sm },
   title: { ...type.body, color: colors.ink },
   sub: { ...type.small, color: colors.slate500 },
   stage: { ...type.small, color: colors.tealDark },

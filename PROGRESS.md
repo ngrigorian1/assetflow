@@ -27,6 +27,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 Critical path for a demo TODAY if time runs short: M0, M1, M2, M3, M5, M6, M7, M8 (offers and approve only), M10, M11. Cut line if forced: M9 invoices/reviews, M12, M13 stay as seeded or stubbed.
 
 Decisions (add as made):
+- (2026-12-11) The human redesigned Repairs: an "Open / Done" switch, with a progress bar on each open repair
 - (2026-12-11) M12: "Repair or replace?" only shows on machines with a stored replacement price (the demo freezer). Replacement prices are asked of the companies that have worked on the machine
 - (2026-12-11) The human removed the "Lowest price" / "Soonest visit" sort buttons on Compare prices. Finished repairs no longer show under "Open" in Repairs
 - (2026-12-11) Home redesigned with the human from mockups (SPEC 8, replaces the plain Option A list): dark greeting top, white sheet, "Needs you" cards with a soft shadow, then "Recently fixed" and "Coming up" as plain lines. No prices on Home. Marking a job done now happens on Schedule, not Home
@@ -70,6 +71,7 @@ Decisions (add as made):
 Blockers: none. (M10 E2E "completing dispatch leaves the occurrence booked": after Send the job reads "Finding a technician" (SPEC 7.2); it turns booked once a price is approved (M8, now merged). Still to walk: on Schedule, ⋮ on "Defrost and clean interior", Find a technician, send, approve a price, and the Schedule row reads "Booked". To get back to an unapproved upkeep request, tap its "Finding a technician" row. M7 E2E "first-time admin with no provider history" cannot be walked on the demo data, which has history; screen tests cover the empty list with nearby search on, and a send to nearby companies only was walked. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 Repairs page redesigned (Open/Done switch, progress bars). Nothing removed. The working copy moved to ~/assetflow-app because iCloud offloaded the Desktop one.
 - 2026-12-11 M12: Repair or replace screen, replacement price request (stub email), migration for the two new prices (applied). E2E covered by screen tests; admin walked on the simulator. Next: M13, needs the human's accounts and keys.
 - 2026-12-11 Fixed: finished repairs showed as open and still offered "Compare prices" and "Approve". Removed the sort buttons.
 - 2026-12-11 Built the new Home design. `npm run check` passes; no database changes. Walked as dana on the simulator; the logger version is covered by screen tests only.
