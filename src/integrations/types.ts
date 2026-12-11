@@ -194,7 +194,10 @@ export type Integrations = {
     machineKind: MachineKind,
     symptom: Symptom,
     machineName: string,
+    /** Past repairs, newest first: "2026-06-12: Evaporator fan motor". */
     history?: string[],
+    /** What the person typed about the problem. */
+    detail?: string,
   ): Promise<TryItem[]>;
   readInvoice(file: FileRef): Promise<InvoiceRead>;
   readEmailReply(emailText: string, context: RequestContext): Promise<QuoteRead>;

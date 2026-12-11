@@ -53,6 +53,7 @@ Decisions (add as made):
 Blockers: none. (M6 handoff E2E "the email preview lists exactly those 2 steps" waits for the email builder in M7. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 Things to try now sends the typed description and the machine's repair history to `proposeThingsToTry` (the human asked), ready for the real model in M13. The stub still returns the fixed lists, so nothing looks different.
 - 2026-12-11 M6 walked as dana (the human signed in): Maria's report opens straight on Request service with "Completed by Maria S." and "2 steps"; Back goes Home; dana's own report says "Completed by you". The one unticked box is the email preview, to close in M7. Next is M7.
 - 2026-12-11 M6 built: Report a problem, Things to try, "Your manager has been told", open reports on Home and Repairs, and the first part of Request service ("What we send"; Continue arrives in M7). New migration `report_problem` is applied. `npm run check` and `npm run test:db` pass.
 - Walked on the simulator as maria: report with a photo, 2 steps, confirmation, Home, Repairs, report from a machine page, "Something else", "It's working now". Fixed: the keyboard covered "Send report". Next: walk the admin side as dana, then M7.

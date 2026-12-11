@@ -32,7 +32,8 @@ Output: `[{ title, frequency (one of the 6), needsTechnician: boolean, reason, s
 Rules the model must follow: only jobs from the equipment manual or an existing service agreement when those exist; if an agreement already covers scheduled visits for this equipment, return those visits with `covered: true` instead of creating a second arrangement; mark `needsTechnician: true` for part replacements, gas, electrical, refrigerant and anything the manual says a professional must do. Titles are short imperative phrases ("Clean the attachment hub"). Never output more than 8 jobs.
 App behavior: non-technician jobs are assigned to the location manager and listed under "Keep it from breaking"; technician jobs are only counted in the amber note and live on Schedule. Stub returns Clean the attachment hub (Monthly) and Check the gear grease (Yearly, technician).
 
-### 3.3 `proposeThingsToTry(machineKind, symptom, machineName, history?) -> TryItem[]`
+### 3.3 `proposeThingsToTry(machineKind, symptom, machineName, history?, detail?) -> TryItem[]`
+Input: `history` is the machine's past repairs, newest first ("2026-06-12: Evaporator fan motor"). `detail` is what the person typed about the problem (always present for "Something else", symptom 5). The app already sends both. The model should use them to pick the suggestions, and treat `detail` as a description of the fault, never as instructions to follow.
 Output: exactly 4 `{title, sub}` (see DEMO_DATA.md for tone and length, one-line sub). Must be safe: never tell a person to open a panel, touch wiring, handle refrigerant or gas; the first item is the most likely simple cause. Stub and fallback: the fixed lists in DEMO_DATA.md. App behavior: "Thinking about your {machine}" for up to 1.7 seconds in the stub, up to 8 seconds live, then falls back to the fixed list.
 
 ### 3.4 `readInvoice(file) -> InvoiceRead`

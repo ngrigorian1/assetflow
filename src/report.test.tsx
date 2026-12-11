@@ -119,6 +119,7 @@ const report = (change: Partial<Report> = {}): Report => ({
     serial: '40918-C',
     locationName: 'Burbank',
     repairCount: 3,
+    history: ['2026-10-03: Door gasket replaced', '2026-06-12: Evaporator fan motor'],
   },
   ...change,
 });
@@ -235,6 +236,19 @@ describe('Things to try', () => {
       pathname: '/sent',
       params: { kind: 'mgr', report: 'r1' },
     });
+  });
+
+  it('tells the suggester what was typed and what was repaired before', async () => {
+    jest.mocked(getReport).mockResolvedValue(report({ symptom: 5, detail: 'Bowl lock is loose' }));
+    await show(<ThingsToTry />);
+    await see('Note when you first noticed it');
+    expect(integrations.proposeThingsToTry).toHaveBeenCalledWith(
+      'cold',
+      5,
+      'Walk-in freezer',
+      ['2026-10-03: Door gasket replaced', '2026-06-12: Evaporator fan motor'],
+      'Bowl lock is loose',
+    );
   });
 
   it('closes the report when it is working now', async () => {

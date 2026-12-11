@@ -91,6 +91,8 @@ export type Report = {
     serial: string | null;
     locationName: string;
     repairCount: number;
+    /** Past repairs, newest first. */
+    history: string[];
   };
 };
 
@@ -106,7 +108,7 @@ type ReportRecord = {
     model: string | null;
     serial: string | null;
     location: { name: string } | null;
-    repairs: { id: string }[];
+    repairs: { issue: string; repaired_on: string }[];
   };
 };
 
@@ -117,7 +119,7 @@ export async function getReport(id: string): Promise<Report | null> {
     .select(
       `id, symptom, detail, steps_done, reported_by,
        equipment:equipment!problem_reports_equipment_id_org_id_fkey(name, kind, model, serial,
-         ${LOCATION}, repairs!repairs_equipment_id_org_id_fkey(id))`,
+         ${LOCATION}, repairs!repairs_equipment_id_org_id_fkey(issue, repaired_on))`,
     )
     .eq('id', id)
     .maybeSingle();
@@ -137,6 +139,10 @@ export async function getReport(id: string): Promise<Report | null> {
       serial: row.equipment.serial,
       locationName: row.equipment.location?.name ?? '',
       repairCount: row.equipment.repairs.length,
+      history: row.equipment.repairs
+        .map((r) => `${r.repaired_on}: ${r.issue}`)
+        .sort()
+        .reverse(),
     },
   };
 }
