@@ -51,6 +51,8 @@ jest.mock('expo-router', () => ({ useRouter: () => mockRouter, Redirect: () => n
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+const mockCopy = jest.fn(async () => true);
+jest.mock('expo-clipboard', () => ({ setStringAsync: (...args: []) => mockCopy(...args) }));
 jest.mock('@/data/locations', () => ({
   DuplicateLocationError: class extends Error {},
   listLocations: jest.fn(async () => [
@@ -183,6 +185,10 @@ describe('Team', () => {
     expect(createAccessCode).toHaveBeenCalledWith('org', 'bur', 'u-dana');
     expect(screen.getByText('Logger at Burbank · works for 7 days · used once')).toBeTruthy();
     expect(screen.getByText('1 Olive Ave')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
+    expect(mockCopy).toHaveBeenCalledWith('ABC-234');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Code copied' })).toBeTruthy());
 
     await fireEvent.press(screen.getByRole('button', { name: 'Glendale' }));
     expect(screen.queryByText('ABC-234')).toBeNull();

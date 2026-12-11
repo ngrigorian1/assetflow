@@ -1,3 +1,5 @@
+import * as Clipboard from 'expo-clipboard';
+import { Check, Copy } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -19,7 +21,14 @@ export function InviteCard() {
   const [picked, setPicked] = useState<string | null>(null);
   const [created, setCreated] = useState<{ locationId: string; code: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // The code that was last copied, so the icon can show a tick for it.
+  const [copied, setCopied] = useState<string | null>(null);
   const location = locations.find((l) => l.id === (picked ?? selected?.id)) ?? locations[0] ?? null;
+
+  async function copy(code: string) {
+    await Clipboard.setStringAsync(code);
+    setCopied(code);
+  }
 
   async function create() {
     if (!location || busy) return;
@@ -65,9 +74,23 @@ export function InviteCard() {
         </View>
         {created && location && created.locationId === location.id ? (
           <View style={styles.codeBox}>
-            <Text selectable style={styles.code}>
-              {created.code}
-            </Text>
+            <View style={styles.codeRow}>
+              <Text selectable style={styles.code}>
+                {created.code}
+              </Text>
+              <Pressable
+                onPress={() => copy(created.code)}
+                accessibilityRole="button"
+                accessibilityLabel={copied === created.code ? 'Code copied' : 'Copy code'}
+                style={styles.copy}
+              >
+                {copied === created.code ? (
+                  <Check size={24} color={colors.teal} />
+                ) : (
+                  <Copy size={24} color={colors.slate50} />
+                )}
+              </Pressable>
+            </View>
             <Text style={styles.codeSub}>{codeLine(location.name)}</Text>
             <Text style={styles.codeSub}>{location.address}</Text>
           </View>
@@ -101,6 +124,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.row,
     padding: space.lg,
     gap: space.xs,
+  },
+  codeRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  copy: {
+    width: target.min,
+    height: target.min,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   code: { ...type.display, fontSize: 32, lineHeight: 40, color: colors.slate50, letterSpacing: 2 },
   codeSub: { ...type.small, color: colors.slate300 },
