@@ -128,6 +128,9 @@ export default function ReportProblem() {
                     if (next.trim()) setMissing(false);
                   }}
                   multiline
+                  // Without this the keyboard has no way to close and covers "Send report".
+                  returnKeyType="done"
+                  submitBehavior="blurAndSubmit"
                   style={styles.input}
                 />
                 {missing ? <ErrorText>Add a few words about what is happening.</ErrorText> : null}
