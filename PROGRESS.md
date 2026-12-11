@@ -14,7 +14,7 @@ Stack (decided, change only with the human): Expo (current SDK) with Expo Router
 | M3 App shell, locations, team | done (2026-12-11) |
 | M4 Equipment list, detail, documents, coverage | done (2026-12-11), except one E2E that needs M9 |
 | M5 Add equipment (capture, stub read, confirm, upkeep) | done (2026-12-11), except the camera test on a real phone |
-| M6 Report a problem, things to try, handoff | built; admin side still to walk on the simulator as dana; email preview test waits for M7 |
+| M6 Report a problem, things to try, handoff | done (2026-12-11), except the email preview part of one E2E, which needs M7 |
 | M7 Request service, providers, dispatch (email stub) | not started |
 | M8 Job, offers, thread, approve, brief | not started |
 | M9 Invoices, price check, repair history, reviews | not started |
@@ -50,9 +50,10 @@ Decisions (add as made):
 - (2026-12-10) One `providers` table for companies, and `company_reviews` with faces 0 to 4
 - (2026-12-10) Made-up demo details for two past jobs (ice machine Nov 5, prep refrigerator Mar 18); see DEMO_DATA
 
-Blockers: M6 admin flows need a person to sign in as dana on the simulator (agents cannot type passwords into the hosted database). (M6 handoff E2E "the email preview lists exactly those 2 steps" waits for the email builder in M7. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
+Blockers: none. (M6 handoff E2E "the email preview lists exactly those 2 steps" waits for the email builder in M7. M4 E2E "after attaching the demo invoice a 4th row appears on top" waits for the invoice flow in M9. M5 "camera opens from the shutter" needs the human's real phone; the simulator has no camera.)
 
 Log (newest first):
+- 2026-12-11 M6 walked as dana (the human signed in): Maria's report opens straight on Request service with "Completed by Maria S." and "2 steps"; Back goes Home; dana's own report says "Completed by you". The one unticked box is the email preview, to close in M7. Next is M7.
 - 2026-12-11 M6 built: Report a problem, Things to try, "Your manager has been told", open reports on Home and Repairs, and the first part of Request service ("What we send"; Continue arrives in M7). New migration `report_problem` is applied. `npm run check` and `npm run test:db` pass.
 - Walked on the simulator as maria: report with a photo, 2 steps, confirmation, Home, Repairs, report from a machine page, "Something else", "It's working now". Fixed: the keyboard covered "Send report". Next: walk the admin side as dana, then M7.
 - 2026-12-11 The reading progress bar now glides between steps (the human found the jumps choppy). Camera is still untested: the simulator has none.
@@ -219,8 +220,8 @@ Tests:
 - [x] UNIT: "Something else" with empty text is rejected
 - [x] DB: maria can only report on Burbank machines
 - [ ] E2E (regression for the fixed bug): as maria report the freezer "Running warm", tick 2 items, "Tell my manager"; as dana open that repair: you land on Request service, NOT Things to try, the row says "Completed by Maria S." and "2 steps", and the email preview lists exactly those 2 steps
-- [ ] E2E: dana reports a problem herself and sees "Completed by you"
-- [ ] E2E: back from Request service (taken over) goes to Home
+- [x] E2E: dana reports a problem herself and sees "Completed by you"
+- [x] E2E: back from Request service (taken over) goes to Home
 - [x] E2E: maria's Home shows her open report as "Your manager has been told."
 Done when: the handoff regression test passes and nothing in the app says "checks" for these steps (add a grep test that fails if the string "checks tried" or "Quick checks" appears in `app/` or `src/`).
 
