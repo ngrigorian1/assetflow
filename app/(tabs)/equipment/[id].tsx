@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
 import { CoverageCard } from '@/components/machine/CoverageCard';
@@ -34,6 +35,14 @@ export default function AssetDetail() {
   return (
     <Screen
       inTabs
+      footer={
+        query.data ? (
+          <Button
+            label="Report a problem"
+            onPress={() => router.push({ pathname: '/report-problem', params: { machine: id } })}
+          />
+        ) : undefined
+      }
       header={
         <Header
           title=""

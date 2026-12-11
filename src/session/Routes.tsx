@@ -33,6 +33,9 @@ export function Routes() {
         <Stack.Screen name="add-equipment" />
         <Stack.Screen name="documents/[id]" />
         <Stack.Screen name="sent" />
+        <Stack.Screen name="report-problem" />
+        <Stack.Screen name="things-to-try/[id]" />
+        <Stack.Screen name="request-service/[id]" />
         <Stack.Screen name="dev-tools" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'} redirectTo="/">
